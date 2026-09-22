@@ -274,13 +274,17 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
     </div>
     <div class="card">
       <h2>Quick Calls</h2>
-      <div style="display:flex;align-items:center;gap:12px;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
         <button class="btn primary" id="dash_callMinus" style="flex:0 0 auto;width:40px;font-size:18px;">−</button>
-        <div style="flex:1;text-align:center;">
+        <div style="text-align:center;">
           <div class="num" id="dash_callsToday" style="font-size:32px;font-weight:800;color:var(--accent);font-family:var(--mono);">0</div>
           <div class="lbl" style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;">Calls today</div>
         </div>
         <button class="btn primary" id="dash_callPlus" style="flex:0 0 auto;width:40px;font-size:18px;">+</button>
+      </div>
+      <div class="grid cols-2" style="margin-top:12px;">
+        <div class="stat"><div class="num" id="dash_callsPerHr" style="font-size:17px;">—</div><div class="lbl">Calls / hr today</div></div>
+        <div class="stat"><div class="num" id="dash_callsQuotaDelta" style="font-size:17px;">—</div><div class="lbl">Calls +/- quota</div></div>
       </div>
     </div>
   </div>
@@ -1507,6 +1511,8 @@ function refreshDashboard(){
   document.getElementById('dash_statusDesc').textContent = document.getElementById('shiftStatusDesc').textContent;
 
   document.getElementById('dash_callsToday').textContent = getTodayCalls();
+  document.getElementById('dash_callsPerHr').textContent = document.getElementById('callsPerHrToday').textContent;
+  document.getElementById('dash_callsQuotaDelta').textContent = document.getElementById('callsPlusMinus').textContent;
   document.getElementById('dash_weekHours').textContent = document.getElementById('weekHours').textContent;
   document.getElementById('dash_weekCalls').textContent = document.getElementById('weekCalls').textContent;
 
