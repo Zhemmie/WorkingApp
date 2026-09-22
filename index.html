@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#f4f6f9; --panel:#ffffff; --border:#dbe1ea; --text:#1c2733; --muted:#5b6b7c;
-  --accent:#2563eb; --accent-dark:#1d4ed8; --accent-soft:#e8effe;
+  --accent:#2563eb; --accent-dark:#1d4ed8; --accent-soft:#e8effe; --accent-contrast:#ffffff;
   --ok:#0f9d58; --warn:#c97a12; --danger:#d64545;
   --mono:'SFMono-Regular',Consolas,Menlo,monospace;
   --radius:10px;
@@ -15,9 +15,17 @@
 }
 [data-theme="dark"]{
   --bg:#12161c; --panel:#1a2029; --border:#2b3444; --text:#e6ebf2; --muted:#94a3b8;
-  --accent:#5b8cff; --accent-dark:#4a76e0; --accent-soft:#1e2740;
+  --accent:#5b8cff; --accent-dark:#4a76e0; --accent-soft:#1e2740; --accent-contrast:#ffffff;
   --ok:#34d399; --warn:#f0b429; --danger:#f87171;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 1px 8px rgba(0,0,0,.25);
+}
+/* "Flagship" -- pulled from the actual fill colors used in your workbook:
+   slate navy backgrounds, mint-green accent, pink/yellow status highlights. */
+[data-theme="flagship"]{
+  --bg:#262b36; --panel:#353a47; --border:#4b5163; --text:#eaf3ee; --muted:#a3acc2;
+  --accent:#5eedbc; --accent-dark:#53b98b; --accent-soft:#3a4a44; --accent-contrast:#1a2420;
+  --ok:#5eedbc; --warn:#ffe699; --danger:#ff85ad;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 1px 10px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;}
@@ -28,12 +36,12 @@ header .spacer{flex:1;}
 button{cursor:pointer;font-family:inherit;}
 .btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;transition:.12s;}
 .btn:hover{border-color:var(--accent);color:var(--accent);}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
-.btn.primary:hover{background:var(--accent-dark);color:#fff;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);}
+.btn.primary:hover{background:var(--accent-dark);color:var(--accent-contrast);}
 .btn.small{padding:4px 9px;font-size:12px;border-radius:6px;}
 .btn.ghost{background:transparent;}
 .btn.danger{border-color:var(--danger);color:var(--danger);}
-.btn.danger:hover{background:var(--danger);color:#fff;}
+.btn.danger:hover{background:var(--danger);color:var(--accent-contrast);}
 nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
 nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
@@ -78,7 +86,7 @@ tbody tr:hover{background:var(--accent-soft);}
 .help{background:var(--accent-soft);border-left:3px solid var(--accent);padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;margin-bottom:12px;}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
 .subtabs button{border:1px solid var(--border);background:var(--bg);border-radius:20px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--muted);}
-.subtabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.subtabs button.active{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);}
 .sub-panel{display:none;}
 .sub-panel.active{display:block;}
 .muted{color:var(--muted);}
@@ -674,11 +682,16 @@ document.addEventListener('click', e=>{
 });
 
 /* ---------------- theme ---------------- */
+const THEME_ORDER = ['light','dark','flagship'];
+const THEME_LABEL = {light:'☀ Light', dark:'🌙 Dark', flagship:'🎨 Flagship'};
 function applyTheme(){
   document.documentElement.setAttribute('data-theme', DATA.theme);
+  const btn = document.getElementById('themeToggle');
+  if(btn) btn.textContent = THEME_LABEL[DATA.theme] || THEME_LABEL.light;
 }
 document.getElementById('themeToggle').addEventListener('click', ()=>{
-  DATA.theme = DATA.theme==='dark' ? 'light' : 'dark';
+  const i = THEME_ORDER.indexOf(DATA.theme);
+  DATA.theme = THEME_ORDER[(i+1) % THEME_ORDER.length] || 'light';
   save(); applyTheme();
 });
 
