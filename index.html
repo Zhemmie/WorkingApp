@@ -8,6 +8,7 @@
 :root{
   --bg:#f4f6f9; --panel:#ffffff; --border:#dbe1ea; --text:#1c2733; --muted:#5b6b7c;
   --accent:#2563eb; --accent-dark:#1d4ed8; --accent-soft:#e8effe; --accent-contrast:#ffffff;
+  --accent2:#c026d3; --accent2-soft:#fbe8fb;
   --ok:#0f9d58; --warn:#c97a12; --danger:#d64545;
   --mono:'SFMono-Regular',Consolas,Menlo,monospace;
   --radius:10px;
@@ -16,14 +17,16 @@
 [data-theme="dark"]{
   --bg:#12161c; --panel:#1a2029; --border:#2b3444; --text:#e6ebf2; --muted:#94a3b8;
   --accent:#5b8cff; --accent-dark:#4a76e0; --accent-soft:#1e2740; --accent-contrast:#ffffff;
+  --accent2:#e879f9; --accent2-soft:#3a1f3d;
   --ok:#34d399; --warn:#f0b429; --danger:#f87171;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 1px 8px rgba(0,0,0,.25);
 }
 /* "Flagship" -- pulled from the actual fill colors used in your workbook:
-   slate navy backgrounds, mint-green accent, pink/yellow status highlights. */
+   slate navy backgrounds, mint-green accent, fuchsia/pink/yellow highlights. */
 [data-theme="flagship"]{
   --bg:#262b36; --panel:#353a47; --border:#4b5163; --text:#eaf3ee; --muted:#a3acc2;
   --accent:#5eedbc; --accent-dark:#53b98b; --accent-soft:#3a4a44; --accent-contrast:#1a2420;
+  --accent2:#e78fff; --accent2-soft:#4a3455;
   --ok:#5eedbc; --warn:#ffe699; --danger:#ff85ad;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 1px 10px rgba(0,0,0,.3);
 }
@@ -31,7 +34,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;}
 header{display:flex;align-items:center;gap:16px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:var(--shadow);flex-wrap:wrap;}
 header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;}
-header .clock{font-family:var(--mono);font-size:15px;color:var(--accent);font-weight:600;}
+header .clock{font-family:var(--mono);font-size:15px;color:var(--accent2);font-weight:600;}
 header .spacer{flex:1;}
 button{cursor:pointer;font-family:inherit;}
 .btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;transition:.12s;}
@@ -45,8 +48,8 @@ button{cursor:pointer;font-family:inherit;}
 nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
 nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
-.today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:8px 18px;background:var(--accent-soft);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);position:sticky;top:49px;z-index:40;}
-.today-bar b{color:var(--accent);font-family:var(--mono);font-weight:700;margin-left:4px;}
+.today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:8px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);position:sticky;top:49px;z-index:40;}
+.today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;margin-left:4px;}
 main{max-width:1180px;margin:0 auto;padding:20px 18px 60px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
@@ -66,6 +69,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 60px;}
 }
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
 .card h2{margin:0 0 12px;font-size:15px;font-weight:700;}
+.card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent2);margin-right:8px;}
 .card h3{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
 label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
 input[type=text],input[type=number],input[type=time],input[type=date],select,textarea{
@@ -131,6 +135,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <button data-tab="stats">Weekly / Monthly</button>
   <button data-tab="pdd">PDD Journal</button>
   <button data-tab="export">Export</button>
+  <button data-tab="notepad">Notes</button>
 </nav>
 
 <div class="today-bar" id="todayBar">
@@ -590,6 +595,25 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   </div>
 </section>
 
+<!-- ===================== NOTES (freeform) ===================== -->
+<section class="view" id="view-notepad">
+  <div class="card">
+    <h2>Quick Notes</h2>
+    <div class="field"><label>New note</label>
+      <textarea id="np_text" placeholder="Jot something down while it's fresh -- account numbers, a callback reminder, whatever...  (Ctrl/Cmd+Enter to add)" style="min-height:80px;"></textarea>
+    </div>
+    <button class="btn primary" id="np_add">Add Note</button>
+  </div>
+  <div class="card" style="margin-top:14px;">
+    <h2>Log</h2>
+    <div class="row-inline" style="max-width:420px;margin-bottom:14px;">
+      <input type="text" id="np_search" placeholder="Filter notes...">
+      <button class="btn small ghost" id="np_copyall">Copy All</button>
+    </div>
+    <ul id="np_list" style="list-style:none;padding:0;margin:0;"></ul>
+  </div>
+</section>
+
 </main>
 
 <footer class="appfoot">Data is stored locally in this browser only (localStorage). Use Backup / Restore to move it between machines.</footer>
@@ -610,6 +634,7 @@ function emptyData(){
     callSettings: {quotaPerDay:27, quotaDays:0, callStart:""},
     weekly: [],            // {date, core, nonCore, prod, idle, calls}
     pdd: {},                // {year: [entries]}
+    notes: [],             // {ts: ISO datetime, text}
     settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20},
     theme: "light"
   };
@@ -1280,6 +1305,57 @@ document.getElementById('pdd_list').addEventListener('click', e=>{
   save(); renderPdd();
 });
 
+/* ================= NOTES (freeform) ================= */
+function formatNoteTs(iso){
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
+}
+function renderNotes(){
+  const q = document.getElementById('np_search').value.trim().toLowerCase();
+  const list = document.getElementById('np_list');
+  list.innerHTML = "";
+  const notes = [...DATA.notes].sort((a,b)=> b.ts<a.ts?-1:1);
+  const filtered = q ? notes.filter(n=>n.text.toLowerCase().includes(q)) : notes;
+  filtered.forEach(n=>{
+    const li = document.createElement('li');
+    li.style.marginBottom = "14px";
+    li.innerHTML = `<div class="note-box" style="margin-top:0;">${escapeHtml(n.text)}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px;display:flex;align-items:center;gap:6px;">
+        ${formatNoteTs(n.ts)}
+        <button class="icon-btn" data-del-note="${n.ts}" title="Delete">✕</button>
+      </div>`;
+    list.appendChild(li);
+  });
+  if(!filtered.length){
+    list.innerHTML = `<li class="muted">${q ? "No notes match." : "No notes yet -- jot one down above."}</li>`;
+  }
+}
+function addNote(){
+  const ta = document.getElementById('np_text');
+  const text = ta.value.trim();
+  if(!text) return;
+  DATA.notes.push({ts: new Date().toISOString(), text});
+  ta.value = "";
+  save(); renderNotes();
+  toast("Note added");
+}
+document.getElementById('np_add').addEventListener('click', addNote);
+document.getElementById('np_text').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); addNote(); }
+});
+document.getElementById('np_search').addEventListener('input', renderNotes);
+document.getElementById('np_list').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-note]');
+  if(!b) return;
+  DATA.notes = DATA.notes.filter(n=>n.ts!==b.dataset.delNote);
+  save(); renderNotes();
+});
+document.getElementById('np_copyall').addEventListener('click', ()=>{
+  const q = document.getElementById('np_search').value.trim().toLowerCase();
+  const notes = [...DATA.notes].sort((a,b)=> b.ts<a.ts?-1:1).filter(n=> !q || n.text.toLowerCase().includes(q));
+  copyText(notes.map(n=>`[${formatNoteTs(n.ts)}] ${n.text}`).join("\n\n"));
+});
+
 /* ================= EXPORT (copy-paste back into the workbook) ================= */
 function excelDate(iso){
   if(!iso) return "";
@@ -1395,6 +1471,7 @@ function refreshAll(){
   renderWeeklyTable();
   renderMonthlyTable();
   renderPdd();
+  renderNotes();
   if(!document.getElementById('exp_pdd_year').value) document.getElementById('exp_pdd_year').value = new Date().getFullYear();
   document.getElementById('exp_ts_out').value = buildTimesheetExport("", "");
   document.getElementById('exp_wk_out').value = buildWeeklyExport("", "");
