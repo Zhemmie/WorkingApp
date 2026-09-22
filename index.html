@@ -61,10 +61,12 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 @media (max-width:900px){.grid.cols-4{grid-template-columns:repeat(2,1fr);}}
 @media (max-width:820px){.grid.cols-3{grid-template-columns:repeat(2,1fr);}}
 @media (max-width:520px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr;}}
-.clock-top{display:grid;grid-template-columns:2fr 1fr;gap:10px;}
+.clock-top{display:grid;grid-template-columns:2fr 1fr;gap:10px;align-items:start;}
 @media (max-width:760px){.clock-top{grid-template-columns:1fr;}}
-.split-1-2{display:grid;grid-template-columns:1fr 2fr;gap:10px;}
+.split-1-2{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:start;}
 @media (max-width:760px){.split-1-2{grid-template-columns:1fr;}}
+.split-1-1{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}
+@media (max-width:480px){.split-1-1{grid-template-columns:1fr;}}
 @media (max-width:760px){
   nav.tabs{padding:5px 10px 0;gap:2px;}
   nav.tabs button{padding:7px 9px;font-size:12.5px;}
@@ -81,6 +83,10 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);}
 .card h2{margin:0 0 9px;font-size:14.5px;font-weight:700;}
 .card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent2);margin-right:8px;}
+details.card summary{cursor:pointer;list-style:revert;}
+details.card summary h2{display:inline-block;margin:0;}
+details.card summary h2::before{margin-right:6px;}
+details.card[open] summary{margin-bottom:2px;}
 .card h3{margin:14px 0 7px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
 label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px;}
 input[type=text],input[type=number],input[type=time],input[type=date],select,textarea{
@@ -145,8 +151,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <button data-tab="ip">IP Notes</button>
   <button data-tab="stats">Weekly / Monthly</button>
   <button data-tab="pdd">PDD Journal</button>
-  <button data-tab="export">Export</button>
   <button data-tab="notepad">Notes</button>
+  <button data-tab="export">Export</button>
 </nav>
 
 <div class="today-bar" id="todayBar">
@@ -164,24 +170,15 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <div class="clock-top">
     <div class="card">
       <h2>Today — <span id="todayDateLbl"></span></h2>
-      <div class="help">Enter your Clock In and shift length — Clock Out and both breaks project automatically. Each projected field is still yours to move; once you edit it directly it stays put (⟳ snaps it back to the projection).</div>
-      <div class="grid cols-2">
-        <div class="field"><label>Clock In</label>
-          <div class="row-inline"><input type="time" id="t_clockIn"><button class="btn small" data-now="t_clockIn">Now</button></div></div>
-        <div class="field"><label>Shift Length (Hr : Min)</label>
-          <div class="row-inline">
-            <input type="number" id="t_shiftHr" min="0" max="16" value="8">
-            <input type="number" id="t_shiftMin" min="0" max="59" value="0">
-          </div>
-        </div>
-      </div>
+      <div class="field"><label>Clock In</label>
+        <div class="row-inline"><input type="time" id="t_clockIn"><button class="btn small" data-now="t_clockIn">Now</button></div></div>
       <div class="grid cols-3">
         <div class="field"><label>Break 1 <span class="muted" id="lbl_break1off"></span></label>
-          <div class="row-inline"><input type="time" id="t_break1"><button class="icon-btn" data-resync="break1" title="Reset to projected">⟳</button></div></div>
+          <div class="row-inline"><input type="time" id="t_break1"><button class="btn small" data-now="t_break1">Now</button></div></div>
         <div class="field"><label>Break 2 <span class="muted" id="lbl_break2off"></span></label>
-          <div class="row-inline"><input type="time" id="t_break2"><button class="icon-btn" data-resync="break2" title="Reset to projected">⟳</button></div></div>
+          <div class="row-inline"><input type="time" id="t_break2"><button class="btn small" data-now="t_break2">Now</button></div></div>
         <div class="field"><label>Clock Out <span class="muted">(projected)</span></label>
-          <div class="row-inline"><input type="time" id="t_clockOut"><button class="icon-btn" data-resync="clockOut" title="Reset to projected">⟳</button></div></div>
+          <div class="row-inline"><input type="time" id="t_clockOut"><button class="btn small" data-now="t_clockOut">Now</button></div></div>
       </div>
       <div class="grid cols-2">
         <div class="field"><label>Lunch Out <span class="muted">(optional)</span></label>
@@ -190,8 +187,10 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
           <div class="row-inline"><input type="time" id="t_lunchIn"><button class="btn small" data-now="t_lunchIn">Now</button></div></div>
       </div>
       <details style="margin:6px 0 12px;">
-        <summary class="muted" style="cursor:pointer;font-size:12.5px;font-weight:600;">Break projection defaults</summary>
-        <div class="grid cols-2" style="margin-top:10px;">
+        <summary class="muted" style="cursor:pointer;font-size:12.5px;font-weight:600;">Shift length &amp; break projection defaults</summary>
+        <div class="grid cols-3" style="margin-top:10px;">
+          <div class="field"><label>Shift Length — Hr:Min</label>
+            <div class="row-inline"><input type="number" id="t_shiftHr" min="0" max="16" value="8"><input type="number" id="t_shiftMin" min="0" max="59" value="0"></div></div>
           <div class="field"><label>Break 1 — Hr:Min after Clock In</label>
             <div class="row-inline"><input type="number" id="set_b1h" min="0" max="12"><input type="number" id="set_b1m" min="0" max="59"></div></div>
           <div class="field"><label>Break 2 — Hr:Min before Clock Out</label>
@@ -213,6 +212,11 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
       </div>
       <div id="shiftStatusTag" class="tag ok">—</div>
       <p class="muted" id="shiftStatusDesc" style="margin-top:8px;font-size:12.5px;"></p>
+      <h3>This Week</h3>
+      <div class="grid cols-2">
+        <div class="stat"><div class="num" id="weekHours">—</div><div class="lbl">Hours worked</div></div>
+        <div class="stat"><div class="num" id="weekCalls">—</div><div class="lbl">Calls made</div></div>
+      </div>
     </div>
   </div>
 
@@ -229,7 +233,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <!-- ===================== CALLS ===================== -->
 <section class="view" id="view-calls">
-  <div class="grid cols-3">
+  <div class="grid cols-4">
     <div class="card">
       <h2>Today's Calls</h2>
       <div class="stat" style="text-align:center;padding:18px;">
@@ -248,52 +252,46 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
       <div class="field"><label>Call Block Start Time</label>
         <div class="row-inline"><input type="time" id="callStart"><button class="btn small" data-now="callStart">Now</button><button class="btn small ghost" id="callStartClear">Clear</button></div>
       </div>
-      <div class="grid cols-3">
+      <div class="grid cols-2" style="margin-top:8px;">
         <div class="stat"><div class="num" id="callsPerHrToday">—</div><div class="lbl">Calls / hour today</div></div>
-        <div class="stat"><div class="num" id="callStopTime">—</div><div class="lbl">Recommended stop time</div></div>
-        <div class="stat"><div class="num" id="callsRemaining">—</div><div class="lbl">Remaining in shift</div></div>
+        <div class="stat"><div class="num" id="callStopTime">—</div><div class="lbl">Stop time</div></div>
       </div>
-      <p class="muted" style="font-size:12px;margin-top:8px;">Stop time = today's Clock Out (Time Clock tab) minus 2 minutes.</p>
+      <p class="muted" style="font-size:11.5px;margin-top:6px;">Stop = Clock Out minus 2 min.</p>
     </div>
 
     <div class="card">
       <h2>Monthly Quota</h2>
       <div class="grid cols-2">
         <div class="field"><label>Calls/Day Quota</label><input type="number" id="quotaPerDay" value="27"></div>
-        <div class="field"><label>Call Days (elapsed this period)</label><input type="number" id="quotaDays" value="13"></div>
+        <div class="field"><label>Call Days elapsed</label><input type="number" id="quotaDays" value="13"></div>
       </div>
       <div class="grid cols-2" style="margin-top:6px;">
         <div class="stat"><div class="num" id="monthlyCalls">0</div><div class="lbl">Monthly calls</div></div>
-        <div class="stat"><div class="num" id="callsPlusMinus">0</div><div class="lbl">Calls +/− vs quota</div></div>
+        <div class="stat"><div class="num" id="callsPlusMinus">0</div><div class="lbl">Calls +/− quota</div></div>
       </div>
       <div class="stat" style="margin-top:8px;"><div class="num" id="monthlyCallsPerHr">0</div><div class="lbl">Calls / hour (monthly)</div></div>
     </div>
-  </div>
 
-  <div class="card" style="margin-top:14px;">
-    <h2>Quick-Copy Scripts</h2>
-    <div class="grid cols-2">
-      <div>
-        <label>Standard Opener — Past Due Balance</label>
-        <div class="note-box" id="scriptOpener"></div>
-        <button class="btn small" data-copy="scriptOpener" style="margin-top:6px;">Copy</button>
-      </div>
-      <div>
-        <label>Quick Note Snippets</label>
-        <div class="chip-row">
-          <button class="btn small" data-copy-text="STANDARD OUTBOUND COLLECTIONS CALL">Standard Outbound Call</button>
-          <button class="btn small" data-copy-text="CUSTOMER RELEASED CALL ONCE I INTRODUCED MYSELF">Customer Released Call</button>
-        </div>
+    <div class="card">
+      <h2>Quick-Copy Scripts</h2>
+      <label>Standard Opener</label>
+      <div class="note-box" id="scriptOpener" style="font-size:11.5px;max-height:130px;overflow-y:auto;"></div>
+      <button class="btn small" data-copy="scriptOpener" style="margin-top:6px;">Copy</button>
+      <label style="margin-top:8px;">Quick Notes</label>
+      <div class="chip-row">
+        <button class="btn small" data-copy-text="STANDARD OUTBOUND COLLECTIONS CALL">Standard Outbound Call</button>
+        <button class="btn small" data-copy-text="CUSTOMER RELEASED CALL ONCE I INTRODUCED MYSELF">Customer Released Call</button>
       </div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:14px;">
+  <div class="card" style="margin-top:10px;">
     <h2>Call Log</h2>
     <div class="row-inline" style="max-width:360px;margin-bottom:10px;">
       <div class="field" style="margin-bottom:0;"><label>Date</label><input type="date" id="cl_date"></div>
       <div class="field" style="margin-bottom:0;"><label>Calls</label><input type="number" min="0" id="cl_count"></div>
       <button class="btn primary" id="cl_save">Save</button>
+      <button class="btn ghost" id="cl_cancel">Cancel</button>
     </div>
     <div class="table-wrap">
       <table id="callsTable">
@@ -461,7 +459,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 <!-- ===================== IP NOTES ===================== -->
 <section class="view" id="view-ip">
   <div class="help">KY, TN, VA, CO, KS: are denying IP's. WTX, MS, LA: require approval. MDTX: requires approval by extenuating circumstances.</div>
-  <div class="split-1-2">
+  <div class="split-1-1">
     <div class="card">
       <h2>Installment Plan Calculator</h2>
       <div class="field"><label>Total Balance ($)</label><input type="number" step="0.01" id="ip_total"></div>
@@ -519,9 +517,9 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <!-- ===================== STATS ===================== -->
 <section class="view" id="view-stats">
-  <div class="card">
-    <h2>Add Daily Stats</h2>
-    <div class="grid cols-4">
+  <details class="card" id="ws_details" open>
+    <summary><h2 style="display:inline;">Add / Edit Daily Stats</h2></summary>
+    <div class="grid cols-4" style="margin-top:10px;">
       <div class="field"><label>Date</label><input type="date" id="ws_date"></div>
       <div class="field"><label>Core Utilization (%)</label><input type="number" step="0.01" id="ws_core"></div>
       <div class="field"><label>Non-Core Task (%)</label><input type="number" step="0.01" id="ws_noncore"></div>
@@ -529,8 +527,12 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
       <div class="field"><label>Idle Time (minutes)</label><input type="number" step="0.01" id="ws_idle"></div>
       <div class="field"><label>Calls (auto from Calls log, editable)</label><input type="number" id="ws_calls"></div>
     </div>
-    <button class="btn primary" id="ws_add">Save Day</button>
-  </div>
+    <div class="field"><label>Note instead <span class="muted">(e.g. OUT OF OFFICE, QPM BROKE, QUEUE CLOSED -- overrides the stat fields above)</span></label><input type="text" id="ws_note" placeholder="Leave blank for a normal stats day"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn primary" id="ws_add">Save Day</button>
+      <button class="btn ghost" id="ws_cancel">Cancel / New Entry</button>
+    </div>
+  </details>
 
   <div class="card" style="margin-top:14px;">
     <h2>Weekly Log</h2>
@@ -917,17 +919,11 @@ document.getElementById('clearToday').addEventListener('click', ()=>{
     applyProjection(false); updateClockStatus(); refreshTodayBar();
   });
 });
-// hand-moving a projected field takes it out of sync until reset via ⟳
+// hand-moving a projected field (typing, or hitting its Now button) takes it
+// out of sync until "Recalculate Projection" puts it back.
 ['clockOut','break1','break2'].forEach(f=>{
   document.getElementById(tsInputId(f)).addEventListener('input', ()=>{
     tsSync[f] = false;
-    updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave();
-  });
-});
-document.querySelectorAll('[data-resync]').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    tsSync[btn.dataset.resync] = true;
-    applyProjection(false);
     updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave();
   });
 });
@@ -1001,6 +997,28 @@ function updateClockStatus(){
   tag.className = "tag "+cls;
   tag.textContent = label;
   desc.textContent = outM!==null ? `Target/actual clock-out: ${minutesLabel(outM)}` : "Enter a Clock In time to see your shift status.";
+}
+
+function getWeekRange(d){
+  const day = d.getDay(); // 0=Sun..6=Sat
+  const start = new Date(d); start.setDate(d.getDate() + (day===0?-6:1-day)); start.setHours(0,0,0,0);
+  const end = new Date(start); end.setDate(start.getDate()+6);
+  const toISO = x => x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,'0')+"-"+String(x.getDate()).padStart(2,'0');
+  return {startISO: toISO(start), endISO: toISO(end)};
+}
+function updateWeekSummary(){
+  const {startISO, endISO} = getWeekRange(new Date());
+  let mins = 0;
+  DATA.timesheet.forEach(r=>{
+    if(r.date>=startISO && r.date<=endISO){
+      const wm = workedMinutes(r);
+      if(wm) mins += wm;
+    }
+  });
+  const calls = DATA.calls.filter(r=>r.date>=startISO && r.date<=endISO).reduce((s,r)=>s+(r.count||0),0);
+  const wh = document.getElementById('weekHours'), wc = document.getElementById('weekCalls');
+  if(wh) wh.textContent = (mins/60).toFixed(1)+"h";
+  if(wc) wc.textContent = calls;
 }
 
 function refreshTodayBar(){
@@ -1081,6 +1099,7 @@ document.getElementById('quotaDays').addEventListener('input', ()=>{
 
 function monthKey(dateStr){ return dateStr.slice(0,7); }
 function refreshCalls(){
+  updateWeekSummary();
   document.getElementById('callsToday').textContent = getTodayCalls();
   document.getElementById('callStart').value = DATA.callSettings.callStart || "";
   document.getElementById('quotaPerDay').value = DATA.callSettings.quotaPerDay;
@@ -1099,7 +1118,6 @@ function refreshCalls(){
   // recommended stop time = today clock out - 2 min (live value from Time Clock tab)
   const outM = parseHM(document.getElementById('t_clockOut').value);
   document.getElementById('callStopTime').textContent = outM!==null ? minutesLabel(outM-2) : "—";
-  document.getElementById('callsRemaining').textContent = outM!==null ? minutesToHM(outM-nowMin) : "—";
 
   // monthly
   const mk = monthKey(todayISO());
@@ -1152,6 +1170,11 @@ document.getElementById('cl_save').addEventListener('click', ()=>{
   DATA.calls.sort((a,b)=>a.date<b.date?-1:1);
   save(); refreshAll();
   toast("Call entry saved");
+});
+document.getElementById('cl_cancel').addEventListener('click', ()=>{
+  document.getElementById('cl_date').value = todayISO();
+  const entry = findCallsEntry(todayISO());
+  document.getElementById('cl_count').value = entry ? entry.count : 0;
 });
 
 /* ================= CASE NOTES TAB ================= */
@@ -1263,6 +1286,8 @@ function refreshIP(){
   IP_INSTALLMENT_OPTIONS.forEach(n=>{
     const amt = remaining/n;
     const tr = document.createElement('tr');
+    tr.dataset.installments = n;
+    tr.title = "Click to select " + n + " installments";
     tr.innerHTML = `<td class="${n===count?'match':''}">${n}</td><td class="right ${n===count?'match':''}">${money(amt)}</td>`;
     tbody.appendChild(tr);
   });
@@ -1280,6 +1305,12 @@ function refreshIP(){
   }
 }
 ['ip_total','ip_down','ip_count'].forEach(id=>document.getElementById(id).addEventListener('input', refreshIP));
+document.querySelector('#ipOptionsTable tbody').addEventListener('click', e=>{
+  const tr = e.target.closest('tr[data-installments]');
+  if(!tr) return;
+  document.getElementById('ip_count').value = tr.dataset.installments;
+  refreshIP();
+});
 
 /* ================= WEEKLY / MONTHLY STATS TAB ================= */
 document.getElementById('ws_date').value = todayISO();
@@ -1296,24 +1327,41 @@ function loadWeeklyDateIntoForm(date){
   document.getElementById('ws_prod').value = entry && entry.prod!=null ? entry.prod : "";
   document.getElementById('ws_idle').value = entry && entry.idle!=null ? entry.idle : "";
   document.getElementById('ws_calls').value = entry && entry.calls!=null ? entry.calls : (callsEntry ? callsEntry.count : "");
+  document.getElementById('ws_note').value = entry && entry.note ? entry.note : "";
 }
 document.getElementById('ws_date').addEventListener('change', ()=> loadWeeklyDateIntoForm(document.getElementById('ws_date').value));
+
+function clearWeeklyForm(){
+  ['ws_core','ws_noncore','ws_prod','ws_idle','ws_calls','ws_note'].forEach(id=> document.getElementById(id).value = "");
+}
+document.getElementById('ws_cancel').addEventListener('click', ()=>{
+  clearTimeout(wsAutosaveTimer);
+  document.getElementById('ws_date').value = todayISO();
+  loadWeeklyDateIntoForm(todayISO());
+});
 
 function saveWeeklyDay(silent){
   const date = document.getElementById('ws_date').value;
   if(!date){ if(!silent) toast("Pick a date"); return; }
+  const note = val('ws_note');
   const core = val('ws_core'), nonCore = val('ws_noncore'), prod = val('ws_prod'), idle = val('ws_idle'), callsOverride = val('ws_calls');
   const autoCalls = findCallsEntry(date);
   // nothing entered yet for this date -- don't create a blank row on autosave
-  if(silent && core==="" && nonCore==="" && prod==="" && idle==="" && callsOverride==="") return;
+  if(silent && note==="" && core==="" && nonCore==="" && prod==="" && idle==="" && callsOverride==="") return;
   let entry = DATA.weekly.find(r=>r.date===date);
   if(!entry){ entry = {date}; DATA.weekly.push(entry); }
-  delete entry.note;
-  entry.core = core!=="" ? Number(core) : null;
-  entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
-  entry.prod = prod!=="" ? Number(prod) : null;
-  entry.idle = idle!=="" ? Number(idle) : null;
-  entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
+  if(note!==""){
+    // note-only day (OUT OF OFFICE, QPM BROKE, etc.) -- overrides the stat fields
+    Object.keys(entry).forEach(k=>{ if(k!=='date') delete entry[k]; });
+    entry.note = note;
+  } else {
+    delete entry.note;
+    entry.core = core!=="" ? Number(core) : null;
+    entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
+    entry.prod = prod!=="" ? Number(prod) : null;
+    entry.idle = idle!=="" ? Number(idle) : null;
+    entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
+  }
   DATA.weekly.sort((a,b)=>a.date<b.date?-1:1);
   save(); renderWeeklyTable(); renderMonthlyTable();
   if(!silent) toast("Day saved to weekly log");
@@ -1321,7 +1369,7 @@ function saveWeeklyDay(silent){
 document.getElementById('ws_add').addEventListener('click', ()=> saveWeeklyDay(false));
 
 let wsAutosaveTimer = null;
-['ws_core','ws_noncore','ws_prod','ws_idle','ws_calls'].forEach(id=>{
+['ws_core','ws_noncore','ws_prod','ws_idle','ws_calls','ws_note'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{
     clearTimeout(wsAutosaveTimer);
     wsAutosaveTimer = setTimeout(()=> saveWeeklyDay(true), 800);
