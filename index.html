@@ -48,59 +48,70 @@ button{cursor:pointer;font-family:inherit;}
 nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
 nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
-.today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:8px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);position:sticky;top:49px;z-index:40;}
+.today-bar{display:flex;gap:18px;flex-wrap:wrap;padding:6px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
 .today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;margin-left:4px;}
-main{max-width:1180px;margin:0 auto;padding:20px 18px 60px;}
+main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-.grid{display:grid;gap:14px;}
+.grid{display:grid;gap:10px;}
 .grid.cols-2{grid-template-columns:1fr 1fr;}
 .grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
 .grid.cols-4{grid-template-columns:repeat(4,1fr);}
-@media (max-width:820px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr;}}
-@media (max-width:700px){
-  nav.tabs{padding:6px 10px 0;gap:2px;}
-  nav.tabs button{padding:8px 9px;font-size:12.5px;}
-  header{padding:10px 12px;gap:10px;}
+@media (max-width:900px){.grid.cols-4{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:820px){.grid.cols-3{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:520px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr;}}
+.clock-top{display:grid;grid-template-columns:2fr 1fr;gap:10px;}
+@media (max-width:760px){.clock-top{grid-template-columns:1fr;}}
+.split-1-2{display:grid;grid-template-columns:1fr 2fr;gap:10px;}
+@media (max-width:760px){.split-1-2{grid-template-columns:1fr;}}
+@media (max-width:760px){
+  nav.tabs{padding:5px 10px 0;gap:2px;}
+  nav.tabs button{padding:7px 9px;font-size:12.5px;}
+  header{padding:8px 12px;gap:10px;}
   header h1{font-size:15px;}
-  main{padding:14px 12px 60px;}
-  .today-bar{padding:7px 12px;gap:14px;font-size:11.5px;}
+  main{padding:10px 12px 30px;}
+  .today-bar{padding:5px 12px;gap:12px;font-size:11px;top:41px;}
+  .card{padding:10px 12px;}
+  .card h2{margin:0 0 8px;font-size:14px;}
+  .field{margin-bottom:7px;}
+  .stat{padding:7px 9px;}
+  .stat .num{font-size:18px;}
 }
-.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
-.card h2{margin:0 0 12px;font-size:15px;font-weight:700;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);}
+.card h2{margin:0 0 9px;font-size:14.5px;font-weight:700;}
 .card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent2);margin-right:8px;}
-.card h3{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.card h3{margin:14px 0 7px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px;}
 input[type=text],input[type=number],input[type=time],input[type=date],select,textarea{
-  width:100%;padding:8px 9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:13.5px;font-family:inherit;
+  width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:13.5px;font-family:inherit;
 }
-textarea{resize:vertical;min-height:70px;}
-.field{margin-bottom:11px;}
+textarea{resize:vertical;min-height:60px;}
+.field{margin-bottom:8px;}
 .row-inline{display:flex;gap:8px;align-items:flex-end;}
 .row-inline > *{flex:1;min-width:0;}
 .row-inline > .icon-btn{flex:0 0 auto;}
 .row-inline > .btn{flex:0 0 auto;white-space:nowrap;min-width:64px;}
 .row-inline > input[type=number]{flex:1 1 60px;}
-.stat{background:var(--accent-soft);border-radius:8px;padding:10px 12px;}
-.stat .num{font-size:22px;font-weight:800;color:var(--accent);font-family:var(--mono);}
-.stat .lbl{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
-.note-box{background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:6px;white-space:pre-wrap;}
+.stat{background:var(--accent-soft);border-radius:8px;padding:8px 10px;}
+.stat .num{font-size:20px;font-weight:800;color:var(--accent);font-family:var(--mono);}
+.stat .lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+.note-box{background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.5;margin-top:5px;white-space:pre-wrap;}
 .note-box.pending{color:var(--warn);font-style:italic;}
-.note-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;}
+.note-head{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;}
 .note-head b{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
-th{color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;background:var(--panel);}
-tbody tr:hover{background:var(--accent-soft);}
-.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th,td{padding:5px 7px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;background:var(--panel);}
+tbody tr:hover{background:var(--accent-soft);cursor:pointer;}
+.table-wrap{overflow-x:auto;overflow-y:auto;max-height:280px;border:1px solid var(--border);border-radius:8px;}
 .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
 .tag.ok{background:rgba(15,157,88,.15);color:var(--ok);}
 .tag.warn{background:rgba(201,122,18,.15);color:var(--warn);}
 .tag.bad{background:rgba(214,69,69,.15);color:var(--danger);}
-.help{background:var(--accent-soft);border-left:3px solid var(--accent);padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;margin-bottom:12px;}
-.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
-.subtabs button{border:1px solid var(--border);background:var(--bg);border-radius:20px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--muted);}
+.help{background:var(--accent-soft);border-left:3px solid var(--accent);padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.4;margin-bottom:9px;}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.subtabs button{border:1px solid var(--border);background:var(--bg);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--muted);}
 .subtabs button.active{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);}
 .sub-panel{display:none;}
 .sub-panel.active{display:block;}
@@ -139,6 +150,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 </nav>
 
 <div class="today-bar" id="todayBar">
+  <span>⏳ Remaining <b id="bar_remaining">—</b></span>
+  <span>✅ Worked <b id="bar_worked">—</b></span>
   <span>🚪 Clock Out <b id="bar_clockOut">—</b></span>
   <span>☕ Break 1 <b id="bar_break1">—</b></span>
   <span>☕ Break 2 <b id="bar_break2">—</b></span>
@@ -148,8 +161,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <!-- ===================== TIME CLOCK ===================== -->
 <section class="view active" id="view-clock">
-  <div class="grid cols-3">
-    <div class="card" style="grid-column:span 2;">
+  <div class="clock-top">
+    <div class="card">
       <h2>Today — <span id="todayDateLbl"></span></h2>
       <div class="help">Enter your Clock In and shift length — Clock Out and both breaks project automatically. Each projected field is still yours to move; once you edit it directly it stays put (⟳ snaps it back to the projection).</div>
       <div class="grid cols-2">
@@ -277,6 +290,11 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
   <div class="card" style="margin-top:14px;">
     <h2>Call Log</h2>
+    <div class="row-inline" style="max-width:360px;margin-bottom:10px;">
+      <div class="field" style="margin-bottom:0;"><label>Date</label><input type="date" id="cl_date"></div>
+      <div class="field" style="margin-bottom:0;"><label>Calls</label><input type="number" min="0" id="cl_count"></div>
+      <button class="btn primary" id="cl_save">Save</button>
+    </div>
     <div class="table-wrap">
       <table id="callsTable">
         <thead><tr><th>Date</th><th class="right">Calls</th><th></th></tr></thead>
@@ -443,7 +461,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 <!-- ===================== IP NOTES ===================== -->
 <section class="view" id="view-ip">
   <div class="help">KY, TN, VA, CO, KS: are denying IP's. WTX, MS, LA: require approval. MDTX: requires approval by extenuating circumstances.</div>
-  <div class="grid cols-3">
+  <div class="split-1-2">
     <div class="card">
       <h2>Installment Plan Calculator</h2>
       <div class="field"><label>Total Balance ($)</label><input type="number" step="0.01" id="ip_total"></div>
@@ -459,7 +477,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
         <div class="stat"><div class="num" id="ip_perInstallment">$0.00</div><div class="lbl">Per installment</div></div>
       </div>
     </div>
-    <div class="card" style="grid-column:span 2;">
+    <div class="card">
       <h2>Installment Options Reference</h2>
       <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
         <table class="small-table inst-table" id="ipOptionsTable">
@@ -835,7 +853,9 @@ function loadTodayIntoForm(){
   refreshTodayBar();
 }
 
-document.getElementById('saveToday').addEventListener('click', ()=>{
+// Commits the current form into DATA.timesheet without saving/toasting -- used
+// by both the explicit Save button and the autosave/close-safety paths below.
+function commitTodayEntry(){
   const date = todayISO();
   let entry = findTodayEntry();
   if(!entry){ entry = {date}; DATA.timesheet.push(entry); }
@@ -843,13 +863,37 @@ document.getElementById('saveToday').addEventListener('click', ()=>{
   entry.shiftHr = Number(document.getElementById('t_shiftHr').value)||0;
   entry.shiftMin = Number(document.getElementById('t_shiftMin').value)||0;
   DATA.timesheet.sort((a,b)=>a.date<b.date?-1:1);
+  return entry;
+}
+document.getElementById('saveToday').addEventListener('click', ()=>{
+  commitTodayEntry();
   save(); renderTimesheetTable(); refreshTodayBar();
   toast("Today's entry saved");
 });
+
+// Autosave: any change to today's fields is committed to storage after a
+// short pause, so nothing is lost if the tab or browser closes before you
+// remember to hit Save. A hard flush also runs on tab-hide/close as a
+// safety net in case the debounce timer never gets to fire.
+let tsAutosaveTimer = null;
+function scheduleTodayAutosave(){
+  clearTimeout(tsAutosaveTimer);
+  tsAutosaveTimer = setTimeout(()=>{
+    if(!document.getElementById('t_clockIn').value) return;
+    commitTodayEntry(); save(); renderTimesheetTable();
+  }, 800);
+}
+function flushTodayEntry(){
+  clearTimeout(tsAutosaveTimer);
+  if(document.getElementById('t_clockIn').value){ commitTodayEntry(); save(); }
+}
+window.addEventListener('beforeunload', flushTodayEntry);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flushTodayEntry(); });
+
 document.getElementById('recalcToday').addEventListener('click', ()=>{
   tsSync = {clockOut:true, break1:true, break2:true};
   applyProjection(true);
-  updateClockStatus(); refreshTodayBar();
+  updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave();
   toast("Projection recalculated");
 });
 document.getElementById('clearToday').addEventListener('click', ()=>{
@@ -860,7 +904,7 @@ document.getElementById('clearToday').addEventListener('click', ()=>{
 
 // Clock In / shift length drive the projection for any field still "in sync"
 ['t_clockIn','t_shiftHr','t_shiftMin'].forEach(id=>{
-  document.getElementById(id).addEventListener('input', ()=>{ applyProjection(false); updateClockStatus(); refreshTodayBar(); });
+  document.getElementById(id).addEventListener('input', ()=>{ applyProjection(false); updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
 });
 // break offset defaults: persist across days, and re-project immediately
 ['set_b1h','set_b1m','set_b2h','set_b2m'].forEach(id=>{
@@ -877,24 +921,93 @@ document.getElementById('clearToday').addEventListener('click', ()=>{
 ['clockOut','break1','break2'].forEach(f=>{
   document.getElementById(tsInputId(f)).addEventListener('input', ()=>{
     tsSync[f] = false;
-    updateClockStatus(); refreshTodayBar();
+    updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave();
   });
 });
 document.querySelectorAll('[data-resync]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     tsSync[btn.dataset.resync] = true;
     applyProjection(false);
-    updateClockStatus(); refreshTodayBar();
+    updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave();
   });
 });
-document.getElementById('t_lunchOut').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); });
-document.getElementById('t_lunchIn').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); });
+document.getElementById('t_lunchOut').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
+document.getElementById('t_lunchIn').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
+
+// Single source of truth for "where am I in today's shift" -- read once from
+// the live form fields and shared by the Live Status card, the persistent
+// today-bar, and the Calls tab (which used to each compute this separately
+// and could drift out of sync with each other).
+function readTodayState(){
+  const entry = {
+    clockIn: document.getElementById('t_clockIn').value,
+    lunchOut: document.getElementById('t_lunchOut').value,
+    lunchIn: document.getElementById('t_lunchIn').value,
+    break1: document.getElementById('t_break1').value,
+    break2: document.getElementById('t_break2').value,
+    clockOut: document.getElementById('t_clockOut').value
+  };
+  const now = new Date();
+  const nowMinRaw = now.getHours()*60+now.getMinutes();
+  const inM = parseHM(entry.clockIn);
+  const outMRaw = parseHM(entry.clockOut);
+  const b1 = parseHM(entry.break1), b2 = parseHM(entry.break2);
+
+  // Shifts that cross midnight (late Clock In + long shift) wrap past 1440;
+  // unwrap everything relative to Clock In so "remaining"/"worked" stay
+  // sane instead of going hugely negative or reading as already-elapsed.
+  const outM = (outMRaw!==null && inM!==null && outMRaw<inM) ? outMRaw+1440 : outMRaw;
+  const nowMin = (inM!==null && nowMinRaw<inM) ? nowMinRaw+1440 : nowMinRaw;
+
+  const remaining = outM!==null ? outM-nowMin : null;
+
+  // Worked so far: elapsed time from Clock In up to now (or Clock Out, once
+  // reached) -- NOT the full Clock In-to-Clock Out span, which is only a
+  // projection/target until the day is actually over.
+  let worked = null;
+  if(inM!==null){
+    const cap = outM!==null ? Math.min(nowMin, outM) : nowMin;
+    worked = Math.max(0, cap - inM);
+    let lOut = parseHM(entry.lunchOut), lIn = parseHM(entry.lunchIn);
+    if(lOut!==null && lIn!==null){
+      if(lOut<inM) lOut += 1440;
+      if(lIn<inM) lIn += 1440;
+      const s = Math.max(lOut, inM), e = Math.min(lIn, cap);
+      if(e>s) worked -= (e-s);
+    }
+  }
+  return {entry, nowMin: nowMinRaw, inM, outM: outMRaw, b1, b2, remaining, worked};
+}
+
+function updateClockStatus(){
+  const {entry, nowMin, inM, b1, b2, remaining, worked, outM} = readTodayState();
+
+  document.getElementById('statRemaining').textContent = remaining!==null ? minutesToHM(remaining) : "—";
+  document.getElementById('statWorked').textContent = worked!==null ? minutesToHM(worked) : "—";
+
+  // status: 1 before break1, 2 between break1/break2, 4 near clock-out (<=10min) after break2, else 3
+  const tag = document.getElementById('shiftStatusTag');
+  const desc = document.getElementById('shiftStatusDesc');
+  let label = "", cls = "ok";
+  if(b1!==null && b2!==null && outM!==null){
+    if(nowMin<=b1){ label="Before Break 1"; cls="ok"; }
+    else if(nowMin>=b1 && nowMin<=b2){ label="Between Break 1 & 2"; cls="warn"; }
+    else if((outM-nowMin)<=10 && nowMin>=b2){ label="Approaching Clock-Out"; cls="bad"; }
+    else { label="Working"; cls="ok"; }
+  } else {
+    label = inM===null ? "Not clocked in" : "Working";
+    cls = inM===null ? "warn" : "ok";
+  }
+  tag.className = "tag "+cls;
+  tag.textContent = label;
+  desc.textContent = outM!==null ? `Target/actual clock-out: ${minutesLabel(outM)}` : "Enter a Clock In time to see your shift status.";
+}
 
 function refreshTodayBar(){
-  const co = parseHM(document.getElementById('t_clockOut').value);
-  const b1 = parseHM(document.getElementById('t_break1').value);
-  const b2 = parseHM(document.getElementById('t_break2').value);
-  document.getElementById('bar_clockOut').textContent = co!==null ? minutesLabel(co) : "—";
+  const {outM, b1, b2, remaining, worked} = readTodayState();
+  document.getElementById('bar_remaining').textContent = remaining!==null ? minutesToHM(remaining) : "—";
+  document.getElementById('bar_worked').textContent = worked!==null ? minutesToHM(worked) : "—";
+  document.getElementById('bar_clockOut').textContent = outM!==null ? minutesLabel(outM) : "—";
   document.getElementById('bar_break1').textContent = b1!==null ? minutesLabel(b1) : "—";
   document.getElementById('bar_break2').textContent = b2!==null ? minutesLabel(b2) : "—";
   if(typeof refreshCalls==='function') refreshCalls();
@@ -908,50 +1021,6 @@ function workedMinutes(entry){
   const lOut = parseHM(entry.lunchOut), lIn = parseHM(entry.lunchIn);
   if(lOut!==null && lIn!==null) total -= (lIn - lOut);
   return total;
-}
-
-function updateClockStatus(){
-  const entry = {
-    clockIn: document.getElementById('t_clockIn').value,
-    lunchOut: document.getElementById('t_lunchOut').value,
-    lunchIn: document.getElementById('t_lunchIn').value,
-    break1: document.getElementById('t_break1').value,
-    break2: document.getElementById('t_break2').value,
-    clockOut: document.getElementById('t_clockOut').value
-  };
-  const shiftHr = Number(document.getElementById('t_shiftHr').value)||0;
-  const shiftMin = Number(document.getElementById('t_shiftMin').value)||0;
-  const now = new Date();
-  const nowMin = now.getHours()*60+now.getMinutes();
-
-  const inM = parseHM(entry.clockIn);
-  let targetOut = null;
-  if(inM!==null) targetOut = inM + shiftHr*60 + shiftMin;
-  const explicitOut = parseHM(entry.clockOut);
-  const outForRemaining = explicitOut!==null ? explicitOut : targetOut;
-
-  document.getElementById('statRemaining').textContent = outForRemaining!==null ? minutesToHM(outForRemaining-nowMin) : "—";
-
-  const wm = workedMinutes(entry) !== null ? workedMinutes(entry) : (inM!==null ? Math.max(0, nowMin-inM) : null);
-  document.getElementById('statWorked').textContent = wm!==null ? minutesToHM(wm) : "—";
-
-  // status: 1 before break1, 2 between break1/break2, 4 near clock-out (<=10min) after break2, else 3
-  const b1 = parseHM(entry.break1), b2 = parseHM(entry.break2);
-  const tag = document.getElementById('shiftStatusTag');
-  const desc = document.getElementById('shiftStatusDesc');
-  let status = null, label = "", cls = "ok";
-  if(b1!==null && b2!==null && outForRemaining!==null){
-    if(nowMin<=b1){ status=1; label="Before Break 1"; cls="ok"; }
-    else if(nowMin>=b1 && nowMin<=b2){ status=2; label="Between Break 1 & 2"; cls="warn"; }
-    else if((outForRemaining-nowMin)<=10 && nowMin>=b2){ status=4; label="Approaching Clock-Out"; cls="bad"; }
-    else { status=3; label="Working"; cls="ok"; }
-  } else {
-    label = inM===null ? "Not clocked in" : "Working";
-    cls = inM===null ? "warn" : "ok";
-  }
-  tag.className = "tag "+cls;
-  tag.textContent = label;
-  desc.textContent = outForRemaining!==null ? `Target/actual clock-out: ${minutesLabel(outForRemaining)}` : "Enter a Clock In time to see your shift status.";
 }
 function minutesLabel(mins){
   if(mins===null||mins===undefined) return "—";
@@ -1049,15 +1118,40 @@ function refreshCalls(){
   tbody.innerHTML = "";
   [...DATA.calls].sort((a,b)=>b.date<a.date?-1:1).forEach(r=>{
     const tr = document.createElement('tr');
+    tr.dataset.editDate = r.date;
+    tr.title = "Click to edit this day";
     tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.count}</td><td><button class="icon-btn" data-del-call="${r.date}">✕</button></td>`;
     tbody.appendChild(tr);
   });
 }
+document.querySelector('#callsTable tbody').addEventListener('click', e=>{
+  if(e.target.closest('[data-del-call]')) return;
+  const tr = e.target.closest('tr[data-edit-date]');
+  if(!tr) return;
+  document.getElementById('cl_date').value = tr.dataset.editDate;
+  const entry = findCallsEntry(tr.dataset.editDate);
+  document.getElementById('cl_count').value = entry ? entry.count : 0;
+  document.getElementById('cl_date').scrollIntoView({behavior:'smooth', block:'center'});
+});
 document.querySelector('#callsTable').addEventListener('click', e=>{
   const b = e.target.closest('[data-del-call]');
   if(!b) return;
   DATA.calls = DATA.calls.filter(r=>r.date!==b.dataset.delCall);
   save(); refreshAll();
+});
+
+// manual add/edit for any date -- not just today's +/- counter
+document.getElementById('cl_date').value = todayISO();
+document.getElementById('cl_save').addEventListener('click', ()=>{
+  const date = document.getElementById('cl_date').value;
+  if(!date){ toast("Pick a date"); return; }
+  const count = Math.max(0, Number(document.getElementById('cl_count').value)||0);
+  let entry = findCallsEntry(date);
+  if(!entry){ entry = {date, count:0}; DATA.calls.push(entry); }
+  entry.count = count;
+  DATA.calls.sort((a,b)=>a.date<b.date?-1:1);
+  save(); refreshAll();
+  toast("Call entry saved");
 });
 
 /* ================= CASE NOTES TAB ================= */
@@ -1190,26 +1284,51 @@ function refreshIP(){
 /* ================= WEEKLY / MONTHLY STATS TAB ================= */
 document.getElementById('ws_date').value = todayISO();
 document.getElementById('ws_calls').placeholder = "auto";
-document.getElementById('ws_date').addEventListener('change', ()=>{
-  const e = DATA.calls.find(r=>r.date===document.getElementById('ws_date').value);
-  document.getElementById('ws_calls').value = e ? e.count : "";
-});
-document.getElementById('ws_add').addEventListener('click', ()=>{
+
+// Loads whatever's already saved for a date into the form, so picking a past
+// date (yours or a prior day you're going back to fill in) edits it in place
+// instead of only ever adding today.
+function loadWeeklyDateIntoForm(date){
+  const entry = DATA.weekly.find(r=>r.date===date);
+  const callsEntry = findCallsEntry(date);
+  document.getElementById('ws_core').value = entry && entry.core!=null ? entry.core : "";
+  document.getElementById('ws_noncore').value = entry && entry.nonCore!=null ? entry.nonCore : "";
+  document.getElementById('ws_prod').value = entry && entry.prod!=null ? entry.prod : "";
+  document.getElementById('ws_idle').value = entry && entry.idle!=null ? entry.idle : "";
+  document.getElementById('ws_calls').value = entry && entry.calls!=null ? entry.calls : (callsEntry ? callsEntry.count : "");
+}
+document.getElementById('ws_date').addEventListener('change', ()=> loadWeeklyDateIntoForm(document.getElementById('ws_date').value));
+
+function saveWeeklyDay(silent){
   const date = document.getElementById('ws_date').value;
-  if(!date){ toast("Pick a date"); return; }
+  if(!date){ if(!silent) toast("Pick a date"); return; }
+  const core = val('ws_core'), nonCore = val('ws_noncore'), prod = val('ws_prod'), idle = val('ws_idle'), callsOverride = val('ws_calls');
+  const autoCalls = findCallsEntry(date);
+  // nothing entered yet for this date -- don't create a blank row on autosave
+  if(silent && core==="" && nonCore==="" && prod==="" && idle==="" && callsOverride==="") return;
   let entry = DATA.weekly.find(r=>r.date===date);
   if(!entry){ entry = {date}; DATA.weekly.push(entry); }
-  entry.core = val('ws_core')!=="" ? Number(val('ws_core')) : null;
-  entry.nonCore = val('ws_noncore')!=="" ? Number(val('ws_noncore')) : null;
-  entry.prod = val('ws_prod')!=="" ? Number(val('ws_prod')) : null;
-  entry.idle = val('ws_idle')!=="" ? Number(val('ws_idle')) : null;
-  const callsOverride = val('ws_calls');
-  const autoCalls = findCallsEntry(date);
+  delete entry.note;
+  entry.core = core!=="" ? Number(core) : null;
+  entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
+  entry.prod = prod!=="" ? Number(prod) : null;
+  entry.idle = idle!=="" ? Number(idle) : null;
   entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
   DATA.weekly.sort((a,b)=>a.date<b.date?-1:1);
-  save(); refreshAll();
-  toast("Day saved to weekly log");
+  save(); renderWeeklyTable(); renderMonthlyTable();
+  if(!silent) toast("Day saved to weekly log");
+}
+document.getElementById('ws_add').addEventListener('click', ()=> saveWeeklyDay(false));
+
+let wsAutosaveTimer = null;
+['ws_core','ws_noncore','ws_prod','ws_idle','ws_calls'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{
+    clearTimeout(wsAutosaveTimer);
+    wsAutosaveTimer = setTimeout(()=> saveWeeklyDay(true), 800);
+  });
 });
+window.addEventListener('beforeunload', ()=>{ clearTimeout(wsAutosaveTimer); saveWeeklyDay(true); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden'){ clearTimeout(wsAutosaveTimer); saveWeeklyDay(true); } });
 
 // The workbook's WEEKLY!H (Call/Hr) values are Calls / 3 -- a fixed 3-hour
 // call-time allotment per day, the same "/3" used in CALLS!H20 -- not calls
@@ -1223,6 +1342,8 @@ function renderWeeklyTable(){
   tbody.innerHTML = "";
   [...DATA.weekly].sort((a,b)=>b.date<a.date?-1:1).forEach(r=>{
     const tr = document.createElement('tr');
+    tr.dataset.editDate = r.date;
+    tr.title = "Click to edit this day";
     if(r.note){
       tr.innerHTML = `<td>${fmtDate(r.date)}</td><td colspan="5" class="muted" style="font-style:italic;">${escapeHtml(r.note)}</td><td class="right">—</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
     } else {
@@ -1232,6 +1353,14 @@ function renderWeeklyTable(){
     tbody.appendChild(tr);
   });
 }
+document.querySelector('#weeklyTable tbody').addEventListener('click', e=>{
+  if(e.target.closest('[data-del-week]')) return;
+  const tr = e.target.closest('tr[data-edit-date]');
+  if(!tr) return;
+  document.getElementById('ws_date').value = tr.dataset.editDate;
+  loadWeeklyDateIntoForm(tr.dataset.editDate);
+  document.getElementById('ws_date').scrollIntoView({behavior:'smooth', block:'center'});
+});
 document.querySelector('#weeklyTable').addEventListener('click', e=>{
   const b = e.target.closest('[data-del-week]');
   if(!b) return;
