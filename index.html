@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collections Workbench</title>
+<style>
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --border:#dbe1ea; --text:#1c2733; --muted:#5b6b7c;
+  --accent:#2563eb; --accent-dark:#1d4ed8; --accent-soft:#e8effe;
+  --ok:#0f9d58; --warn:#c97a12; --danger:#d64545;
+  --mono:'SFMono-Regular',Consolas,Menlo,monospace;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(20,30,50,.06),0 1px 6px rgba(20,30,50,.04);
+}
+[data-theme="dark"]{
+  --bg:#12161c; --panel:#1a2029; --border:#2b3444; --text:#e6ebf2; --muted:#94a3b8;
+  --accent:#5b8cff; --accent-dark:#4a76e0; --accent-soft:#1e2740;
+  --ok:#34d399; --warn:#f0b429; --danger:#f87171;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 1px 8px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:var(--shadow);flex-wrap:wrap;}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;}
+header .clock{font-family:var(--mono);font-size:15px;color:var(--accent);font-weight:600;}
+header .spacer{flex:1;}
+button{cursor:pointer;font-family:inherit;}
+.btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;transition:.12s;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.primary:hover{background:var(--accent-dark);color:#fff;}
+.btn.small{padding:4px 9px;font-size:12px;border-radius:6px;}
+.btn.ghost{background:transparent;}
+.btn.danger{border-color:var(--danger);color:var(--danger);}
+.btn.danger:hover{background:var(--danger);color:#fff;}
+nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
+nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
+nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
+main{max-width:1180px;margin:0 auto;padding:20px 18px 60px;}
+.view{display:none;}
+.view.active{display:block;animation:fade .15s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.grid{display:grid;gap:14px;}
+.grid.cols-2{grid-template-columns:1fr 1fr;}
+.grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.grid.cols-4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:820px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;}
+.card h3{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+input[type=text],input[type=number],input[type=time],input[type=date],select,textarea{
+  width:100%;padding:8px 9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:13.5px;font-family:inherit;
+}
+textarea{resize:vertical;min-height:70px;}
+.field{margin-bottom:11px;}
+.row-inline{display:flex;gap:8px;align-items:flex-end;}
+.row-inline > *{flex:1;}
+.stat{background:var(--accent-soft);border-radius:8px;padding:10px 12px;}
+.stat .num{font-size:22px;font-weight:800;color:var(--accent);font-family:var(--mono);}
+.stat .lbl{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+.note-box{background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:6px;white-space:pre-wrap;}
+.note-box.pending{color:var(--warn);font-style:italic;}
+.note-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;}
+.note-head b{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+th{color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;background:var(--panel);}
+tbody tr:hover{background:var(--accent-soft);}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.tag.ok{background:rgba(15,157,88,.15);color:var(--ok);}
+.tag.warn{background:rgba(201,122,18,.15);color:var(--warn);}
+.tag.bad{background:rgba(214,69,69,.15);color:var(--danger);}
+.help{background:var(--accent-soft);border-left:3px solid var(--accent);padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;margin-bottom:12px;}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.subtabs button{border:1px solid var(--border);background:var(--bg);border-radius:20px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--muted);}
+.subtabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.sub-panel{display:none;}
+.sub-panel.active{display:block;}
+.muted{color:var(--muted);}
+.right{text-align:right;}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2733;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);z-index:100;}
+.toast.show{opacity:1;transform:translate(-50%,-6px);}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.small-table td,.small-table th{padding:4px 7px;font-size:12px;}
+.inst-table td.match{background:var(--accent-soft);font-weight:700;color:var(--accent);}
+hr.sep{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.icon-btn{border:1px solid var(--border);background:var(--panel);border-radius:6px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;}
+footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕒 Collections Workbench</h1>
+  <span class="clock" id="liveClock">--:--:--</span>
+  <span class="spacer"></span>
+  <button class="btn small" id="themeToggle">🌓 Theme</button>
+  <button class="btn small" id="exportBtn">⬇ Backup</button>
+  <button class="btn small" id="importBtn">⬆ Restore</button>
+  <input type="file" id="importFile" accept="application/json" style="display:none;">
+</header>
+
+<nav class="tabs" id="tabNav">
+  <button data-tab="clock" class="active">Time Clock</button>
+  <button data-tab="calls">Calls</button>
+  <button data-tab="notes">Case Notes</button>
+  <button data-tab="ip">IP Notes</button>
+  <button data-tab="stats">Weekly / Monthly</button>
+  <button data-tab="pdd">PDD Journal</button>
+</nav>
+
+<main>
+
+<!-- ===================== TIME CLOCK ===================== -->
+<section class="view active" id="view-clock">
+  <div class="grid cols-3">
+    <div class="card" style="grid-column:span 2;">
+      <h2>Today — <span id="todayDateLbl"></span></h2>
+      <div class="grid cols-3">
+        <div class="field"><label>Clock In</label>
+          <div class="row-inline"><input type="time" id="t_clockIn"><button class="btn small" data-now="t_clockIn">Now</button></div></div>
+        <div class="field"><label>Lunch Out</label>
+          <div class="row-inline"><input type="time" id="t_lunchOut"><button class="btn small" data-now="t_lunchOut">Now</button></div></div>
+        <div class="field"><label>Lunch In</label>
+          <div class="row-inline"><input type="time" id="t_lunchIn"><button class="btn small" data-now="t_lunchIn">Now</button></div></div>
+        <div class="field"><label>Break 1</label>
+          <div class="row-inline"><input type="time" id="t_break1"><button class="btn small" data-now="t_break1">Now</button></div></div>
+        <div class="field"><label>Break 2</label>
+          <div class="row-inline"><input type="time" id="t_break2"><button class="btn small" data-now="t_break2">Now</button></div></div>
+        <div class="field"><label>Clock Out</label>
+          <div class="row-inline"><input type="time" id="t_clockOut"><button class="btn small" data-now="t_clockOut">Now</button></div></div>
+      </div>
+      <div class="field"><label>Target Shift Length (Hr : Min)</label>
+        <div class="row-inline">
+          <input type="number" id="t_shiftHr" min="0" max="16" value="8">
+          <input type="number" id="t_shiftMin" min="0" max="59" value="0">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" id="saveToday">Save Today's Entry</button>
+        <button class="btn ghost" id="clearToday">Clear Fields</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Status</h2>
+      <div class="grid cols-2" style="margin-bottom:10px;">
+        <div class="stat"><div class="num" id="statRemaining">—</div><div class="lbl">Remaining in shift</div></div>
+        <div class="stat"><div class="num" id="statWorked">—</div><div class="lbl">Worked so far</div></div>
+      </div>
+      <div id="shiftStatusTag" class="tag ok">—</div>
+      <p class="muted" id="shiftStatusDesc" style="margin-top:8px;font-size:12.5px;"></p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Time Log</h2>
+    <div class="table-wrap">
+      <table id="timesheetTable">
+        <thead><tr><th>Date</th><th>Clock In</th><th>Lunch Out</th><th>Lunch In</th><th>Break 1</th><th>Break 2</th><th>Clock Out</th><th class="right">Worked</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CALLS ===================== -->
+<section class="view" id="view-calls">
+  <div class="grid cols-3">
+    <div class="card">
+      <h2>Today's Calls</h2>
+      <div class="stat" style="text-align:center;padding:18px;">
+        <div class="num" id="callsToday" style="font-size:44px;">0</div>
+        <div class="lbl">Calls made today</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn primary" id="callMinus" style="flex:1;font-size:20px;">−</button>
+        <button class="btn primary" id="callPlus" style="flex:1;font-size:20px;">+</button>
+      </div>
+      <button class="btn ghost" style="width:100%;margin-top:8px;" id="callReset">Reset Today's Count</button>
+    </div>
+
+    <div class="card">
+      <h2>Call Shift Timer</h2>
+      <div class="field"><label>Call Block Start Time</label>
+        <div class="row-inline"><input type="time" id="callStart"><button class="btn small" data-now="callStart">Now</button><button class="btn small ghost" id="callStartClear">Clear</button></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="stat"><div class="num" id="callsPerHrToday">—</div><div class="lbl">Calls / hour today</div></div>
+        <div class="stat"><div class="num" id="callStopTime">—</div><div class="lbl">Recommended stop time</div></div>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:8px;">Stop time = today's Clock Out (Time Clock tab) minus 2 minutes.</p>
+    </div>
+
+    <div class="card">
+      <h2>Monthly Quota</h2>
+      <div class="grid cols-2">
+        <div class="field"><label>Quota (calls/day)</label><input type="number" id="quotaPerDay" value="13"></div>
+        <div class="field"><label>Call Days (this month)</label><input type="number" id="quotaDays" value="0"></div>
+      </div>
+      <div class="grid cols-2" style="margin-top:6px;">
+        <div class="stat"><div class="num" id="monthlyCalls">0</div><div class="lbl">Monthly calls</div></div>
+        <div class="stat"><div class="num" id="callsPlusMinus">0</div><div class="lbl">Calls +/− vs quota</div></div>
+      </div>
+      <div class="stat" style="margin-top:8px;"><div class="num" id="monthlyCallsPerHr">0</div><div class="lbl">Calls / hour (monthly)</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Quick-Copy Scripts</h2>
+    <div class="grid cols-2">
+      <div>
+        <label>Standard Opener — Past Due Balance</label>
+        <div class="note-box" id="scriptOpener"></div>
+        <button class="btn small" data-copy="scriptOpener" style="margin-top:6px;">Copy</button>
+      </div>
+      <div>
+        <label>Quick Note Snippets</label>
+        <div class="chip-row">
+          <button class="btn small" data-copy-text="STANDARD OUTBOUND COLLECTIONS CALL">Standard Outbound Call</button>
+          <button class="btn small" data-copy-text="CUSTOMER RELEASED CALL ONCE I INTRODUCED MYSELF">Customer Released Call</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Call Log</h2>
+    <div class="table-wrap">
+      <table id="callsTable">
+        <thead><tr><th>Date</th><th class="right">Calls</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CASE NOTES ===================== -->
+<section class="view" id="view-notes">
+  <div class="subtabs" id="notesSubtabs">
+    <button data-sub="zc63" class="active">ZC63 Debit Transfer</button>
+    <button data-sub="zd23">ZD23 Write-Off</button>
+    <button data-sub="zd22">ZD22 Manual Write-Off</button>
+    <button data-sub="zd26">ZD26 Reversal Issue</button>
+    <button data-sub="zp08">ZP08/ZP10 Refund</button>
+    <button data-sub="fbcc">FBC&C</button>
+    <button data-sub="legacy">Legacy Acct Converter</button>
+    <button data-sub="dunning">Dunning Service Order</button>
+    <button data-sub="zb20">ZB20 Address Missing</button>
+  </div>
+
+  <!-- ZC63 -->
+  <div class="sub-panel active card" id="sub-zc63">
+    <h2>ZC63 (Debit Balance Transfer) — 7 minutes</h2>
+    <div class="grid cols-4">
+      <div class="field"><label>From CA</label><input type="text" id="zc63_from"></div>
+      <div class="field"><label>To CA</label><input type="text" id="zc63_to"></div>
+      <div class="field"><label>Balance ($)</label><input type="number" step="0.01" id="zc63_bal"></div>
+      <div class="field"><label>Future Installments (optional)</label><input type="number" id="zc63_inst"></div>
+    </div>
+    <div class="note-head"><b>Standard transfer note</b></div>
+    <div class="note-box" id="zc63_note1"></div><button class="btn small" data-copy="zc63_note1" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Debit already transferred</b></div>
+    <div class="note-box" id="zc63_note2"></div><button class="btn small" data-copy="zc63_note2" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>CA reversed — no other active CAs</b></div>
+    <div class="note-box" id="zc63_note3"></div><button class="btn small" data-copy="zc63_note3" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>No balance located</b></div>
+    <div class="note-box" id="zc63_note4"></div><button class="btn small" data-copy="zc63_note4" style="margin-top:6px;">Copy</button>
+  </div>
+
+  <!-- ZD23 -->
+  <div class="sub-panel card" id="sub-zd23">
+    <h2>ZD23 (Write-Off)</h2>
+    <div class="grid cols-3">
+      <div class="field"><label>From CA</label><input type="text" id="zd23_from"></div>
+      <div class="field"><label>To CA</label><input type="text" id="zd23_to"></div>
+      <div class="field"><label>Balance ($)</label><input type="number" step="0.01" id="zd23_bal"></div>
+    </div>
+    <div class="note-head"><b>Transfer note</b></div>
+    <div class="note-box" id="zd23_note1"></div><button class="btn small" data-copy="zd23_note1" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Quick note</b></div>
+    <div class="chip-row">
+      <button class="btn small" data-copy-text="NO ACTIVE ACCOUNT TO TRANSFER DEBIT. CLOSED CASE, NO ACTION TAKEN">No Active Account</button>
+      <button class="btn small" data-copy-text="BAL PAID, CLOSED CASE">Balance Paid</button>
+    </div>
+  </div>
+
+  <!-- ZD22 -->
+  <div class="sub-panel card" id="sub-zd22">
+    <h2>ZD22 (Manual Write-Off)</h2>
+    <div class="grid cols-3">
+      <div class="field"><label>From CA</label><input type="text" id="zd22_from"></div>
+      <div class="field"><label>Total Balance ($)</label><input type="number" step="0.01" id="zd22_total"></div>
+      <div class="field"><label>Written Off ($)</label><input type="number" step="0.01" id="zd22_written"></div>
+    </div>
+    <div class="stat" style="max-width:220px;"><div class="num" id="zd22_balance">$0.00</div><div class="lbl">Remaining balance</div></div>
+    <div class="note-head"><b>Write-off note</b></div>
+    <div class="note-box" id="zd22_note1"></div><button class="btn small" data-copy="zd22_note1" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Quick note</b></div>
+    <div class="chip-row">
+      <button class="btn small" data-copy-text="TOTAL BAL ALREADY WRITTEN OFF. CLOSED CASE, NO ACTION TAKEN">Already Written Off</button>
+      <button class="btn small" data-copy-text='KNOWN DEFECT &quot;SPECIFY A TAX JURISDICTION&quot; '>Known Defect (Tax Jurisdiction)</button>
+    </div>
+  </div>
+
+  <!-- ZD26 -->
+  <div class="sub-panel card" id="sub-zd26">
+    <h2>ZD26 (Write-off Reversal Issue)</h2>
+    <div class="grid cols-3">
+      <div class="field"><label>Balance ($)</label><input type="number" step="0.01" id="zd26_bal"></div>
+    </div>
+    <div class="note-head"><b>Reversal note</b></div>
+    <div class="note-box" id="zd26_note1"></div><button class="btn small" data-copy="zd26_note1" style="margin-top:6px;">Copy</button>
+  </div>
+
+  <!-- ZP08 -->
+  <div class="sub-panel card" id="sub-zp08">
+    <h2>ZP08 (Approval Required Refund) &nbsp;<span class="muted" style="font-weight:400;">alloted 2:45</span> — ZP10 (Escheatment)</h2>
+    <div class="grid cols-4">
+      <div class="field"><label>Account Type</label>
+        <select id="zp08_type">
+          <option value="">— select —</option>
+          <option value="b">B — Builder</option>
+          <option value="p">P — Property Management</option>
+          <option value="n">N — National</option>
+          <option value="l">L — LLC</option>
+          <option value="g">G — Large</option>
+          <option value="X">X — No Other Active</option>
+        </select>
+      </div>
+      <div class="field"><label>From CA</label><input type="text" id="zp08_from"></div>
+      <div class="field"><label>To CA</label><input type="text" id="zp08_to"></div>
+      <div class="field"><label>Balance ($)</label><input type="number" step="0.01" id="zp08_bal"></div>
+    </div>
+    <div class="note-head"><b>Release refund note</b></div>
+    <div class="note-box" id="zp08_note1"></div><button class="btn small" data-copy="zp08_note1" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Transfer credit note</b></div>
+    <div class="note-box" id="zp08_note2"></div><button class="btn small" data-copy="zp08_note2" style="margin-top:6px;">Copy</button>
+  </div>
+
+  <!-- FBC&C -->
+  <div class="sub-panel card" id="sub-fbcc">
+    <h2>FBC&amp;C — Final Bill Call &amp; Collect Outbound Call</h2>
+    <div class="grid cols-3">
+      <div class="field"><label>Call Result</label>
+        <select id="fbcc_result">
+          <option value="">— select —</option>
+          <option value="X">X — Phone Not In Service</option>
+          <option value="V">V — Left Voicemail</option>
+          <option value="PTP">PTP — Customer Will Pay</option>
+          <option value="PD">PD — Customer Paid Balance</option>
+          <option value="r">r — Resent Bill</option>
+          <option value="n">n — No Answer</option>
+        </select>
+      </div>
+    </div>
+    <div class="note-head"><b>Note</b></div>
+    <div class="note-box" id="fbcc_note1"></div><button class="btn small" data-copy="fbcc_note1" style="margin-top:6px;">Copy</button>
+  </div>
+
+  <!-- Legacy converter -->
+  <div class="sub-panel card" id="sub-legacy">
+    <h2>Legacy Account Converter</h2>
+    <div class="field"><label>Legacy Account Number</label><input type="text" id="legacy_num" placeholder="e.g. 1000012345006789"></div>
+    <div class="grid cols-3">
+      <div class="stat"><div class="num" id="legacy_company">—</div><div class="lbl">Company Code</div></div>
+      <div class="stat"><div class="num" id="legacy_customer">—</div><div class="lbl">Customer Code</div></div>
+      <div class="stat"><div class="num" id="legacy_premise">—</div><div class="lbl">Premise</div></div>
+    </div>
+  </div>
+
+  <!-- Dunning -->
+  <div class="sub-panel card" id="sub-dunning">
+    <h2>Dunning Service Order</h2>
+    <div class="grid cols-3">
+      <div class="field"><label>Past Due ($)</label><input type="number" step="0.01" id="dun_bal"></div>
+    </div>
+    <div class="note-head"><b>Tag</b></div>
+    <div class="note-box" id="dun_note1"></div><button class="btn small" data-copy="dun_note1" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Disconnect</b></div>
+    <div class="note-box" id="dun_note2"></div><button class="btn small" data-copy="dun_note2" style="margin-top:6px;">Copy</button>
+  </div>
+
+  <!-- ZB20 -->
+  <div class="sub-panel card" id="sub-zb20">
+    <h2>ZB20 (Mailing Address Missing)</h2>
+    <div class="note-box" id="zb20_note1">NO EMAIL ON FILE, CHANGED TO PAPER BILL. CLOSED CASE</div>
+    <button class="btn small" data-copy="zb20_note1" style="margin-top:6px;">Copy</button>
+  </div>
+</section>
+
+<!-- ===================== IP NOTES ===================== -->
+<section class="view" id="view-ip">
+  <div class="help">KY, TN, VA, CO, KS: are denying IP's. WTX, MS, LA: require approval. MDTX: requires approval by extenuating circumstances.</div>
+  <div class="grid cols-3">
+    <div class="card">
+      <h2>Installment Plan Calculator</h2>
+      <div class="field"><label>Total Balance ($)</label><input type="number" step="0.01" id="ip_total"></div>
+      <div class="field"><label>Down Payment ($)</label><input type="number" step="0.01" id="ip_down"></div>
+      <div class="chip-row" style="margin-bottom:11px;">
+        <button class="btn small" data-pct="0.5">50% down</button>
+        <button class="btn small" data-pct="0.33333333">33% down</button>
+        <button class="btn small" data-pct="0.25">25% down</button>
+      </div>
+      <div class="field"><label># of Installments</label><input type="number" min="1" max="24" id="ip_count"></div>
+      <div class="grid cols-2" style="margin-top:8px;">
+        <div class="stat"><div class="num" id="ip_remaining">$0.00</div><div class="lbl">Remaining balance</div></div>
+        <div class="stat"><div class="num" id="ip_perInstallment">$0.00</div><div class="lbl">Per installment</div></div>
+      </div>
+    </div>
+    <div class="card" style="grid-column:span 2;">
+      <h2>Installment Options Reference</h2>
+      <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+        <table class="small-table inst-table" id="ipOptionsTable">
+          <thead><tr><th># Installments</th><th class="right">Amount Each</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Generated Notes</h2>
+    <div class="note-head"><b>Standard IP Setup <span class="muted">(15 minutes only)</span></b></div>
+    <div class="note-box" id="ip_note1"></div><button class="btn small" data-copy="ip_note1" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Approved &amp; Placed Lock (reconnect pending)</b></div>
+    <div class="note-box" id="ip_note2"></div><button class="btn small" data-copy="ip_note2" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Quote Left</b></div>
+    <div class="note-box" id="ip_note3"></div><button class="btn small" data-copy="ip_note3" style="margin-top:6px;">Copy</button>
+    <div class="note-head"><b>Short Summary</b></div>
+    <div class="note-box" id="ip_note4"></div><button class="btn small" data-copy="ip_note4" style="margin-top:6px;">Copy</button>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>State/Region IP Approval Contacts</h2>
+    <div class="table-wrap">
+      <table class="small-table">
+        <tbody>
+          <tr><td><b>KMD</b></td><td>Mai George</td></tr>
+          <tr><td><b>CO / KS</b></td><td>Krista Herman</td></tr>
+          <tr><td><b>LA</b></td><td>Heather Montoya</td></tr>
+          <tr><td><b>MS</b></td><td>Melody White</td></tr>
+          <tr><td><b>WTX</b></td><td>Sweta Bhakta and/or Zachary Robinson</td></tr>
+          <tr><td><b>MDTX</b></td><td>Stacey Medford and/or Tami Anderson</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STATS ===================== -->
+<section class="view" id="view-stats">
+  <div class="card">
+    <h2>Add Daily Stats</h2>
+    <div class="grid cols-4">
+      <div class="field"><label>Date</label><input type="date" id="ws_date"></div>
+      <div class="field"><label>Core Utilization (%)</label><input type="number" step="0.01" id="ws_core"></div>
+      <div class="field"><label>Non-Core Task (%)</label><input type="number" step="0.01" id="ws_noncore"></div>
+      <div class="field"><label>Productivity (%)</label><input type="number" step="0.01" id="ws_prod"></div>
+      <div class="field"><label>Idle Time (minutes)</label><input type="number" step="0.01" id="ws_idle"></div>
+      <div class="field"><label>Calls (auto from Calls log, editable)</label><input type="number" id="ws_calls"></div>
+    </div>
+    <button class="btn primary" id="ws_add">Save Day</button>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Weekly Log</h2>
+    <div class="table-wrap">
+      <table id="weeklyTable">
+        <thead><tr><th>Date</th><th class="right">Core Util</th><th class="right">Non-Core</th><th class="right">Productivity</th><th class="right">Idle</th><th class="right">Calls</th><th class="right">Calls/Hr</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Monthly Averages</h2>
+    <div class="table-wrap">
+      <table id="monthlyTable">
+        <thead><tr><th>Month</th><th class="right">Core Util</th><th class="right">Non-Core</th><th class="right">Productivity</th><th class="right">Idle</th><th class="right">Calls</th><th class="right">Calls/Hr</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PDD ===================== -->
+<section class="view" id="view-pdd">
+  <div class="card">
+    <h2>Performance Development Journal</h2>
+    <div class="row-inline" style="max-width:420px;">
+      <div class="field"><label>Year</label><input type="number" id="pdd_year" value="2026"></div>
+      <button class="btn primary" id="pdd_switchYear" style="height:38px;">Go</button>
+    </div>
+    <div class="field"><label>New entry for <span id="pdd_currentYear"></span></label>
+      <div class="row-inline">
+        <textarea id="pdd_entryText" placeholder="Describe an accomplishment, training, or note-worthy task..."></textarea>
+        <button class="btn primary" id="pdd_add" style="height:38px;">Add</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;">
+    <h2 id="pdd_listTitle">Entries</h2>
+    <ul id="pdd_list" style="padding-left:20px;line-height:1.7;"></ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="appfoot">Data is stored locally in this browser only (localStorage). Use Backup / Restore to move it between machines.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- storage ---------------- */
+const STORE_KEY = "collectionsWorkbench_v1";
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {
+    timesheet: [],       // {date, clockIn, lunchOut, lunchIn, break1, break2, clockOut, shiftHr, shiftMin}
+    calls: [],            // {date, count}
+    callSettings: {quotaPerDay:13, quotaDays:0, callStart:""},
+    weekly: [],            // {date, core, nonCore, prod, idle, calls}
+    pdd: {},                // {year: [entries]}
+    theme: "light"
+  };
+}
+let DATA = loadData();
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+function money(n){
+  if(n===null||n===undefined||n===""||isNaN(n)) return "$0.00";
+  const num = Number(n);
+  const sign = num<0 ? "-" : "";
+  return sign + "$" + Math.abs(num).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${m}/${d}/${y}`;
+}
+function nowHM(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0');
+}
+function parseHM(str){ // "HH:MM" -> minutes since midnight
+  if(!str) return null;
+  const [h,m] = str.split(":").map(Number);
+  if(isNaN(h)||isNaN(m)) return null;
+  return h*60+m;
+}
+function minutesToHM(mins){
+  if(mins===null||mins===undefined||isNaN(mins)) return "—";
+  const sign = mins<0?"-":"";
+  mins = Math.abs(Math.round(mins));
+  return `${sign}${Math.floor(mins/60)}h ${mins%60}m`;
+}
+function escapeHtml(s){
+  return String(s===undefined||s===null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---------------- clipboard ---------------- */
+function copyText(text){
+  navigator.clipboard.writeText(text).then(()=>toast("Copied to clipboard")).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    toast("Copied to clipboard");
+  });
+}
+document.addEventListener('click', e=>{
+  const cb = e.target.closest('[data-copy]');
+  if(cb){ copyText(document.getElementById(cb.dataset.copy).textContent); }
+  const cbt = e.target.closest('[data-copy-text]');
+  if(cbt){ copyText(cbt.dataset.copyText); }
+  const nb = e.target.closest('[data-now]');
+  if(nb){ document.getElementById(nb.dataset.now).value = nowHM(); refreshAll(); }
+});
+
+/* ---------------- theme ---------------- */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', DATA.theme);
+}
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  DATA.theme = DATA.theme==='dark' ? 'light' : 'dark';
+  save(); applyTheme();
+});
+
+/* ---------------- tabs ---------------- */
+document.getElementById('tabNav').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-tab]');
+  if(!b) return;
+  document.querySelectorAll('#tabNav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+b.dataset.tab).classList.add('active');
+});
+document.getElementById('notesSubtabs').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-sub]');
+  if(!b) return;
+  document.querySelectorAll('#notesSubtabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.sub-panel').forEach(v=>v.classList.remove('active'));
+  document.getElementById('sub-'+b.dataset.sub).classList.add('active');
+});
+
+/* ---------------- live clock ---------------- */
+function tickClock(){
+  const d = new Date();
+  document.getElementById('liveClock').textContent = d.toLocaleTimeString();
+  updateClockStatus();
+}
+setInterval(tickClock, 1000);
+
+/* ================= TIME CLOCK TAB ================= */
+const tsFields = ['clockIn','lunchOut','lunchIn','break1','break2','clockOut'];
+function tsInputId(f){ return 't_'+f; }
+
+function findTodayEntry(){
+  return DATA.timesheet.find(r=>r.date===todayISO());
+}
+function loadTodayIntoForm(){
+  document.getElementById('todayDateLbl').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  const entry = findTodayEntry();
+  tsFields.forEach(f=>{ document.getElementById(tsInputId(f)).value = entry ? (entry[f]||"") : ""; });
+  document.getElementById('t_shiftHr').value = entry && entry.shiftHr!=null ? entry.shiftHr : 8;
+  document.getElementById('t_shiftMin').value = entry && entry.shiftMin!=null ? entry.shiftMin : 0;
+}
+
+document.getElementById('saveToday').addEventListener('click', ()=>{
+  const date = todayISO();
+  let entry = findTodayEntry();
+  if(!entry){ entry = {date}; DATA.timesheet.push(entry); }
+  tsFields.forEach(f=> entry[f] = document.getElementById(tsInputId(f)).value );
+  entry.shiftHr = Number(document.getElementById('t_shiftHr').value)||0;
+  entry.shiftMin = Number(document.getElementById('t_shiftMin').value)||0;
+  DATA.timesheet.sort((a,b)=>a.date<b.date?-1:1);
+  save(); refreshAll();
+  toast("Today's entry saved");
+});
+document.getElementById('clearToday').addEventListener('click', ()=>{
+  tsFields.forEach(f=> document.getElementById(tsInputId(f)).value = "" );
+  updateClockStatus();
+});
+document.querySelectorAll('#view-clock input').forEach(inp=> inp.addEventListener('input', updateClockStatus));
+
+function workedMinutes(entry){
+  if(!entry) return null;
+  const inM = parseHM(entry.clockIn), outM = parseHM(entry.clockOut);
+  if(inM===null || outM===null) return null;
+  let total = outM - inM;
+  const lOut = parseHM(entry.lunchOut), lIn = parseHM(entry.lunchIn);
+  if(lOut!==null && lIn!==null) total -= (lIn - lOut);
+  return total;
+}
+
+function updateClockStatus(){
+  const entry = {
+    clockIn: document.getElementById('t_clockIn').value,
+    lunchOut: document.getElementById('t_lunchOut').value,
+    lunchIn: document.getElementById('t_lunchIn').value,
+    break1: document.getElementById('t_break1').value,
+    break2: document.getElementById('t_break2').value,
+    clockOut: document.getElementById('t_clockOut').value
+  };
+  const shiftHr = Number(document.getElementById('t_shiftHr').value)||0;
+  const shiftMin = Number(document.getElementById('t_shiftMin').value)||0;
+  const now = new Date();
+  const nowMin = now.getHours()*60+now.getMinutes();
+
+  const inM = parseHM(entry.clockIn);
+  let targetOut = null;
+  if(inM!==null) targetOut = inM + shiftHr*60 + shiftMin;
+  const explicitOut = parseHM(entry.clockOut);
+  const outForRemaining = explicitOut!==null ? explicitOut : targetOut;
+
+  document.getElementById('statRemaining').textContent = outForRemaining!==null ? minutesToHM(outForRemaining-nowMin) : "—";
+
+  const wm = workedMinutes(entry) !== null ? workedMinutes(entry) : (inM!==null ? Math.max(0, nowMin-inM) : null);
+  document.getElementById('statWorked').textContent = wm!==null ? minutesToHM(wm) : "—";
+
+  // status: 1 before break1, 2 between break1/break2, 4 near clock-out (<=10min) after break2, else 3
+  const b1 = parseHM(entry.break1), b2 = parseHM(entry.break2);
+  const tag = document.getElementById('shiftStatusTag');
+  const desc = document.getElementById('shiftStatusDesc');
+  let status = null, label = "", cls = "ok";
+  if(b1!==null && b2!==null && outForRemaining!==null){
+    if(nowMin<=b1){ status=1; label="Before Break 1"; cls="ok"; }
+    else if(nowMin>=b1 && nowMin<=b2){ status=2; label="Between Break 1 & 2"; cls="warn"; }
+    else if((outForRemaining-nowMin)<=10 && nowMin>=b2){ status=4; label="Approaching Clock-Out"; cls="bad"; }
+    else { status=3; label="Working"; cls="ok"; }
+  } else {
+    label = inM===null ? "Not clocked in" : "Working";
+    cls = inM===null ? "warn" : "ok";
+  }
+  tag.className = "tag "+cls;
+  tag.textContent = label;
+  desc.textContent = outForRemaining!==null ? `Target/actual clock-out: ${minutesLabel(outForRemaining)}` : "Enter a Clock In time to see your shift status.";
+}
+function minutesLabel(mins){
+  if(mins===null||mins===undefined) return "—";
+  mins = ((mins%1440)+1440)%1440;
+  const h24 = Math.floor(mins/60), m = mins%60;
+  const ap = h24>=12?"PM":"AM";
+  let h12 = h24%12; if(h12===0) h12=12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ap}`;
+}
+
+function renderTimesheetTable(){
+  const tbody = document.querySelector('#timesheetTable tbody');
+  tbody.innerHTML = "";
+  [...DATA.timesheet].sort((a,b)=>b.date<a.date?-1:1).forEach(entry=>{
+    const wm = workedMinutes(entry);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${fmtDate(entry.date)}</td><td>${entry.clockIn||""}</td><td>${entry.lunchOut||""}</td><td>${entry.lunchIn||""}</td><td>${entry.break1||""}</td><td>${entry.break2||""}</td><td>${entry.clockOut||""}</td><td class="right">${wm!==null?minutesToHM(wm):"—"}</td><td><button class="icon-btn" data-del-ts="${entry.date}">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+document.querySelector('#timesheetTable').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-ts]');
+  if(!b) return;
+  DATA.timesheet = DATA.timesheet.filter(r=>r.date!==b.dataset.delTs);
+  save(); refreshAll();
+});
+
+/* ================= CALLS TAB ================= */
+function findCallsEntry(date){ return DATA.calls.find(r=>r.date===date); }
+function getTodayCalls(){ const e = findCallsEntry(todayISO()); return e ? e.count : 0; }
+function setTodayCalls(n){
+  n = Math.max(0, n);
+  let e = findCallsEntry(todayISO());
+  if(!e){ e = {date: todayISO(), count:0}; DATA.calls.push(e); }
+  e.count = n;
+  save(); refreshAll();
+}
+document.getElementById('callPlus').addEventListener('click', ()=> setTodayCalls(getTodayCalls()+1));
+document.getElementById('callMinus').addEventListener('click', ()=> setTodayCalls(Math.max(0,getTodayCalls()-1)));
+document.getElementById('callReset').addEventListener('click', ()=> setTodayCalls(0));
+document.getElementById('callStart').addEventListener('change', ()=>{
+  DATA.callSettings.callStart = document.getElementById('callStart').value;
+  save(); refreshAll();
+});
+document.getElementById('callStartClear').addEventListener('click', ()=>{
+  document.getElementById('callStart').value = "";
+  DATA.callSettings.callStart = "";
+  save(); refreshAll();
+});
+document.getElementById('quotaPerDay').addEventListener('input', ()=>{
+  DATA.callSettings.quotaPerDay = Number(document.getElementById('quotaPerDay').value)||0;
+  save(); refreshAll();
+});
+document.getElementById('quotaDays').addEventListener('input', ()=>{
+  DATA.callSettings.quotaDays = Number(document.getElementById('quotaDays').value)||0;
+  save(); refreshAll();
+});
+
+function monthKey(dateStr){ return dateStr.slice(0,7); }
+function refreshCalls(){
+  document.getElementById('callsToday').textContent = getTodayCalls();
+  document.getElementById('callStart').value = DATA.callSettings.callStart || "";
+  document.getElementById('quotaPerDay').value = DATA.callSettings.quotaPerDay;
+  document.getElementById('quotaDays').value = DATA.callSettings.quotaDays;
+
+  // calls/hour today
+  const startM = parseHM(DATA.callSettings.callStart);
+  const now = new Date(); const nowMin = now.getHours()*60+now.getMinutes();
+  let cph = "—";
+  if(startM!==null && nowMin>startM){
+    const hrs = (nowMin-startM)/60;
+    cph = Math.ceil((getTodayCalls()/hrs)*10)/10;
+  }
+  document.getElementById('callsPerHrToday').textContent = cph;
+
+  // recommended stop time = today clock out - 2 min
+  const todayTS = findTodayEntry();
+  const outM = todayTS ? parseHM(todayTS.clockOut) : null;
+  document.getElementById('callStopTime').textContent = outM!==null ? minutesLabel(outM-2) : "—";
+
+  // monthly
+  const mk = monthKey(todayISO());
+  const monthly = DATA.calls.filter(r=>monthKey(r.date)===mk).reduce((s,r)=>s+(r.count||0),0);
+  document.getElementById('monthlyCalls').textContent = monthly;
+  const quota = DATA.callSettings.quotaPerDay, days = DATA.callSettings.quotaDays;
+  document.getElementById('callsPlusMinus').textContent = (monthly - quota*days);
+  const chr = quota>0 ? Math.round((monthly/(quota*3))*100)/100 : 0;
+  document.getElementById('monthlyCallsPerHr').textContent = isFinite(chr)?chr:0;
+
+  document.getElementById('scriptOpener').textContent = '"This is Ben with Atmos Energy, your natural gas provider. I’m calling today regarding your past due balance of $$, and to give you the opportunity to resolve that balance in order to prevent service interruption. Please give us a call at our customer service number. That’s 888-286-6700. (RG ONLY) If you can’t afford paying your natural gas bill, please visit our website, atmosenergy.com/assistance, to find energy assistance agencies and resources. Thank you"';
+
+  const tbody = document.querySelector('#callsTable tbody');
+  tbody.innerHTML = "";
+  [...DATA.calls].sort((a,b)=>b.date<a.date?-1:1).forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.count}</td><td><button class="icon-btn" data-del-call="${r.date}">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+document.querySelector('#callsTable').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-call]');
+  if(!b) return;
+  DATA.calls = DATA.calls.filter(r=>r.date!==b.dataset.delCall);
+  save(); refreshAll();
+});
+
+/* ================= CASE NOTES TAB ================= */
+function val(id){ return document.getElementById(id).value.trim(); }
+function setNote(id, text){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.classList.toggle('pending', text.startsWith("ENTER"));
+}
+
+function refreshZC63(){
+  const from = val('zc63_from'), to = val('zc63_to'), bal = val('zc63_bal'), inst = val('zc63_inst');
+  const helper = inst ? `SET UP IP WITH ${Math.round(Number(inst))} FUTURE INSTALLMENTS` : "";
+  if(bal===""){
+    setNote('zc63_note1', "ENTER VALUES IN FROM CA, TO CA, AND BALANCE");
+  } else {
+    const n = Number(bal);
+    setNote('zc63_note1', `TRANSFERRED ${n<0?"CREDIT":"DEBIT"} OF ${money(bal)} FROM CA ${from} TO CA ${to}. ${helper}`.trim());
+  }
+  setNote('zc63_note2', inst==="" ? "DEBIT ALREADY TRANSFERRED. CLOSED CASE, NO ACTION TAKEN" : `DEBIT ALREADY TRANSFERRED. ${helper}`);
+  setNote('zc63_note3', to==="" ? "ENTER VALUE IN TO CA" : `CA ${to} WAS REVERSED, NO OTHER ACTIVE CA'S. NO ACTION TAKEN, CLOSED CASE`);
+  setNote('zc63_note4', from==="" ? "ENTER VALUE IN FROM CA" : `NO BALANCE LOCATED ON CA ${from} CLOSED CASE, NO ACTION TAKEN.`);
+}
+['zc63_from','zc63_to','zc63_bal','zc63_inst'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZC63));
+
+function refreshZD23(){
+  const from = val('zd23_from'), to = val('zd23_to'), bal = val('zd23_bal');
+  setNote('zd23_note1', bal==="" ? "ENTER VALUES IN FROM CA, TO CA, AND BALANCE" : `TRANSFERRED DEBIT OF ${money(bal)} FROM CA ${from} TO CA ${to}`);
+}
+['zd23_from','zd23_to','zd23_bal'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZD23));
+
+function refreshZD22(){
+  const from = val('zd22_from'), total = Number(val('zd22_total')||0), written = Number(val('zd22_written')||0);
+  const balance = total - written;
+  document.getElementById('zd22_balance').textContent = money(balance);
+  setNote('zd22_note1', from==="" ? "ENTER VALUES IN FROM CA AND BALANCE" : `WROTE OFF DEBIT OF ${money(balance)} FROM CA ${from}`);
+}
+['zd22_from','zd22_total','zd22_written'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZD22));
+
+function refreshZD26(){
+  const bal = val('zd26_bal');
+  setNote('zd26_note1', bal==="" ? "ENTER VALUE IN BALANCE" : `REVERSED ALL CHARGES (${money(bal)}) FROM 3+ YEARS AGO`);
+}
+document.getElementById('zd26_bal').addEventListener('input', refreshZD26);
+
+const ACCT_TYPE_LABELS = {b:"BUILDER", p:"PROPERTY MANAGEMENT", n:"NATIONAL", l:"LLC", g:"LARGE", X:"NO OTHER ACTIVE"};
+function refreshZP08(){
+  const type = val('zp08_type'), from = val('zp08_from'), to = val('zp08_to'), bal = val('zp08_bal');
+  const label = ACCT_TYPE_LABELS[type] || "";
+  setNote('zp08_note1', type==="" ? "ENTER VALUES IN ACCOUNT TYPE, FROM CA, AND BALANCE" : `RELEASED REFUND OF ${money(bal)} FROM CA ${from}. ${label} ACCOUNT`);
+  setNote('zp08_note2', to==="" ? "ENTER VALUES IN FROM CA, TO CA, AND BALANCE" : `TRANSFERRED CREDIT OF ${money(bal)} FROM CA ${from} TO CA ${to}`);
+}
+['zp08_type','zp08_from','zp08_to','zp08_bal'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZP08));
+document.getElementById('zp08_type').addEventListener('change', refreshZP08);
+
+const FBCC_LABELS = {X:"PHONE NOT IN SERVICE", V:"LEFT VOICEMAIL", PTP:"CUSTOMER WILL PAY", PD:"CUSTOMER PAID BALANCE", r:"RESENT BILL", n:"NO ANSWER"};
+function refreshFBCC(){
+  const r = val('fbcc_result');
+  setNote('fbcc_note1', r==="" ? "ENTER VALUE IN CALL RESULT" : `FINAL BILL & COLLECT OUTBOUND CALL: ${FBCC_LABELS[r]}`);
+}
+document.getElementById('fbcc_result').addEventListener('change', refreshFBCC);
+
+function refreshLegacy(){
+  const v = val('legacy_num');
+  if(!v){
+    document.getElementById('legacy_company').textContent = "—";
+    document.getElementById('legacy_customer').textContent = "—";
+    document.getElementById('legacy_premise').textContent = "—";
+    return;
+  }
+  const company = v.slice(0,2);
+  const customerRaw = v.slice(2,11);
+  const premiseRaw = v.slice(11,18);
+  document.getElementById('legacy_company').textContent = company || "—";
+  document.getElementById('legacy_customer').textContent = customerRaw ? String(Number(customerRaw)) : "—";
+  document.getElementById('legacy_premise').textContent = premiseRaw ? String(Number(premiseRaw)) : "—";
+}
+document.getElementById('legacy_num').addEventListener('input', refreshLegacy);
+
+function refreshDunning(){
+  const bal = val('dun_bal');
+  setNote('dun_note1', bal==="" ? "ENTER VALUE IN PAST DUE" : `Tag. Past Due ${money(bal)}`);
+  setNote('dun_note2', bal==="" ? "ENTER VALUE IN PAST DUE" : `Disconnect. Past Due ${money(bal)}`);
+}
+document.getElementById('dun_bal').addEventListener('input', refreshDunning);
+
+/* ================= IP NOTES TAB ================= */
+const IP_INSTALLMENT_OPTIONS = [1,2,3,4,5,6,7,8,9,10,11,12,13,18,24];
+document.querySelectorAll('[data-pct]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const total = Number(val('ip_total')||0);
+    document.getElementById('ip_down').value = (total*Number(btn.dataset.pct)).toFixed(2);
+    refreshIP();
+  });
+});
+function refreshIP(){
+  const total = Number(val('ip_total')||0);
+  const downStr = val('ip_down');
+  const down = Number(downStr||0);
+  const remaining = total - down;
+  document.getElementById('ip_remaining').textContent = money(remaining);
+  const countStr = val('ip_count');
+  const count = Number(countStr||0);
+  const per = count>0 ? remaining/count : null;
+  document.getElementById('ip_perInstallment').textContent = per!==null ? money(per) : "$0.00";
+
+  const tbody = document.querySelector('#ipOptionsTable tbody');
+  tbody.innerHTML = "";
+  IP_INSTALLMENT_OPTIONS.forEach(n=>{
+    const amt = remaining/n;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="${n===count?'match':''}">${n}</td><td class="right ${n===count?'match':''}">${money(amt)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const total_s = money(total), down_s = money(down), per_s = per!==null?money(per):"$0.00";
+  const blank = countStr==="" || total===0 && downStr==="" ;
+  const missing = countStr==="";
+  if(missing){
+    ['ip_note1','ip_note2','ip_note3','ip_note4'].forEach(id=>setNote(id, "ENTER VALUES IN TOTAL BALANCE, DOWN PAYMENT, AND # OF PAYMENTS"));
+  } else {
+    setNote('ip_note1', `SET UP INSTALLMENT PLAN FOR TOTAL BAL OF ${total_s} WITH ${down_s} DOWN AND ${count} INSTALLMENT(S) OF ${per_s}. ADVISED INSTALLMENT + CURRENT CHARGES DUE BY DUE DATE OR IP WILL DEFAULT. ADVISED IF DEFAULTED, MAY AFFECT ELIGIBILITY FOR FUTURE IP'S AND COULD PUT CA INTO DUNNING.`);
+    setNote('ip_note2', `I AM UNABLE TO CALL TO SET UP INSTALLMENT PLAN UNTIL SERVICE IS SCHEDULED FOR RECONNECT. APPROVED FOR TOTAL BAL OF ${total_s} WITH ${down_s} DOWN AND ${count} INSTALLMENT(S) OF ${per_s}. IF/WHEN BP CALLS BACK PLEASE TAKE PAYMENT, GIVE COMMUNICATIONS, AND EMAIL COMMERCIALPAYMENTPLAN@ATMOSENERGY.COM TO HAVE IP SET UP. OFFER IS ONLY VALID UNTIL CA BILLS AGAIN (TERMS CHANGE) OR SERVICE IS INTERUPTED FOR ANY REASON.`);
+    setNote('ip_note3', `LEFT QUOTE FOR ACCOUNT TOTAL OF ${total_s}. ${down_s} DOWN, AND ${count} INSTALLMENT(S) OF ${per_s} ADVISED OFFER IS ONLY VALID UNTIL CA BILLS AGAIN (TERMS CHANGE) OR SERVICE IS INTERUPTED FOR ANY REASON. IF/WHEN BP CALLS BACK PLEASE TAKE PAYMENT, GIVE COMMUNICATIONS, AND EMAIL COMMERCIALPAYMENTPLAN@ATMOSENERGY.COM TO HAVE IP SET UP.`);
+    setNote('ip_note4', `${total_s}. ${down_s} DOWN, AND ${count} INSTALLMENT(S) OF ${per_s}`);
+  }
+}
+['ip_total','ip_down','ip_count'].forEach(id=>document.getElementById(id).addEventListener('input', refreshIP));
+
+/* ================= WEEKLY / MONTHLY STATS TAB ================= */
+document.getElementById('ws_date').value = todayISO();
+document.getElementById('ws_calls').placeholder = "auto";
+document.getElementById('ws_date').addEventListener('change', ()=>{
+  const e = DATA.calls.find(r=>r.date===document.getElementById('ws_date').value);
+  document.getElementById('ws_calls').value = e ? e.count : "";
+});
+document.getElementById('ws_add').addEventListener('click', ()=>{
+  const date = document.getElementById('ws_date').value;
+  if(!date){ toast("Pick a date"); return; }
+  let entry = DATA.weekly.find(r=>r.date===date);
+  if(!entry){ entry = {date}; DATA.weekly.push(entry); }
+  entry.core = val('ws_core')!=="" ? Number(val('ws_core')) : null;
+  entry.nonCore = val('ws_noncore')!=="" ? Number(val('ws_noncore')) : null;
+  entry.prod = val('ws_prod')!=="" ? Number(val('ws_prod')) : null;
+  entry.idle = val('ws_idle')!=="" ? Number(val('ws_idle')) : null;
+  const callsOverride = val('ws_calls');
+  const autoCalls = findCallsEntry(date);
+  entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
+  DATA.weekly.sort((a,b)=>a.date<b.date?-1:1);
+  save(); refreshAll();
+  toast("Day saved to weekly log");
+});
+
+function workedHoursForDate(date){
+  const e = DATA.timesheet.find(r=>r.date===date);
+  const wm = e ? workedMinutes(e) : null;
+  return wm ? wm/60 : null;
+}
+
+function renderWeeklyTable(){
+  const tbody = document.querySelector('#weeklyTable tbody');
+  tbody.innerHTML = "";
+  [...DATA.weekly].sort((a,b)=>b.date<a.date?-1:1).forEach(r=>{
+    const hrs = workedHoursForDate(r.date);
+    const cph = (r.calls!=null && hrs) ? Math.round((r.calls/hrs)*100)/100 : null;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.core!=null?r.core+"%":"—"}</td><td class="right">${r.nonCore!=null?r.nonCore+"%":"—"}</td><td class="right">${r.prod!=null?r.prod+"%":"—"}</td><td class="right">${r.idle!=null?r.idle+"m":"—"}</td><td class="right">${r.calls!=null?r.calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+document.querySelector('#weeklyTable').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-week]');
+  if(!b) return;
+  DATA.weekly = DATA.weekly.filter(r=>r.date!==b.dataset.delWeek);
+  save(); refreshAll();
+});
+
+function renderMonthlyTable(){
+  const tbody = document.querySelector('#monthlyTable tbody');
+  tbody.innerHTML = "";
+  const byMonth = {};
+  DATA.weekly.forEach(r=>{
+    const mk = monthKey(r.date);
+    byMonth[mk] = byMonth[mk] || [];
+    byMonth[mk].push(r);
+  });
+  Object.keys(byMonth).sort().reverse().forEach(mk=>{
+    const rows = byMonth[mk];
+    const avg = (key)=>{
+      const vals = rows.map(r=>r[key]).filter(v=>v!=null);
+      if(!vals.length) return null;
+      return Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*100)/100;
+    };
+    const core = avg('core'), nonCore = avg('nonCore'), prod = avg('prod'), idle = avg('idle'), calls = avg('calls');
+    const cphVals = rows.map(r=>{
+      const hrs = workedHoursForDate(r.date);
+      return (r.calls!=null && hrs) ? r.calls/hrs : null;
+    }).filter(v=>v!=null);
+    const cph = cphVals.length ? Math.round((cphVals.reduce((a,b)=>a+b,0)/cphVals.length)*100)/100 : null;
+    const [y,m] = mk.split("-");
+    const label = new Date(Number(y), Number(m)-1, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${label}</td><td class="right">${core!=null?core+"%":"—"}</td><td class="right">${nonCore!=null?nonCore+"%":"—"}</td><td class="right">${prod!=null?prod+"%":"—"}</td><td class="right">${idle!=null?idle+"m":"—"}</td><td class="right">${calls!=null?calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ================= PDD JOURNAL TAB ================= */
+let currentPddYear = new Date().getFullYear();
+document.getElementById('pdd_year').value = currentPddYear;
+document.getElementById('pdd_switchYear').addEventListener('click', ()=>{
+  currentPddYear = Number(document.getElementById('pdd_year').value)||currentPddYear;
+  renderPdd();
+});
+document.getElementById('pdd_add').addEventListener('click', ()=>{
+  const text = document.getElementById('pdd_entryText').value.trim();
+  if(!text) return;
+  const y = String(currentPddYear);
+  DATA.pdd[y] = DATA.pdd[y] || [];
+  DATA.pdd[y].push(text);
+  document.getElementById('pdd_entryText').value = "";
+  save(); renderPdd();
+});
+function renderPdd(){
+  document.getElementById('pdd_currentYear').textContent = currentPddYear;
+  document.getElementById('pdd_listTitle').textContent = `Entries — ${currentPddYear}`;
+  const list = document.getElementById('pdd_list');
+  list.innerHTML = "";
+  const entries = DATA.pdd[String(currentPddYear)] || [];
+  entries.forEach((text, idx)=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${escapeHtml(text)}</span> <button class="icon-btn" data-del-pdd="${idx}" style="margin-left:6px;">✕</button>`;
+    list.appendChild(li);
+  });
+  if(!entries.length){
+    list.innerHTML = `<li class="muted">No entries yet for ${currentPddYear}.</li>`;
+  }
+}
+document.getElementById('pdd_list').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-pdd]');
+  if(!b) return;
+  const y = String(currentPddYear);
+  DATA.pdd[y].splice(Number(b.dataset.delPdd),1);
+  save(); renderPdd();
+});
+
+/* ================= BACKUP / RESTORE ================= */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(DATA,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `collections-workbench-backup-${todayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      DATA = Object.assign(loadData(), parsed);
+      save(); applyTheme(); refreshAll();
+      toast("Backup restored");
+    }catch(err){ toast("Invalid backup file"); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+/* ================= INIT ================= */
+function refreshAll(){
+  loadTodayIntoForm();
+  updateClockStatus();
+  renderTimesheetTable();
+  refreshCalls();
+  refreshZC63(); refreshZD23(); refreshZD22(); refreshZD26(); refreshZP08(); refreshFBCC(); refreshLegacy(); refreshDunning();
+  refreshIP();
+  renderWeeklyTable();
+  renderMonthlyTable();
+  renderPdd();
+}
+applyTheme();
+tickClock();
+refreshAll();
+</script>
+</body>
+</html>
