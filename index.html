@@ -67,6 +67,9 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 @media (max-width:760px){.split-1-2{grid-template-columns:1fr;}}
 .split-1-1{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}
 @media (max-width:480px){.split-1-1{grid-template-columns:1fr;}}
+.ip-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:10px;}
+.ip-grid .ip-calc{grid-row:1 / span 2;height:100%;}
+@media (max-width:480px){.ip-grid{grid-template-columns:1fr;} .ip-grid .ip-calc{grid-row:auto;}}
 @media (max-width:760px){
   nav.tabs{padding:5px 10px 0;gap:2px;}
   nav.tabs button{padding:7px 9px;font-size:12.5px;}
@@ -196,6 +199,14 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
           <div class="field"><label>Break 2 — Hr:Min before Clock Out</label>
             <div class="row-inline"><input type="number" id="set_b2h" min="0" max="12"><input type="number" id="set_b2m" min="0" max="59"></div></div>
         </div>
+        <div class="grid cols-3" style="margin-top:4px;align-items:end;">
+          <div class="field"><label>Alert me (minutes before)</label><input type="number" id="alertLeadMin" min="0" max="30" value="2"></div>
+          <div class="field" style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+            <input type="checkbox" id="alertSound" style="width:auto;" checked><label style="margin:0;" for="alertSound">Play sound</label>
+          </div>
+          <div class="field"><button class="btn small" id="alertEnableBtn" style="width:100%;">🔔 Enable Notifications</button></div>
+        </div>
+        <p class="muted" id="alertStatusMsg" style="font-size:11.5px;margin:2px 0 0;"></p>
       </details>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn primary" id="saveToday">Save Today's Entry</button>
@@ -459,8 +470,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 <!-- ===================== IP NOTES ===================== -->
 <section class="view" id="view-ip">
   <div class="help">KY, TN, VA, CO, KS: are denying IP's. WTX, MS, LA: require approval. MDTX: requires approval by extenuating circumstances.</div>
-  <div class="split-1-1">
-    <div class="card">
+  <div class="ip-grid">
+    <div class="card ip-calc">
       <h2>Installment Plan Calculator</h2>
       <div class="field"><label>Total Balance ($)</label><input type="number" step="0.01" id="ip_total"></div>
       <div class="field"><label>Down Payment ($)</label><input type="number" step="0.01" id="ip_down"></div>
@@ -485,17 +496,16 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
       </div>
       <button class="btn small ghost" id="ip_showMore" style="margin-top:8px;">Show more</button>
     </div>
-  </div>
-
-  <div class="card" style="margin-top:10px;max-width:340px;">
-    <h2>Quick Calls</h2>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <button class="btn primary" id="ip_callMinus" style="flex:0 0 auto;width:40px;font-size:18px;">−</button>
-      <div style="flex:1;text-align:center;">
-        <div class="num" id="ip_callsToday" style="font-size:28px;font-weight:800;color:var(--accent);font-family:var(--mono);">0</div>
-        <div class="lbl" style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;">Calls today</div>
+    <div class="card">
+      <h2>Quick Calls</h2>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn primary" id="ip_callMinus" style="flex:0 0 auto;width:40px;font-size:18px;">−</button>
+        <div style="flex:1;text-align:center;">
+          <div class="num" id="ip_callsToday" style="font-size:28px;font-weight:800;color:var(--accent);font-family:var(--mono);">0</div>
+          <div class="lbl" style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;">Calls today</div>
+        </div>
+        <button class="btn primary" id="ip_callPlus" style="flex:0 0 auto;width:40px;font-size:18px;">+</button>
       </div>
-      <button class="btn primary" id="ip_callPlus" style="flex:0 0 auto;width:40px;font-size:18px;">+</button>
     </div>
   </div>
 
@@ -668,18 +678,27 @@ function emptyData(){
     weekly: [],            // {date, core, nonCore, prod, idle, calls}
     pdd: {},                // {year: [entries]}
     notes: [],             // {ts: ISO datetime, text}
-    settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20},
+    settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20, alertLeadMin:2, alertSound:true},
     theme: "light"
   };
 }
 function loadData(){
   const base = emptyData();
+  const defaultSettings = base.settings, defaultCallSettings = base.callSettings;
+  let loaded = null;
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    if(raw) return Object.assign(base, JSON.parse(raw));
+    if(raw) loaded = JSON.parse(raw);
   }catch(e){}
   // first run in this browser: seed from the imported spreadsheet data
-  return Object.assign(base, JSON.parse(JSON.stringify(SEED_DATA)));
+  if(!loaded) loaded = JSON.parse(JSON.stringify(SEED_DATA));
+  const merged = Object.assign(base, loaded);
+  // shallow-merge settings specifically so new fields added later (like the
+  // shift alert options) still get their default even for a browser that
+  // already has an older settings object saved without them
+  merged.settings = Object.assign({}, defaultSettings, loaded.settings || {});
+  merged.callSettings = Object.assign({}, defaultCallSettings, loaded.callSettings || {});
+  return merged;
 }
 let DATA = loadData();
 function save(){
@@ -809,6 +828,7 @@ function tickClock(){
   document.getElementById('liveClock').textContent = d.toLocaleTimeString();
   updateClockStatus();
   if(typeof refreshCalls==='function') refreshCalls();
+  if(typeof checkShiftAlerts==='function') checkShiftAlerts();
 }
 setInterval(tickClock, 1000);
 
@@ -866,6 +886,9 @@ function loadTodayIntoForm(){
   document.getElementById('set_b1m').value = DATA.settings.break1OffMin;
   document.getElementById('set_b2h').value = DATA.settings.break2OffHr;
   document.getElementById('set_b2m').value = DATA.settings.break2OffMin;
+  document.getElementById('alertLeadMin').value = DATA.settings.alertLeadMin;
+  document.getElementById('alertSound').checked = !!DATA.settings.alertSound;
+  updateAlertStatusMsg();
 
   const entry = findTodayEntry();
   document.getElementById('t_clockIn').value = entry ? (entry.clockIn||"") : "";
@@ -953,6 +976,76 @@ document.getElementById('clearToday').addEventListener('click', ()=>{
     applyProjection(false); updateClockStatus(); refreshTodayBar();
   });
 });
+// shift alerts: notify a few minutes before each break and clock-out
+function updateAlertStatusMsg(){
+  const el = document.getElementById('alertStatusMsg');
+  if(!el) return;
+  if(typeof Notification==='undefined'){
+    el.textContent = "Desktop notifications aren't supported in this browser -- you'll still get an in-app alert.";
+  } else if(Notification.permission==='granted'){
+    el.textContent = "Desktop notifications are on.";
+  } else if(Notification.permission==='denied'){
+    el.textContent = "Desktop notifications are blocked -- allow them in the browser's site settings, or rely on the in-app alert.";
+  } else {
+    el.textContent = "Click Enable Notifications to get a desktop popup too (an in-app alert always fires either way).";
+  }
+}
+document.getElementById('alertEnableBtn').addEventListener('click', ()=>{
+  if(typeof Notification==='undefined'){ updateAlertStatusMsg(); return; }
+  Notification.requestPermission().then(updateAlertStatusMsg);
+});
+['alertLeadMin','alertSound'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{
+    DATA.settings.alertLeadMin = Number(document.getElementById('alertLeadMin').value)||0;
+    DATA.settings.alertSound = document.getElementById('alertSound').checked;
+    save();
+  });
+});
+
+function playAlertBeep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.18].forEach(delay=>{
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime+delay);
+      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime+delay+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+delay+0.32);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+0.35);
+    });
+  }catch(e){}
+}
+function fireShiftAlert(label, atMinutes){
+  const msg = `${label} at ${minutesLabel(atMinutes)} -- ${DATA.settings.alertLeadMin} min from now`;
+  toast("⏰ " + msg);
+  if(typeof Notification!=='undefined' && Notification.permission==='granted'){
+    try{ new Notification("Collections Workbench", {body: msg}); }catch(e){}
+  }
+  if(DATA.settings.alertSound) playAlertBeep();
+}
+// which alerts have already fired, reset whenever the calendar date changes
+let shiftAlertsFired = {date: null, break1:false, break2:false, clockOut:false};
+function checkShiftAlerts(){
+  const today = todayISO();
+  if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, break1:false, break2:false, clockOut:false};
+  const lead = Number(DATA.settings.alertLeadMin)||0;
+  if(lead<=0) return;
+  const {break1Remaining, break2Remaining, remaining, b1, b2, outM} = readTodayState();
+  const checks = [
+    {key:'break1', remain:break1Remaining, label:'Break 1', at:b1},
+    {key:'break2', remain:break2Remaining, label:'Break 2', at:b2},
+    {key:'clockOut', remain:remaining, label:'Clock Out', at:outM}
+  ];
+  checks.forEach(c=>{
+    if(c.remain==null || c.at==null || shiftAlertsFired[c.key]) return;
+    if(c.remain<=lead && c.remain>=0){
+      fireShiftAlert(c.label, c.at);
+      shiftAlertsFired[c.key] = true;
+    }
+  });
+}
+
 // hand-moving a projected field (typing, or hitting its Now button) takes it
 // out of sync until "Recalculate Projection" puts it back.
 ['clockOut','break1','break2'].forEach(f=>{
@@ -990,6 +1083,10 @@ function readTodayState(){
   const nowMin = (inM!==null && nowMinRaw<inM) ? nowMinRaw+1440 : nowMinRaw;
 
   const remaining = outM!==null ? outM-nowMin : null;
+  const b1Adj = (b1!==null && inM!==null && b1<inM) ? b1+1440 : b1;
+  const b2Adj = (b2!==null && inM!==null && b2<inM) ? b2+1440 : b2;
+  const break1Remaining = b1Adj!==null ? b1Adj-nowMin : null;
+  const break2Remaining = b2Adj!==null ? b2Adj-nowMin : null;
 
   // Worked so far: elapsed time from Clock In up to now (or Clock Out, once
   // reached) -- NOT the full Clock In-to-Clock Out span, which is only a
@@ -1006,7 +1103,7 @@ function readTodayState(){
       if(e>s) worked -= (e-s);
     }
   }
-  return {entry, nowMin: nowMinRaw, inM, outM: outMRaw, b1, b2, remaining, worked};
+  return {entry, nowMin: nowMinRaw, inM, outM: outMRaw, b1, b2, remaining, worked, break1Remaining, break2Remaining};
 }
 
 function updateClockStatus(){
