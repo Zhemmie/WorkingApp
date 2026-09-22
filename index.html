@@ -210,9 +210,10 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
       <div class="field"><label>Call Block Start Time</label>
         <div class="row-inline"><input type="time" id="callStart"><button class="btn small" data-now="callStart">Now</button><button class="btn small ghost" id="callStartClear">Clear</button></div>
       </div>
-      <div class="grid cols-2">
+      <div class="grid cols-3">
         <div class="stat"><div class="num" id="callsPerHrToday">—</div><div class="lbl">Calls / hour today</div></div>
         <div class="stat"><div class="num" id="callStopTime">—</div><div class="lbl">Recommended stop time</div></div>
+        <div class="stat"><div class="num" id="callsRemaining">—</div><div class="lbl">Remaining in shift</div></div>
       </div>
       <p class="muted" style="font-size:12px;margin-top:8px;">Stop time = today's Clock Out (Time Clock tab) minus 2 minutes.</p>
     </div>
@@ -662,6 +663,7 @@ function tickClock(){
   const d = new Date();
   document.getElementById('liveClock').textContent = d.toLocaleTimeString();
   updateClockStatus();
+  if(typeof refreshCalls==='function') refreshCalls();
 }
 setInterval(tickClock, 1000);
 
@@ -804,6 +806,7 @@ function refreshTodayBar(){
   document.getElementById('bar_clockOut').textContent = co!==null ? minutesLabel(co) : "—";
   document.getElementById('bar_break1').textContent = b1!==null ? minutesLabel(b1) : "—";
   document.getElementById('bar_break2').textContent = b2!==null ? minutesLabel(b2) : "—";
+  if(typeof refreshCalls==='function') refreshCalls();
 }
 
 function workedMinutes(entry){
@@ -933,10 +936,10 @@ function refreshCalls(){
   }
   document.getElementById('callsPerHrToday').textContent = cph;
 
-  // recommended stop time = today clock out - 2 min
-  const todayTS = findTodayEntry();
-  const outM = todayTS ? parseHM(todayTS.clockOut) : null;
+  // recommended stop time = today clock out - 2 min (live value from Time Clock tab)
+  const outM = parseHM(document.getElementById('t_clockOut').value);
   document.getElementById('callStopTime').textContent = outM!==null ? minutesLabel(outM-2) : "—";
+  document.getElementById('callsRemaining').textContent = outM!==null ? minutesToHM(outM-nowMin) : "—";
 
   // monthly
   const mk = monthKey(todayISO());
