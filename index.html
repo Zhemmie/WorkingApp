@@ -52,6 +52,16 @@ nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
 .today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:11px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:13.5px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
 .today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;font-size:14.5px;margin-left:4px;}
 .pill{background:var(--accent2-soft);color:var(--accent2);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;font-family:var(--mono);white-space:nowrap;}
+.timeline-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.timeline-row:last-child{border-bottom:none;}
+.timeline-row .tl-label{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--muted);min-width:0;}
+.timeline-row .tl-icon{flex:0 0 auto;width:15px;text-align:center;}
+.timeline-row .tl-time{font-family:var(--mono);font-weight:700;color:var(--muted);white-space:nowrap;}
+.timeline-row.tl-done .tl-label{color:var(--text);}
+.timeline-row.tl-done .tl-time{color:var(--accent);}
+.timeline-row.tl-next{background:var(--accent2-soft);margin:0 -14px;padding:6px 14px;border-radius:6px;}
+.timeline-row.tl-next .tl-label{color:var(--text);}
+.timeline-row.tl-next .tl-time{color:var(--accent2);}
 main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
@@ -230,7 +240,11 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
     </div>
   </div>
 
-  <div class="grid cols-3" style="margin-top:10px;">
+  <div class="grid cols-4" style="margin-top:10px;">
+    <div class="card">
+      <h2>Today's Timeline</h2>
+      <div id="dash_timeline"></div>
+    </div>
     <div class="card">
       <h2>This Week</h2>
       <div class="grid cols-2">
@@ -1327,6 +1341,65 @@ function refreshDashboard(){
   document.getElementById('dash_quotaLabel').textContent = target>0
     ? `${monthly} of ${target} target (${pct}%)`
     : "Set your quota on the Calls tab to track progress.";
+
+  refreshDashboardTimeline();
+}
+
+function refreshDashboardTimeline(){
+  const box = document.getElementById('dash_timeline');
+  if(!box) return;
+  const {inM, break1Remaining, break2Remaining, remaining} = readTodayState();
+  const entry = {
+    clockIn: document.getElementById('t_clockIn').value,
+    lunchOut: document.getElementById('t_lunchOut').value,
+    lunchIn: document.getElementById('t_lunchIn').value,
+    break1: document.getElementById('t_break1').value,
+    break2: document.getElementById('t_break2').value,
+    clockOut: document.getElementById('t_clockOut').value
+  };
+
+  if(inM===null){
+    box.innerHTML = `<p class="muted" style="font-size:12px;margin:4px 0;">Clock in to see today's timeline.</p>`;
+    return;
+  }
+
+  // The "next up" candidate mirrors the header pill's logic, so the
+  // highlighted row here always agrees with what the pill says is next.
+  const upcoming = [
+    {key:'break1', remain: break1Remaining},
+    {key:'break2', remain: break2Remaining},
+    {key:'clockOut', remain: remaining}
+  ].filter(i=> i.remain!==null && i.remain>0).sort((a,b)=>a.remain-b.remain);
+  const nextKey = upcoming.length ? upcoming[0].key : null;
+
+  const lOut = parseHM(entry.lunchOut), lIn = parseHM(entry.lunchIn);
+  let lunchTimeLabel = "—", lunchDone = false;
+  if(lOut!==null && lIn!==null){
+    lunchTimeLabel = `${minutesLabel(lOut)} – ${minutesLabel(lIn)}`;
+    lunchDone = true;
+  } else if(lOut!==null){
+    lunchTimeLabel = `Started ${minutesLabel(lOut)}`;
+  }
+
+  const rows = [
+    {key:'clockIn', icon:'🕐', label:'Clock In', time: minutesLabel(parseHM(entry.clockIn)), done:true},
+    {key:'lunch', icon:'🍽️', label:'Lunch', time: lunchTimeLabel, done: lunchDone, optional: !(lOut!==null || lIn!==null)},
+    {key:'break1', icon:'☕', label:'Break 1', time: minutesLabel(parseHM(entry.break1)), done: break1Remaining!==null && break1Remaining<=0},
+    {key:'break2', icon:'☕', label:'Break 2', time: minutesLabel(parseHM(entry.break2)), done: break2Remaining!==null && break2Remaining<=0},
+    {key:'clockOut', icon:'🚪', label:'Clock Out', time: minutesLabel(parseHM(entry.clockOut)), done: remaining!==null && remaining<=0}
+  ];
+
+  box.innerHTML = rows.map(r=>{
+    const isNext = r.key===nextKey;
+    const cls = ['timeline-row'];
+    if(r.done) cls.push('tl-done');
+    if(isNext) cls.push('tl-next');
+    const icon = r.done ? '✅' : (r.optional ? '·' : r.icon);
+    return `<div class="${cls.join(' ')}">
+      <span class="tl-label"><span class="tl-icon">${icon}</span>${r.label}</span>
+      <span class="tl-time">${r.time}</span>
+    </div>`;
+  }).join('');
 }
 
 // hand-moving a projected field (typing, or hitting its Now button) takes it
