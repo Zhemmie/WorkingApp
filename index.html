@@ -315,16 +315,19 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <!-- ===================== CASE NOTES ===================== -->
 <section class="view" id="view-notes">
-  <div class="subtabs" id="notesSubtabs">
-    <button data-sub="zc63" class="active">ZC63 Debit Transfer</button>
-    <button data-sub="zd23">ZD23 Write-Off</button>
-    <button data-sub="zd22">ZD22 Manual Write-Off</button>
-    <button data-sub="zd26">ZD26 Reversal Issue</button>
-    <button data-sub="zp08">ZP08/ZP10 Refund</button>
-    <button data-sub="fbcc">FBC&C</button>
-    <button data-sub="legacy">Legacy Acct Converter</button>
-    <button data-sub="dunning">Dunning Service Order</button>
-    <button data-sub="zb20">ZB20 Address Missing</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+    <div class="subtabs" id="notesSubtabs" style="flex:1;">
+      <button data-sub="zc63" class="active">ZC63 Debit Transfer</button>
+      <button data-sub="zd23">ZD23 Write-Off</button>
+      <button data-sub="zd22">ZD22 Manual Write-Off</button>
+      <button data-sub="zd26">ZD26 Reversal Issue</button>
+      <button data-sub="zp08">ZP08/ZP10 Refund</button>
+      <button data-sub="fbcc">FBC&C</button>
+      <button data-sub="legacy">Legacy Acct Converter</button>
+      <button data-sub="dunning">Dunning Service Order</button>
+      <button data-sub="zb20">ZB20 Address Missing</button>
+    </div>
+    <button class="btn small ghost" id="clearNotesPanel" style="flex:0 0 auto;">✕ Clear Inputs</button>
   </div>
 
   <!-- ZC63 -->
@@ -472,8 +475,11 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <div class="help">KY, TN, VA, CO, KS: are denying IP's. WTX, MS, LA: require approval. MDTX: requires approval by extenuating circumstances.</div>
   <div class="ip-grid">
     <div class="card ip-calc">
-      <h2>Installment Plan Calculator</h2>
-      <div class="field"><label>Total Balance ($)</label><input type="number" step="0.01" id="ip_total"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin-bottom:0;">Installment Plan Calculator</h2>
+        <button class="btn small ghost" id="clearIpPanel">✕ Clear Inputs</button>
+      </div>
+      <div class="field" style="margin-top:9px;"><label>Total Balance ($)</label><input type="number" step="0.01" id="ip_total"></div>
       <div class="field"><label>Down Payment ($)</label><input type="number" step="0.01" id="ip_down"></div>
       <div class="chip-row" style="margin-bottom:11px;">
         <button class="btn small" data-pct="0.5">50% down</button>
@@ -1317,6 +1323,20 @@ function setNote(id, text){
   el.classList.toggle('pending', text.startsWith("ENTER"));
 }
 
+// clears every input/select in whichever BPEM sub-panel is currently active
+document.getElementById('clearNotesPanel').addEventListener('click', ()=>{
+  const activeTab = document.querySelector('#notesSubtabs button.active');
+  if(!activeTab) return;
+  const panel = document.getElementById('sub-'+activeTab.dataset.sub);
+  panel.querySelectorAll('input, select, textarea').forEach(el=>{
+    if(el.type==='checkbox' || el.type==='radio') el.checked = false;
+    else el.value = '';
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+    el.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+  toast("Inputs cleared");
+});
+
 function refreshZC63(){
   const from = val('zc63_from'), to = val('zc63_to'), bal = val('zc63_bal'), inst = val('zc63_inst');
   const helper = inst ? `SET UP IP WITH ${Math.round(Number(inst))} FUTURE INSTALLMENTS` : "";
@@ -1410,6 +1430,15 @@ document.querySelectorAll('[data-pct]').forEach(btn=>{
 });
 document.getElementById('ip_callPlus').addEventListener('click', ()=> setTodayCalls(getTodayCalls()+1));
 document.getElementById('ip_callMinus').addEventListener('click', ()=> setTodayCalls(Math.max(0,getTodayCalls()-1)));
+document.getElementById('clearIpPanel').addEventListener('click', ()=>{
+  ['ip_total','ip_down','ip_count'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.value = '';
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+  ipShowMore = false;
+  toast("Inputs cleared");
+});
 function refreshIP(){
   const total = Number(val('ip_total')||0);
   const downStr = val('ip_down');
