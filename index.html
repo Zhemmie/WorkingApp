@@ -111,6 +111,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <button data-tab="ip">IP Notes</button>
   <button data-tab="stats">Weekly / Monthly</button>
   <button data-tab="pdd">PDD Journal</button>
+  <button data-tab="export">Export</button>
 </nav>
 
 <div class="today-bar" id="todayBar">
@@ -531,6 +532,45 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   </div>
 </section>
 
+<!-- ===================== EXPORT ===================== -->
+<section class="view" id="view-export">
+  <div class="help">Generates tab-separated text laid out to match your workbook's real columns. Click into the box (or hit Copy), then in Excel click the target cell named below and paste — it fills the whole block automatically. This only writes a copy here; it never touches your original file.</div>
+
+  <div class="card">
+    <h2>Time Clock → paste into <code>TIMESHEET</code>, cell B&lt;next empty row&gt;</h2>
+    <p class="muted" style="font-size:12px;">Columns: Day, Date, Shift Hr, Shift Min, Clock In, Lunch Out, Lunch Length(min), Lunch In, Clock Out, (skip 2), Break 1, Break 2. The K/L and O/P helper columns in your sheet were inconsistent day to day, so they're left blank for you to fill if you use them.</p>
+    <div class="row-inline" style="max-width:420px;">
+      <div class="field"><label>From date</label><input type="date" id="exp_ts_from"></div>
+      <div class="field"><label>To date</label><input type="date" id="exp_ts_to"></div>
+      <button class="btn small" id="exp_ts_go" style="height:38px;">Generate</button>
+    </div>
+    <textarea id="exp_ts_out" readonly style="min-height:160px;font-family:var(--mono);font-size:12px;"></textarea>
+    <button class="btn primary" data-copy-area="exp_ts_out" style="margin-top:8px;">Copy</button>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Weekly Stats + Calls → paste into <code>WEEKLY</code>, cell A&lt;next empty row&gt;</h2>
+    <p class="muted" style="font-size:12px;">Columns: Day, Date, Core Utilization, Non-Core Task, Productivity, Idle Time, Calls, Calls/Hr. Merges your Weekly-tab entries with any Calls-tab counts that don't have a matching Weekly row.</p>
+    <div class="row-inline" style="max-width:420px;">
+      <div class="field"><label>From date</label><input type="date" id="exp_wk_from"></div>
+      <div class="field"><label>To date</label><input type="date" id="exp_wk_to"></div>
+      <button class="btn small" id="exp_wk_go" style="height:38px;">Generate</button>
+    </div>
+    <textarea id="exp_wk_out" readonly style="min-height:160px;font-family:var(--mono);font-size:12px;"></textarea>
+    <button class="btn primary" data-copy-area="exp_wk_out" style="margin-top:8px;">Copy</button>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>PDD Journal → paste into <code>PDD</code>, column A starting at the year's cell</h2>
+    <div class="row-inline" style="max-width:260px;">
+      <div class="field"><label>Year</label><input type="number" id="exp_pdd_year"></div>
+      <button class="btn small" id="exp_pdd_go" style="height:38px;">Generate</button>
+    </div>
+    <textarea id="exp_pdd_out" readonly style="min-height:160px;font-family:var(--mono);font-size:12px;"></textarea>
+    <button class="btn primary" data-copy-area="exp_pdd_out" style="margin-top:8px;">Copy</button>
+  </div>
+</section>
+
 </main>
 
 <footer class="appfoot">Data is stored locally in this browser only (localStorage). Use Backup / Restore to move it between machines.</footer>
@@ -622,6 +662,8 @@ document.addEventListener('click', e=>{
   if(cb){ copyText(document.getElementById(cb.dataset.copy).textContent); }
   const cbt = e.target.closest('[data-copy-text]');
   if(cbt){ copyText(cbt.dataset.copyText); }
+  const cba = e.target.closest('[data-copy-area]');
+  if(cba){ copyText(document.getElementById(cba.dataset.copyArea).value); }
   const nb = e.target.closest('[data-now]');
   if(nb){
     const el = document.getElementById(nb.dataset.now);
@@ -1214,6 +1256,84 @@ document.getElementById('pdd_list').addEventListener('click', e=>{
   save(); renderPdd();
 });
 
+/* ================= EXPORT (copy-paste back into the workbook) ================= */
+function excelDate(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${Number(m)}/${Number(d)}/${Number(y)}`;
+}
+function excelTimeFromMinutes(mins){
+  if(mins===null||mins===undefined) return "";
+  const h = Math.floor(mins/60), m = Math.floor(mins%60), s = Math.round((mins%1)*60);
+  return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function excelFraction(pct){ // 77.63 (%) -> 0.7763 (fraction, matching the sheet's storage)
+  return (pct===null||pct===undefined) ? "" : (pct/100).toFixed(4);
+}
+
+function buildTimesheetExport(fromDate, toDate){
+  return DATA.timesheet
+    .filter(r => (!fromDate || r.date>=fromDate) && (!toDate || r.date<=toDate))
+    .sort((a,b)=>a.date<b.date?-1:1)
+    .map(r=>{
+      const lOut = parseHM(r.lunchOut), lIn = parseHM(r.lunchIn);
+      const lunchLen = (lOut!==null && lIn!==null) ? (lIn-lOut) : "";
+      const clockInCell = r.clockIn || r.note || "";
+      const clockOutCell = r.clockOut || r.note || "";
+      return [
+        excelDate(r.date), excelDate(r.date),
+        r.shiftHr??"", r.shiftMin??"",
+        clockInCell, r.lunchOut||"", lunchLen, r.lunchIn||"",
+        clockOutCell,
+        "", "",
+        r.break1||"", r.break2||"",
+        "", ""
+      ].join("\t");
+    }).join("\n");
+}
+
+function buildWeeklyExport(fromDate, toDate){
+  const byDate = {};
+  DATA.weekly.forEach(r=>{ byDate[r.date] = Object.assign({}, r); });
+  DATA.calls.forEach(r=>{
+    if(!byDate[r.date]) byDate[r.date] = {date:r.date};
+    if(byDate[r.date].calls==null) byDate[r.date].calls = r.count;
+  });
+  return Object.values(byDate)
+    .filter(r => (!fromDate || r.date>=fromDate) && (!toDate || r.date<=toDate))
+    .sort((a,b)=>a.date<b.date?-1:1)
+    .map(r=>{
+      if(r.note){
+        return [excelDate(r.date), excelDate(r.date), r.note, "", "", "", "", ""].join("\t");
+      }
+      return [
+        excelDate(r.date), excelDate(r.date),
+        excelFraction(r.core), excelFraction(r.nonCore), excelFraction(r.prod),
+        excelTimeFromMinutes(r.idle),
+        r.calls??"",
+        r.calls!=null ? (r.calls/3).toFixed(2) : ""
+      ].join("\t");
+    }).join("\n");
+}
+
+function buildPddExport(year){
+  const entries = DATA.pdd[String(year)] || [];
+  return [String(year), ...entries].join("\n");
+}
+
+document.getElementById('exp_ts_go').addEventListener('click', ()=>{
+  document.getElementById('exp_ts_out').value = buildTimesheetExport(
+    document.getElementById('exp_ts_from').value, document.getElementById('exp_ts_to').value);
+});
+document.getElementById('exp_wk_go').addEventListener('click', ()=>{
+  document.getElementById('exp_wk_out').value = buildWeeklyExport(
+    document.getElementById('exp_wk_from').value, document.getElementById('exp_wk_to').value);
+});
+document.getElementById('exp_pdd_go').addEventListener('click', ()=>{
+  const y = Number(document.getElementById('exp_pdd_year').value) || new Date().getFullYear();
+  document.getElementById('exp_pdd_out').value = buildPddExport(y);
+});
+
 /* ================= BACKUP / RESTORE ================= */
 document.getElementById('exportBtn').addEventListener('click', ()=>{
   const blob = new Blob([JSON.stringify(DATA,null,2)], {type:"application/json"});
@@ -1251,6 +1371,10 @@ function refreshAll(){
   renderWeeklyTable();
   renderMonthlyTable();
   renderPdd();
+  if(!document.getElementById('exp_pdd_year').value) document.getElementById('exp_pdd_year').value = new Date().getFullYear();
+  document.getElementById('exp_ts_out').value = buildTimesheetExport("", "");
+  document.getElementById('exp_wk_out').value = buildWeeklyExport("", "");
+  document.getElementById('exp_pdd_out').value = buildPddExport(document.getElementById('exp_pdd_year').value);
 }
 applyTheme();
 tickClock();
