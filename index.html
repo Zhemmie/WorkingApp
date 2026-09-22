@@ -78,7 +78,7 @@ nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
   0%,100%{ border-color:var(--accent2); box-shadow:0 0 0 1px var(--accent2); }
   50%{ border-color:var(--accent2); box-shadow:0 0 0 2px var(--accent2), 0 0 16px 2px var(--accent2); }
 }
-body.flash-clockout .card{ animation:flashPulse 1.4s ease-in-out infinite; }
+body.flash-alert .card{ animation:flashPulse 1.4s ease-in-out infinite; }
 main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
@@ -1284,28 +1284,27 @@ function playAlertBeep(){
 }
 function fireShiftAlert(label, atMinutes, key){
   const msg = `${label} at ${minutesLabel(atMinutes)} -- ${DATA.settings.alertLeadMin} min from now`;
-  if(key==='clockOut'){
-    startClockOutFlash();
-    showAlertChip("⏰ " + msg, stopClockOutFlash);
-  } else {
-    showAlertChip("⏰ " + msg);
-  }
+  startAlertFlash(key);
+  showAlertChip("⏰ " + msg, stopAlertFlash);
   if(typeof Notification!=='undefined' && Notification.permission==='granted'){
     try{ new Notification("Collections Workbench", {body: msg}); }catch(e){}
   }
   if(DATA.settings.alertSound) playAlertBeep();
 }
-// Clock-Out is the one alert that also flashes every panel border in the
-// current theme's accent color -- much harder to miss than a corner chip
-// alone. Clears itself once Clock Out is actually reached, or on dismiss.
-let clockOutFlashActive = false;
-function startClockOutFlash(){
-  clockOutFlashActive = true;
-  document.body.classList.add('flash-clockout');
+// Every alert also flashes every panel border in the current theme's accent
+// color -- much harder to miss than a corner chip alone. Clears itself once
+// the thing it warned about is actually reached, or immediately on dismiss.
+let alertFlashActive = false;
+let alertFlashKey = null;
+function startAlertFlash(key){
+  alertFlashActive = true;
+  alertFlashKey = key;
+  document.body.classList.add('flash-alert');
 }
-function stopClockOutFlash(){
-  clockOutFlashActive = false;
-  document.body.classList.remove('flash-clockout');
+function stopAlertFlash(){
+  alertFlashActive = false;
+  alertFlashKey = null;
+  document.body.classList.remove('flash-alert');
 }
 // which alerts have already fired, reset whenever the calendar date changes
 let shiftAlertsFired = {date: null, break1:false, break2:false, clockOut:false, callsStart:false};
@@ -1331,7 +1330,10 @@ function checkShiftAlerts(){
       shiftAlertsFired[c.key] = true;
     }
   });
-  if(clockOutFlashActive && remaining!==null && remaining<=0) stopClockOutFlash();
+  if(alertFlashActive && alertFlashKey){
+    const active = checks.find(c=>c.key===alertFlashKey);
+    if(active && active.remain!==null && active.remain<=0) stopAlertFlash();
+  }
 }
 
 /* ================= BREAK SCREEN ================= */
@@ -1366,7 +1368,8 @@ function updateBreakCountdown(){
   if(secLeft<=0 && !breakOverAlertFired){
     breakOverAlertFired = true;
     const label = onBreak.which==='break1' ? 'Break 1' : 'Break 2';
-    showAlertChip(`⏰ ${label} is over -- back to work!`);
+    startAlertFlash('breakOver');
+    showAlertChip(`⏰ ${label} is over -- back to work!`, stopAlertFlash);
     if(DATA.settings.alertSound) playAlertBeep();
     endBreak();
   }
