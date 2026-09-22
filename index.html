@@ -483,10 +483,23 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
           <tbody></tbody>
         </table>
       </div>
+      <button class="btn small ghost" id="ip_showMore" style="margin-top:8px;">Show more</button>
     </div>
   </div>
 
-  <div class="card" style="margin-top:14px;">
+  <div class="card" style="margin-top:10px;max-width:340px;">
+    <h2>Quick Calls</h2>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="btn primary" id="ip_callMinus" style="flex:0 0 auto;width:40px;font-size:18px;">−</button>
+      <div style="flex:1;text-align:center;">
+        <div class="num" id="ip_callsToday" style="font-size:28px;font-weight:800;color:var(--accent);font-family:var(--mono);">0</div>
+        <div class="lbl" style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;">Calls today</div>
+      </div>
+      <button class="btn primary" id="ip_callPlus" style="flex:0 0 auto;width:40px;font-size:18px;">+</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
     <h2>Generated Notes</h2>
     <div class="note-head"><b>Standard IP Setup <span class="muted">(15 minutes only)</span></b></div>
     <div class="note-box" id="ip_note1"></div><button class="btn small" data-copy="ip_note1" style="margin-top:6px;">Copy</button>
@@ -1122,6 +1135,7 @@ function monthKey(dateStr){ return dateStr.slice(0,7); }
 function refreshCalls(){
   updateWeekSummary();
   document.getElementById('callsToday').textContent = getTodayCalls();
+  document.getElementById('ip_callsToday').textContent = getTodayCalls();
   document.getElementById('callStart').value = DATA.callSettings.callStart || "";
   document.getElementById('quotaPerDay').value = DATA.callSettings.quotaPerDay;
   document.getElementById('quotaDays').value = DATA.callSettings.quotaDays;
@@ -1284,6 +1298,12 @@ document.getElementById('dun_bal').addEventListener('input', refreshDunning);
 
 /* ================= IP NOTES TAB ================= */
 const IP_INSTALLMENT_OPTIONS = [1,2,3,4,5,6,7,8,9,10,11,12,13,18,24];
+const IP_OPTIONS_COLLAPSED_COUNT = 6;
+let ipShowMore = false;
+document.getElementById('ip_showMore').addEventListener('click', ()=>{
+  ipShowMore = !ipShowMore;
+  refreshIP();
+});
 document.querySelectorAll('[data-pct]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const total = Number(val('ip_total')||0);
@@ -1291,6 +1311,8 @@ document.querySelectorAll('[data-pct]').forEach(btn=>{
     refreshIP();
   });
 });
+document.getElementById('ip_callPlus').addEventListener('click', ()=> setTodayCalls(getTodayCalls()+1));
+document.getElementById('ip_callMinus').addEventListener('click', ()=> setTodayCalls(Math.max(0,getTodayCalls()-1)));
 function refreshIP(){
   const total = Number(val('ip_total')||0);
   const downStr = val('ip_down');
@@ -1304,7 +1326,11 @@ function refreshIP(){
 
   const tbody = document.querySelector('#ipOptionsTable tbody');
   tbody.innerHTML = "";
-  IP_INSTALLMENT_OPTIONS.forEach(n=>{
+  // keep the currently-selected row visible even when collapsed, so picking
+  // a longer plan doesn't make it seem to vanish
+  const expanded = ipShowMore || (count > IP_OPTIONS_COLLAPSED_COUNT && IP_INSTALLMENT_OPTIONS.includes(count));
+  const visibleOptions = expanded ? IP_INSTALLMENT_OPTIONS : IP_INSTALLMENT_OPTIONS.slice(0, IP_OPTIONS_COLLAPSED_COUNT);
+  visibleOptions.forEach(n=>{
     const amt = remaining/n;
     const tr = document.createElement('tr');
     tr.dataset.installments = n;
@@ -1312,6 +1338,7 @@ function refreshIP(){
     tr.innerHTML = `<td class="${n===count?'match':''}">${n}</td><td class="right ${n===count?'match':''}">${money(amt)}</td>`;
     tbody.appendChild(tr);
   });
+  document.getElementById('ip_showMore').textContent = ipShowMore ? "Show less" : "Show more";
 
   const total_s = money(total), down_s = money(down), per_s = per!==null?money(per):"$0.00";
   const blank = countStr==="" || total===0 && downStr==="" ;
