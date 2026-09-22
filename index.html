@@ -669,7 +669,28 @@ function loadData(){
   return Object.assign(base, JSON.parse(JSON.stringify(SEED_DATA)));
 }
 let DATA = loadData();
-function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+function save(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(DATA));
+  }catch(e){
+    toast("Couldn't save -- storage may be full. Use Backup to export your data now.");
+  }
+}
+
+// All local file:// pages share ONE localStorage bucket per browser
+// profile -- not scoped per file or folder. If this app is ever open in
+// more than one tab/window at once, a background tab left stale would
+// otherwise overwrite newer changes (including deletions) with its own
+// outdated snapshot the next time anything in it autosaves. The
+// 'storage' event fires in every OTHER open tab whenever one of them
+// writes, so keep this tab's copy current instead of letting it drift.
+window.addEventListener('storage', (e)=>{
+  if(e.key !== STORE_KEY || !e.newValue) return;
+  try{
+    DATA = Object.assign(emptyData(), JSON.parse(e.newValue));
+    refreshAll();
+  }catch(err){}
+});
 
 function toast(msg){
   const t = document.getElementById('toast');
