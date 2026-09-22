@@ -37,6 +37,8 @@ button{cursor:pointer;font-family:inherit;}
 nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
 nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
+.today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:8px 18px;background:var(--accent-soft);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);position:sticky;top:49px;z-index:40;}
+.today-bar b{color:var(--accent);font-family:var(--mono);font-weight:700;margin-left:4px;}
 main{max-width:1180px;margin:0 auto;padding:20px 18px 60px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
@@ -111,6 +113,12 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <button data-tab="pdd">PDD Journal</button>
 </nav>
 
+<div class="today-bar" id="todayBar">
+  <span>🚪 Clock Out <b id="bar_clockOut">—</b></span>
+  <span>☕ Break 1 <b id="bar_break1">—</b></span>
+  <span>☕ Break 2 <b id="bar_break2">—</b></span>
+</div>
+
 <main>
 
 <!-- ===================== TIME CLOCK ===================== -->
@@ -118,28 +126,43 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   <div class="grid cols-3">
     <div class="card" style="grid-column:span 2;">
       <h2>Today — <span id="todayDateLbl"></span></h2>
-      <div class="grid cols-3">
+      <div class="help">Enter your Clock In and shift length — Clock Out and both breaks project automatically. Each projected field is still yours to move; once you edit it directly it stays put (⟳ snaps it back to the projection).</div>
+      <div class="grid cols-2">
         <div class="field"><label>Clock In</label>
           <div class="row-inline"><input type="time" id="t_clockIn"><button class="btn small" data-now="t_clockIn">Now</button></div></div>
-        <div class="field"><label>Lunch Out</label>
-          <div class="row-inline"><input type="time" id="t_lunchOut"><button class="btn small" data-now="t_lunchOut">Now</button></div></div>
-        <div class="field"><label>Lunch In</label>
-          <div class="row-inline"><input type="time" id="t_lunchIn"><button class="btn small" data-now="t_lunchIn">Now</button></div></div>
-        <div class="field"><label>Break 1</label>
-          <div class="row-inline"><input type="time" id="t_break1"><button class="btn small" data-now="t_break1">Now</button></div></div>
-        <div class="field"><label>Break 2</label>
-          <div class="row-inline"><input type="time" id="t_break2"><button class="btn small" data-now="t_break2">Now</button></div></div>
-        <div class="field"><label>Clock Out</label>
-          <div class="row-inline"><input type="time" id="t_clockOut"><button class="btn small" data-now="t_clockOut">Now</button></div></div>
-      </div>
-      <div class="field"><label>Target Shift Length (Hr : Min)</label>
-        <div class="row-inline">
-          <input type="number" id="t_shiftHr" min="0" max="16" value="8">
-          <input type="number" id="t_shiftMin" min="0" max="59" value="0">
+        <div class="field"><label>Shift Length (Hr : Min)</label>
+          <div class="row-inline">
+            <input type="number" id="t_shiftHr" min="0" max="16" value="8">
+            <input type="number" id="t_shiftMin" min="0" max="59" value="0">
+          </div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div class="grid cols-3">
+        <div class="field"><label>Break 1 <span class="muted" id="lbl_break1off"></span></label>
+          <div class="row-inline"><input type="time" id="t_break1"><button class="icon-btn" data-resync="break1" title="Reset to projected">⟳</button></div></div>
+        <div class="field"><label>Break 2 <span class="muted" id="lbl_break2off"></span></label>
+          <div class="row-inline"><input type="time" id="t_break2"><button class="icon-btn" data-resync="break2" title="Reset to projected">⟳</button></div></div>
+        <div class="field"><label>Clock Out <span class="muted">(projected)</span></label>
+          <div class="row-inline"><input type="time" id="t_clockOut"><button class="icon-btn" data-resync="clockOut" title="Reset to projected">⟳</button></div></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="field"><label>Lunch Out <span class="muted">(optional)</span></label>
+          <div class="row-inline"><input type="time" id="t_lunchOut"><button class="btn small" data-now="t_lunchOut">Now</button></div></div>
+        <div class="field"><label>Lunch In <span class="muted">(optional)</span></label>
+          <div class="row-inline"><input type="time" id="t_lunchIn"><button class="btn small" data-now="t_lunchIn">Now</button></div></div>
+      </div>
+      <details style="margin:6px 0 12px;">
+        <summary class="muted" style="cursor:pointer;font-size:12.5px;font-weight:600;">Break projection defaults</summary>
+        <div class="grid cols-2" style="margin-top:10px;">
+          <div class="field"><label>Break 1 — Hr:Min after Clock In</label>
+            <div class="row-inline"><input type="number" id="set_b1h" min="0" max="12"><input type="number" id="set_b1m" min="0" max="59"></div></div>
+          <div class="field"><label>Break 2 — Hr:Min before Clock Out</label>
+            <div class="row-inline"><input type="number" id="set_b2h" min="0" max="12"><input type="number" id="set_b2m" min="0" max="59"></div></div>
+        </div>
+      </details>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn primary" id="saveToday">Save Today's Entry</button>
+        <button class="btn ghost" id="recalcToday">Recalculate Projection</button>
         <button class="btn ghost" id="clearToday">Clear Fields</button>
       </div>
     </div>
@@ -527,16 +550,17 @@ function emptyData(){
     callSettings: {quotaPerDay:13, quotaDays:0, callStart:""},
     weekly: [],            // {date, core, nonCore, prod, idle, calls}
     pdd: {},                // {year: [entries]}
+    settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20},
     theme: "light"
   };
 }
 function loadData(){
+  const base = emptyData();
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    if(raw) return JSON.parse(raw);
+    if(raw) return Object.assign(base, JSON.parse(raw));
   }catch(e){}
   // first run in this browser: seed from the imported spreadsheet data
-  const base = emptyData();
   return Object.assign(base, JSON.parse(JSON.stringify(SEED_DATA)));
 }
 let DATA = loadData();
@@ -598,7 +622,12 @@ document.addEventListener('click', e=>{
   const cbt = e.target.closest('[data-copy-text]');
   if(cbt){ copyText(cbt.dataset.copyText); }
   const nb = e.target.closest('[data-now]');
-  if(nb){ document.getElementById(nb.dataset.now).value = nowHM(); refreshAll(); }
+  if(nb){
+    const el = document.getElementById(nb.dataset.now);
+    el.value = nowHM();
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+    el.dispatchEvent(new Event('change', {bubbles:true}));
+  }
 });
 
 /* ---------------- theme ---------------- */
@@ -639,16 +668,78 @@ setInterval(tickClock, 1000);
 /* ================= TIME CLOCK TAB ================= */
 const tsFields = ['clockIn','lunchOut','lunchIn','break1','break2','clockOut'];
 function tsInputId(f){ return 't_'+f; }
-
 function findTodayEntry(){
   return DATA.timesheet.find(r=>r.date===todayISO());
 }
+
+// Clock Out / Break 1 / Break 2 are projected live from Clock In + shift length
+// (and the break offsets below) as long as they're still "in sync". Editing one
+// directly takes it out of sync so it stays put; the ⟳ button puts it back.
+let tsSync = { clockOut:true, break1:true, break2:true };
+
+function minutesToInputTime(mins){
+  if(mins===null||mins===undefined||isNaN(mins)) return "";
+  mins = ((Math.round(mins)%1440)+1440)%1440;
+  return String(Math.floor(mins/60)).padStart(2,'0')+":"+String(mins%60).padStart(2,'0');
+}
+function projectTimes(){
+  const inM = parseHM(document.getElementById('t_clockIn').value);
+  if(inM===null) return {clockOut:null, break1:null, break2:null};
+  const shiftHr = Number(document.getElementById('t_shiftHr').value)||0;
+  const shiftMin = Number(document.getElementById('t_shiftMin').value)||0;
+  const b1h = Number(document.getElementById('set_b1h').value)||0;
+  const b1m = Number(document.getElementById('set_b1m').value)||0;
+  const b2h = Number(document.getElementById('set_b2h').value)||0;
+  const b2m = Number(document.getElementById('set_b2m').value)||0;
+  const outM = inM + shiftHr*60+shiftMin;
+  return {
+    clockOut: minutesToInputTime(outM),
+    break1: minutesToInputTime(inM + b1h*60+b1m),
+    break2: minutesToInputTime(outM - (b2h*60+b2m))
+  };
+}
+function applyProjection(force){
+  const proj = projectTimes();
+  ['clockOut','break1','break2'].forEach(f=>{
+    if(force || tsSync[f]){
+      document.getElementById(tsInputId(f)).value = proj[f] || "";
+      tsSync[f] = true;
+    }
+  });
+  updateBreakOffsetLabels();
+}
+function updateBreakOffsetLabels(){
+  document.getElementById('lbl_break1off').textContent = `(${document.getElementById('set_b1h').value}h ${document.getElementById('set_b1m').value}m after start)`;
+  document.getElementById('lbl_break2off').textContent = `(${document.getElementById('set_b2h').value}h ${document.getElementById('set_b2m').value}m before end)`;
+}
+
 function loadTodayIntoForm(){
   document.getElementById('todayDateLbl').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  document.getElementById('set_b1h').value = DATA.settings.break1OffHr;
+  document.getElementById('set_b1m').value = DATA.settings.break1OffMin;
+  document.getElementById('set_b2h').value = DATA.settings.break2OffHr;
+  document.getElementById('set_b2m').value = DATA.settings.break2OffMin;
+
   const entry = findTodayEntry();
-  tsFields.forEach(f=>{ document.getElementById(tsInputId(f)).value = entry ? (entry[f]||"") : ""; });
+  document.getElementById('t_clockIn').value = entry ? (entry.clockIn||"") : "";
+  document.getElementById('t_lunchOut').value = entry ? (entry.lunchOut||"") : "";
+  document.getElementById('t_lunchIn').value = entry ? (entry.lunchIn||"") : "";
   document.getElementById('t_shiftHr').value = entry && entry.shiftHr!=null ? entry.shiftHr : 8;
   document.getElementById('t_shiftMin').value = entry && entry.shiftMin!=null ? entry.shiftMin : 0;
+
+  if(entry && (entry.clockOut||entry.break1||entry.break2)){
+    // a saved day: keep its saved (possibly hand-moved) times as-is
+    document.getElementById('t_clockOut').value = entry.clockOut||"";
+    document.getElementById('t_break1').value = entry.break1||"";
+    document.getElementById('t_break2').value = entry.break2||"";
+    tsSync = {clockOut:false, break1:false, break2:false};
+    updateBreakOffsetLabels();
+  } else {
+    tsSync = {clockOut:true, break1:true, break2:true};
+    applyProjection(true);
+  }
+  updateClockStatus();
+  refreshTodayBar();
 }
 
 document.getElementById('saveToday').addEventListener('click', ()=>{
@@ -659,14 +750,61 @@ document.getElementById('saveToday').addEventListener('click', ()=>{
   entry.shiftHr = Number(document.getElementById('t_shiftHr').value)||0;
   entry.shiftMin = Number(document.getElementById('t_shiftMin').value)||0;
   DATA.timesheet.sort((a,b)=>a.date<b.date?-1:1);
-  save(); refreshAll();
+  save(); renderTimesheetTable(); refreshTodayBar();
   toast("Today's entry saved");
+});
+document.getElementById('recalcToday').addEventListener('click', ()=>{
+  tsSync = {clockOut:true, break1:true, break2:true};
+  applyProjection(true);
+  updateClockStatus(); refreshTodayBar();
+  toast("Projection recalculated");
 });
 document.getElementById('clearToday').addEventListener('click', ()=>{
   tsFields.forEach(f=> document.getElementById(tsInputId(f)).value = "" );
-  updateClockStatus();
+  tsSync = {clockOut:true, break1:true, break2:true};
+  updateClockStatus(); refreshTodayBar();
 });
-document.querySelectorAll('#view-clock input').forEach(inp=> inp.addEventListener('input', updateClockStatus));
+
+// Clock In / shift length drive the projection for any field still "in sync"
+['t_clockIn','t_shiftHr','t_shiftMin'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{ applyProjection(false); updateClockStatus(); refreshTodayBar(); });
+});
+// break offset defaults: persist across days, and re-project immediately
+['set_b1h','set_b1m','set_b2h','set_b2m'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{
+    DATA.settings.break1OffHr = Number(document.getElementById('set_b1h').value)||0;
+    DATA.settings.break1OffMin = Number(document.getElementById('set_b1m').value)||0;
+    DATA.settings.break2OffHr = Number(document.getElementById('set_b2h').value)||0;
+    DATA.settings.break2OffMin = Number(document.getElementById('set_b2m').value)||0;
+    save();
+    applyProjection(false); updateClockStatus(); refreshTodayBar();
+  });
+});
+// hand-moving a projected field takes it out of sync until reset via ⟳
+['clockOut','break1','break2'].forEach(f=>{
+  document.getElementById(tsInputId(f)).addEventListener('input', ()=>{
+    tsSync[f] = false;
+    updateClockStatus(); refreshTodayBar();
+  });
+});
+document.querySelectorAll('[data-resync]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tsSync[btn.dataset.resync] = true;
+    applyProjection(false);
+    updateClockStatus(); refreshTodayBar();
+  });
+});
+document.getElementById('t_lunchOut').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); });
+document.getElementById('t_lunchIn').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); });
+
+function refreshTodayBar(){
+  const co = parseHM(document.getElementById('t_clockOut').value);
+  const b1 = parseHM(document.getElementById('t_break1').value);
+  const b2 = parseHM(document.getElementById('t_break2').value);
+  document.getElementById('bar_clockOut').textContent = co!==null ? minutesLabel(co) : "—";
+  document.getElementById('bar_break1').textContent = b1!==null ? minutesLabel(b1) : "—";
+  document.getElementById('bar_break2').textContent = b2!==null ? minutesLabel(b2) : "—";
+}
 
 function workedMinutes(entry){
   if(!entry) return null;
