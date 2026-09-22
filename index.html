@@ -393,6 +393,22 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
   <div class="card" style="margin-top:14px;">
     <h2>Time Log</h2>
+    <details style="margin-bottom:12px;">
+      <summary class="muted" style="cursor:pointer;font-size:12.5px;font-weight:600;">Log PTO / UPTO / Holiday</summary>
+      <div class="row-inline" style="margin-top:10px;align-items:flex-end;">
+        <div class="field" style="margin-bottom:0;"><label>Date</label><input type="date" id="pto_date"></div>
+        <div class="field" style="margin-bottom:0;"><label>Type</label>
+          <select id="pto_type">
+            <option value="pto">PTO</option>
+            <option value="upto">UPTO</option>
+            <option value="holiday">Holiday</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;"><label>Hours</label><input type="number" id="pto_hours" min="0" max="24" step="0.25" value="8"></div>
+        <button class="btn primary" id="pto_add">Log Day</button>
+      </div>
+      <p class="muted" style="font-size:11.5px;margin-top:6px;">Logging a day here replaces any Clock In/Out already saved for that date, and counts toward the week's total hours.</p>
+    </details>
     <div class="table-wrap">
       <table id="timesheetTable">
         <thead><tr><th>Date</th><th>Clock In</th><th>Lunch Out</th><th>Lunch In</th><th>Break 1</th><th>Break 2</th><th>Clock Out</th><th class="right">Worked</th><th></th></tr></thead>
@@ -1346,14 +1362,14 @@ function fmtShortDate(d){ return d.toLocaleDateString(undefined,{month:'short', 
 
 function renderWeekPopup(){
   const start = weekPopupStart;
-  const end = new Date(start); end.setDate(start.getDate()+6);
+  const end = new Date(start); end.setDate(start.getDate()+4); // Mon-Fri only -- no weekend shifts in this role
   document.getElementById('weekPopupRange').textContent = `${fmtShortDate(start)} – ${fmtShortDate(end)}, ${end.getFullYear()}`;
 
   const tbody = document.getElementById('weekPopupBody');
   tbody.innerHTML = "";
   const todayStr = todayISO();
   let totalMins = 0;
-  for(let i=0;i<7;i++){
+  for(let i=0;i<5;i++){
     const d = new Date(start); d.setDate(start.getDate()+i);
     const iso = toISODateLocal(d);
     const entry = DATA.timesheet.find(r=>r.date===iso);
@@ -1363,13 +1379,20 @@ function renderWeekPopup(){
     const isToday = iso===todayStr;
     const tr = document.createElement('tr');
     if(isToday) tr.classList.add('wk-today-row');
-    tr.innerHTML = `<td${isToday?' class="wk-today"':''}>${dayName} ${fmtShortDate(d)}</td>
-      <td>${entry && entry.clockIn ? minutesLabel(parseHM(entry.clockIn)) : "—"}</td>
-      <td>${entry && entry.lunchOut && entry.lunchIn ? minutesLabel(parseHM(entry.lunchOut))+" – "+minutesLabel(parseHM(entry.lunchIn)) : "—"}</td>
-      <td>${entry && entry.break1 ? minutesLabel(parseHM(entry.break1)) : "—"}</td>
-      <td>${entry && entry.break2 ? minutesLabel(parseHM(entry.break2)) : "—"}</td>
-      <td>${entry && entry.clockOut ? minutesLabel(parseHM(entry.clockOut)) : "—"}</td>
-      <td class="right">${wm!==null ? minutesToHM(wm) : "—"}</td>`;
+    if(entry && entry.type && entry.type!=='normal'){
+      const label = PAID_LEAVE_LABEL[entry.type] || entry.type;
+      tr.innerHTML = `<td${isToday?' class="wk-today"':''}>${dayName} ${fmtShortDate(d)}</td>
+        <td colspan="5" class="muted" style="font-style:italic;">${label} day</td>
+        <td class="right">${wm!==null ? minutesToHM(wm) : "—"}</td>`;
+    } else {
+      tr.innerHTML = `<td${isToday?' class="wk-today"':''}>${dayName} ${fmtShortDate(d)}</td>
+        <td>${entry && entry.clockIn ? minutesLabel(parseHM(entry.clockIn)) : "—"}</td>
+        <td>${entry && entry.lunchOut && entry.lunchIn ? minutesLabel(parseHM(entry.lunchOut))+" – "+minutesLabel(parseHM(entry.lunchIn)) : "—"}</td>
+        <td>${entry && entry.break1 ? minutesLabel(parseHM(entry.break1)) : "—"}</td>
+        <td>${entry && entry.break2 ? minutesLabel(parseHM(entry.break2)) : "—"}</td>
+        <td>${entry && entry.clockOut ? minutesLabel(parseHM(entry.clockOut)) : "—"}</td>
+        <td class="right">${wm!==null ? minutesToHM(wm) : "—"}</td>`;
+    }
     tbody.appendChild(tr);
   }
   document.getElementById('weekPopupTotal').textContent = minutesToHM(totalMins);
@@ -1626,13 +1649,27 @@ function getWeekRange(d){
 }
 function updateWeekSummary(){
   const {startISO, endISO} = getWeekRange(new Date());
+  const todayStr = todayISO();
   let mins = 0;
   DATA.timesheet.forEach(r=>{
-    if(r.date>=startISO && r.date<=endISO){
+    if(r.date>=startISO && r.date<=endISO && r.date!==todayStr){
       const wm = workedMinutes(r);
       if(wm) mins += wm;
     }
   });
+  // Today isn't done yet -- count only the hours actually worked so far
+  // (same live math the Today panel uses), not the full projected shift,
+  // unless today itself was logged as a PTO/UPTO/Holiday day.
+  if(todayStr>=startISO && todayStr<=endISO){
+    const todayEntry = DATA.timesheet.find(r=>r.date===todayStr);
+    if(todayEntry && todayEntry.type && todayEntry.type!=='normal'){
+      const wm = workedMinutes(todayEntry);
+      if(wm) mins += wm;
+    } else {
+      const {worked} = readTodayState();
+      if(worked) mins += worked;
+    }
+  }
   const calls = DATA.calls.filter(r=>r.date>=startISO && r.date<=endISO).reduce((s,r)=>s+(r.count||0),0);
   const wh = document.getElementById('weekHours'), wc = document.getElementById('weekCalls');
   if(wh){ wh.textContent = (mins/60).toFixed(1)+"h"; wh.dataset.mins = mins; }
@@ -1650,8 +1687,12 @@ function refreshTodayBar(){
   if(typeof refreshCalls==='function') refreshCalls();
 }
 
+const PAID_LEAVE_LABEL = {pto:'PTO', upto:'UPTO', holiday:'Holiday'};
 function workedMinutes(entry){
   if(!entry) return null;
+  if(entry.type && entry.type!=='normal'){
+    return Math.round((Number(entry.hours)||0)*60);
+  }
   const inM = parseHM(entry.clockIn), outM = parseHM(entry.clockOut);
   if(inM===null || outM===null) return null;
   let total = outM - inM;
@@ -1674,7 +1715,12 @@ function renderTimesheetTable(){
   [...DATA.timesheet].sort((a,b)=>b.date<a.date?-1:1).forEach(entry=>{
     const wm = workedMinutes(entry);
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${fmtDate(entry.date)}</td><td>${entry.clockIn||""}</td><td>${entry.lunchOut||""}</td><td>${entry.lunchIn||""}</td><td>${entry.break1||""}</td><td>${entry.break2||""}</td><td>${entry.clockOut||""}</td><td class="right">${wm!==null?minutesToHM(wm):"—"}</td><td><button class="icon-btn" data-del-ts="${entry.date}">✕</button></td>`;
+    if(entry.type && entry.type!=='normal'){
+      const label = PAID_LEAVE_LABEL[entry.type] || entry.type;
+      tr.innerHTML = `<td>${fmtDate(entry.date)}</td><td colspan="6" class="muted" style="font-style:italic;">${label} day</td><td class="right">${wm!==null?minutesToHM(wm):"—"}</td><td><button class="icon-btn" data-del-ts="${entry.date}">✕</button></td>`;
+    } else {
+      tr.innerHTML = `<td>${fmtDate(entry.date)}</td><td>${entry.clockIn||""}</td><td>${entry.lunchOut||""}</td><td>${entry.lunchIn||""}</td><td>${entry.break1||""}</td><td>${entry.break2||""}</td><td>${entry.clockOut||""}</td><td class="right">${wm!==null?minutesToHM(wm):"—"}</td><td><button class="icon-btn" data-del-ts="${entry.date}">✕</button></td>`;
+    }
     tbody.appendChild(tr);
   });
 }
@@ -1683,6 +1729,18 @@ document.querySelector('#timesheetTable').addEventListener('click', e=>{
   if(!b) return;
   DATA.timesheet = DATA.timesheet.filter(r=>r.date!==b.dataset.delTs);
   save(); refreshAll();
+});
+
+document.getElementById('pto_date').value = todayISO();
+document.getElementById('pto_add').addEventListener('click', ()=>{
+  const date = document.getElementById('pto_date').value;
+  if(!date){ toast("Pick a date first"); return; }
+  const type = document.getElementById('pto_type').value;
+  const hours = Number(document.getElementById('pto_hours').value)||0;
+  DATA.timesheet = DATA.timesheet.filter(r=>r.date!==date);
+  DATA.timesheet.push({date, type, hours});
+  save(); refreshAll();
+  toast(`${PAID_LEAVE_LABEL[type]} logged for ${fmtDate(date)}`);
 });
 
 /* ================= CALLS TAB ================= */
