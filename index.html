@@ -32,7 +32,8 @@
 }
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;}
-header{display:flex;align-items:center;gap:16px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:var(--shadow);flex-wrap:wrap;}
+header{display:flex;align-items:center;gap:16px;row-gap:8px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:var(--shadow);flex-wrap:wrap;}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto;}
 header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;}
 header .clock{font-family:var(--mono);font-size:15px;color:var(--accent2);font-weight:600;}
 header .spacer{flex:1;}
@@ -48,8 +49,9 @@ button{cursor:pointer;font-family:inherit;}
 nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
 nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
-.today-bar{display:flex;gap:18px;flex-wrap:wrap;padding:6px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
-.today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;margin-left:4px;}
+.today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:11px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:13.5px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
+.today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;font-size:14.5px;margin-left:4px;}
+.pill{background:var(--accent2-soft);color:var(--accent2);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;font-family:var(--mono);white-space:nowrap;}
 main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
@@ -86,7 +88,9 @@ body.on-break #breakScreen{display:flex;align-items:center;justify-content:cente
   header{padding:8px 12px;gap:10px;}
   header h1{font-size:15px;}
   main{padding:10px 12px 30px;}
-  .today-bar{padding:5px 12px;gap:12px;font-size:11px;top:41px;}
+  .today-bar{padding:8px 12px;gap:14px;font-size:12px;top:41px;}
+  .today-bar b{font-size:12.5px;}
+  .pill{font-size:11px;padding:4px 10px;}
   .card{padding:10px 12px;}
   .card h2{margin:0 0 8px;font-size:14px;}
   .field{margin-bottom:7px;}
@@ -154,11 +158,14 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 <header>
   <h1>🕒 Collections Workbench</h1>
   <span class="clock" id="liveClock">--:--:--</span>
+  <span class="pill" id="nextUpPill">—</span>
   <span class="spacer"></span>
-  <button class="btn small" id="themeToggle">🌓 Theme</button>
-  <button class="btn small" id="exportBtn">⬇ Backup</button>
-  <button class="btn small" id="importBtn">⬆ Restore</button>
-  <input type="file" id="importFile" accept="application/json" style="display:none;">
+  <div class="header-actions">
+    <button class="btn small" id="themeToggle">🌓 Theme</button>
+    <button class="btn small" id="exportBtn">⬇ Backup</button>
+    <button class="btn small" id="importBtn">⬆ Restore</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none;">
+  </div>
 </header>
 
 <nav class="tabs" id="tabNav">
@@ -955,12 +962,38 @@ function tickClock(){
   const d = new Date();
   document.getElementById('liveClock').textContent = d.toLocaleTimeString();
   updateClockStatus();
+  if(typeof refreshTodayBar==='function') refreshTodayBar();
   if(typeof refreshCalls==='function') refreshCalls();
   if(typeof checkShiftAlerts==='function') checkShiftAlerts();
   if(typeof updateBreakCountdown==='function') updateBreakCountdown();
   if(typeof refreshDashboard==='function') refreshDashboard();
+  if(typeof updateNextUpPill==='function') updateNextUpPill();
 }
 setInterval(tickClock, 1000);
+function updateNextUpPill(){
+  const pill = document.getElementById('nextUpPill');
+  if(!pill) return;
+  if(onBreak){
+    const secLeft = Math.max(0, Math.ceil((onBreak.endsAt - Date.now())/1000));
+    const mm = Math.floor(secLeft/60), ss = secLeft%60;
+    pill.textContent = `☕ Back to work in ${mm}:${String(ss).padStart(2,'0')}`;
+    return;
+  }
+  const {break1Remaining, break2Remaining, remaining} = readTodayState();
+  const items = [
+    {label:'Break 1', remain: break1Remaining},
+    {label:'Break 2', remain: break2Remaining},
+    {label:'Clock Out', remain: remaining}
+  ].filter(i=> i.remain!==null && i.remain>0);
+  if(items.length){
+    items.sort((a,b)=> a.remain-b.remain);
+    pill.textContent = `⏱ ${items[0].label} in ${minutesToHM(items[0].remain)}`;
+  } else if(remaining!==null){
+    pill.textContent = `✅ Shift complete`;
+  } else {
+    pill.textContent = `⏱ Not clocked in`;
+  }
+}
 
 /* ================= TIME CLOCK TAB ================= */
 const tsFields = ['clockIn','lunchOut','lunchIn','break1','break2','clockOut'];
@@ -988,7 +1021,20 @@ function projectTimes(){
   const b1m = Number(document.getElementById('set_b1m').value)||0;
   const b2h = Number(document.getElementById('set_b2h').value)||0;
   const b2m = Number(document.getElementById('set_b2m').value)||0;
-  const outM = inM + shiftHr*60+shiftMin;
+
+  // Lunch is unpaid and optional, but if taken it still has to be made up --
+  // it pushes the projected Clock Out (and Break 2, which is offset from it)
+  // back by however long the lunch actually was.
+  let lunchMin = 0;
+  const lOut = parseHM(document.getElementById('t_lunchOut').value);
+  const lIn = parseHM(document.getElementById('t_lunchIn').value);
+  if(lOut!==null && lIn!==null){
+    let s = lOut, e = lIn;
+    if(e<s) e += 1440;
+    lunchMin = Math.max(0, e-s);
+  }
+
+  const outM = inM + shiftHr*60+shiftMin + lunchMin;
   return {
     clockOut: minutesToInputTime(outM),
     break1: minutesToInputTime(inM + b1h*60+b1m),
@@ -1291,8 +1337,8 @@ function refreshDashboard(){
     updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave();
   });
 });
-document.getElementById('t_lunchOut').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
-document.getElementById('t_lunchIn').addEventListener('input', ()=>{ updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
+document.getElementById('t_lunchOut').addEventListener('input', ()=>{ applyProjection(false); updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
+document.getElementById('t_lunchIn').addEventListener('input', ()=>{ applyProjection(false); updateClockStatus(); refreshTodayBar(); scheduleTodayAutosave(); });
 
 // Single source of truth for "where am I in today's shift" -- read once from
 // the live form fields and shared by the Live Status card, the persistent
@@ -1893,6 +1939,7 @@ function formatNoteTs(iso){
   const d = new Date(iso);
   return d.toLocaleString(undefined, {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
 }
+let editingNoteTs = null;
 function renderNotes(){
   const q = document.getElementById('np_search').value.trim().toLowerCase();
   const list = document.getElementById('np_list');
@@ -1902,11 +1949,20 @@ function renderNotes(){
   filtered.forEach(n=>{
     const li = document.createElement('li');
     li.style.marginBottom = "14px";
-    li.innerHTML = `<div class="note-box" style="margin-top:0;">${escapeHtml(n.text)}</div>
-      <div class="muted" style="font-size:11px;margin-top:4px;display:flex;align-items:center;gap:6px;">
-        ${formatNoteTs(n.ts)}
-        <button class="icon-btn" data-del-note="${n.ts}" title="Delete">✕</button>
-      </div>`;
+    if(n.ts === editingNoteTs){
+      li.innerHTML = `<textarea data-edit-note-box="${n.ts}" style="min-height:70px;">${escapeHtml(n.text)}</textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="btn small primary" data-save-note="${n.ts}">Save</button>
+          <button class="btn small ghost" data-cancel-note="1">Cancel</button>
+        </div>`;
+    } else {
+      li.innerHTML = `<div class="note-box" style="margin-top:0;">${escapeHtml(n.text)}</div>
+        <div class="muted" style="font-size:11px;margin-top:4px;display:flex;align-items:center;gap:6px;">
+          ${formatNoteTs(n.ts)}
+          <button class="icon-btn" data-edit-note="${n.ts}" title="Edit">✎</button>
+          <button class="icon-btn" data-del-note="${n.ts}" title="Delete">✕</button>
+        </div>`;
+    }
     list.appendChild(li);
   });
   if(!filtered.length){
@@ -1928,10 +1984,36 @@ document.getElementById('np_text').addEventListener('keydown', e=>{
 });
 document.getElementById('np_search').addEventListener('input', renderNotes);
 document.getElementById('np_list').addEventListener('click', e=>{
-  const b = e.target.closest('[data-del-note]');
-  if(!b) return;
-  DATA.notes = DATA.notes.filter(n=>n.ts!==b.dataset.delNote);
-  save(); renderNotes();
+  const del = e.target.closest('[data-del-note]');
+  if(del){
+    DATA.notes = DATA.notes.filter(n=>n.ts!==del.dataset.delNote);
+    save(); renderNotes();
+    return;
+  }
+  const edit = e.target.closest('[data-edit-note]');
+  if(edit){
+    editingNoteTs = edit.dataset.editNote;
+    renderNotes();
+    return;
+  }
+  const cancel = e.target.closest('[data-cancel-note]');
+  if(cancel){
+    editingNoteTs = null;
+    renderNotes();
+    return;
+  }
+  const saveBtn = e.target.closest('[data-save-note]');
+  if(saveBtn){
+    const ts = saveBtn.dataset.saveNote;
+    const box = document.querySelector(`[data-edit-note-box="${ts}"]`);
+    const text = box.value.trim();
+    if(!text) return;
+    const n = DATA.notes.find(x=>x.ts===ts);
+    if(n) n.text = text;
+    editingNoteTs = null;
+    save(); renderNotes();
+    toast("Note updated");
+  }
 });
 document.getElementById('np_copyall').addEventListener('click', ()=>{
   const q = document.getElementById('np_search').value.trim().toLowerCase();
