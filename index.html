@@ -54,6 +54,16 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#breakScreen{display:none;}
+body.on-break nav.tabs{display:none;}
+body.on-break .today-bar{display:none;}
+body.on-break main > .view{display:none !important;}
+body.on-break #breakScreen{display:flex;align-items:center;justify-content:center;min-height:60vh;}
+.break-card{max-width:380px;width:100%;text-align:center;padding:36px 28px;}
+.break-eyebrow{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;}
+.break-which{font-size:22px;font-weight:800;margin:8px 0 22px;}
+.break-countdown{font-size:60px;font-weight:800;font-family:var(--mono);color:var(--accent2);line-height:1;}
+.break-sub{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin:8px 0 26px;}
 .grid{display:grid;gap:10px;}
 .grid.cols-2{grid-template-columns:1fr 1fr;}
 .grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
@@ -128,6 +138,10 @@ tbody tr:hover{background:var(--accent-soft);cursor:pointer;}
 .right{text-align:right;}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2733;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);z-index:100;}
 .toast.show{opacity:1;transform:translate(-50%,-6px);}
+#alertChips{position:fixed;bottom:18px;right:16px;z-index:110;display:flex;flex-direction:column-reverse;gap:8px;max-width:290px;pointer-events:none;}
+.alert-chip{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--accent2);color:var(--text);padding:9px 10px 9px 13px;border-radius:10px;font-size:12.5px;font-weight:600;box-shadow:var(--shadow);animation:chipIn .18s ease;}
+.alert-chip .icon-btn{flex:0 0 auto;width:22px;height:22px;font-size:11px;}
+@keyframes chipIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
 .small-table td,.small-table th{padding:4px 7px;font-size:12px;}
 .inst-table td.match{background:var(--accent-soft);font-weight:700;color:var(--accent);}
@@ -148,7 +162,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 </header>
 
 <nav class="tabs" id="tabNav">
-  <button data-tab="clock" class="active">Time Clock</button>
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="clock">Time Clock</button>
   <button data-tab="calls">Calls</button>
   <button data-tab="notes">Case Notes</button>
   <button data-tab="ip">IP Notes</button>
@@ -168,8 +183,84 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <main>
 
+<div id="breakScreen">
+  <div class="card break-card">
+    <div class="break-eyebrow">On Break</div>
+    <div class="break-which" id="breakWhichLabel">Break 1</div>
+    <div class="break-countdown" id="breakCountdown">15:00</div>
+    <div class="break-sub">remaining</div>
+    <button class="btn primary" id="endBreakBtn" style="width:100%;">End Break Now</button>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD ===================== -->
+<section class="view active" id="view-dashboard">
+  <div class="clock-top">
+    <div class="card">
+      <h2>Today</h2>
+      <div class="grid cols-2">
+        <div class="stat"><div class="num" id="dash_remaining">—</div><div class="lbl">Remaining in shift</div></div>
+        <div class="stat"><div class="num" id="dash_worked">—</div><div class="lbl">Worked so far</div></div>
+      </div>
+      <div id="dash_statusTag" class="tag ok" style="margin-top:10px;">—</div>
+      <p class="muted" id="dash_statusDesc" style="margin-top:6px;font-size:12.5px;"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn primary" id="dash_clockIn">🕐 Clock In Now</button>
+        <button class="btn ghost" id="dash_startBreak1">☕ Start Break 1</button>
+        <button class="btn ghost" id="dash_startBreak2">☕ Start Break 2</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Quick Calls</h2>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn primary" id="dash_callMinus" style="flex:0 0 auto;width:40px;font-size:18px;">−</button>
+        <div style="flex:1;text-align:center;">
+          <div class="num" id="dash_callsToday" style="font-size:32px;font-weight:800;color:var(--accent);font-family:var(--mono);">0</div>
+          <div class="lbl" style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;">Calls today</div>
+        </div>
+        <button class="btn primary" id="dash_callPlus" style="flex:0 0 auto;width:40px;font-size:18px;">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cols-3" style="margin-top:10px;">
+    <div class="card">
+      <h2>This Week</h2>
+      <div class="grid cols-2">
+        <div class="stat"><div class="num" id="dash_weekHours">—</div><div class="lbl">Hours worked</div></div>
+        <div class="stat"><div class="num" id="dash_weekCalls">—</div><div class="lbl">Calls made</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Monthly Quota</h2>
+      <div class="stat" style="margin-bottom:8px;"><div class="num" id="dash_monthlyCalls">0</div><div class="lbl">Calls this month</div></div>
+      <div style="background:var(--bg);border-radius:6px;height:10px;overflow:hidden;">
+        <div id="dash_quotaBar" style="height:100%;background:var(--accent);width:0%;transition:width .3s;"></div>
+      </div>
+      <p class="muted" id="dash_quotaLabel" style="font-size:11.5px;margin-top:6px;"></p>
+    </div>
+    <div class="card">
+      <h2>Jump To</h2>
+      <div class="chip-row">
+        <button class="btn small" data-jump="notes">Case Notes</button>
+        <button class="btn small" data-jump="ip">IP Notes</button>
+        <button class="btn small" data-jump="notepad">Notes</button>
+        <button class="btn small" data-jump="stats">Weekly / Monthly</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <h2>Quick Note</h2>
+    <div class="row-inline">
+      <textarea id="dash_noteText" placeholder="Jot something down..." style="min-height:50px;"></textarea>
+      <button class="btn primary" id="dash_addNote">Add</button>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== TIME CLOCK ===================== -->
-<section class="view active" id="view-clock">
+<section class="view" id="view-clock">
   <div class="clock-top">
     <div class="card">
       <h2>Today — <span id="todayDateLbl"></span></h2>
@@ -201,10 +292,13 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
         </div>
         <div class="grid cols-3" style="margin-top:4px;align-items:end;">
           <div class="field"><label>Alert me (minutes before)</label><input type="number" id="alertLeadMin" min="0" max="30" value="2"></div>
+          <div class="field"><label>Break length (minutes)</label><input type="number" id="breakLengthMin" min="1" max="120" value="15"></div>
           <div class="field" style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
             <input type="checkbox" id="alertSound" style="width:auto;" checked><label style="margin:0;" for="alertSound">Play sound</label>
           </div>
-          <div class="field"><button class="btn small" id="alertEnableBtn" style="width:100%;">🔔 Enable Notifications</button></div>
+        </div>
+        <div style="max-width:260px;">
+          <button class="btn small" id="alertEnableBtn" style="width:100%;">🔔 Enable Notifications</button>
         </div>
         <p class="muted" id="alertStatusMsg" style="font-size:11.5px;margin:2px 0 0;"></p>
       </details>
@@ -267,7 +361,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
         <div class="stat"><div class="num" id="callsPerHrToday">—</div><div class="lbl">Calls / hour today</div></div>
         <div class="stat"><div class="num" id="callStopTime">—</div><div class="lbl">Stop time</div></div>
       </div>
-      <p class="muted" style="font-size:11.5px;margin-top:6px;">Stop = Clock Out minus 2 min.</p>
+      <div class="stat" style="margin-top:8px;"><div class="num" id="callStartRecommended">—</div><div class="lbl">Start calls by</div></div>
+      <p class="muted" style="font-size:11.5px;margin-top:6px;">Stop = Clock Out minus 2 min. Start-by = 3 hours before stop; you'll get a reminder as it approaches.</p>
     </div>
 
     <div class="card">
@@ -285,9 +380,8 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
     <div class="card">
       <h2>Quick-Copy Scripts</h2>
-      <label>Standard Opener</label>
-      <div class="note-box" id="scriptOpener" style="font-size:11.5px;max-height:130px;overflow-y:auto;"></div>
-      <button class="btn small" data-copy="scriptOpener" style="margin-top:6px;">Copy</button>
+      <label>Standard Opener <span class="muted">(voicemail script)</span></label>
+      <div class="note-box" id="scriptOpener" style="font-size:11.5px;"></div>
       <label style="margin-top:8px;">Quick Notes</label>
       <div class="chip-row">
         <button class="btn small" data-copy-text="STANDARD OUTBOUND COLLECTIONS CALL">Standard Outbound Call</button>
@@ -667,6 +761,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <footer class="appfoot">Data is stored locally in this browser only (localStorage). Use Backup / Restore to move it between machines.</footer>
 <div class="toast" id="toast"></div>
+<div id="alertChips"></div>
 
 <script>
 /* ---------------- imported spreadsheet data (seed) ---------------- */
@@ -684,7 +779,7 @@ function emptyData(){
     weekly: [],            // {date, core, nonCore, prod, idle, calls}
     pdd: {},                // {year: [entries]}
     notes: [],             // {ts: ISO datetime, text}
-    settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20, alertLeadMin:2, alertSound:true},
+    settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20, alertLeadMin:2, alertSound:true, breakLengthMin:15},
     theme: "light"
   };
 }
@@ -736,6 +831,33 @@ function toast(msg){
   clearTimeout(toast._h);
   toast._h = setTimeout(()=>t.classList.remove('show'), 1600);
 }
+
+// Persistent, dismissible visual alert (distinct from the auto-fading toast
+// above) for things the user must not miss -- shift alerts, break-over --
+// but shouldn't block anything: a small corner chip that stays until
+// clicked away.
+function showAlertChip(msg){
+  const box = document.getElementById('alertChips');
+  const chip = document.createElement('div');
+  chip.className = 'alert-chip';
+  chip.innerHTML = `<span>${escapeHtml(msg)}</span><button class="icon-btn" title="Dismiss">✕</button>`;
+  chip.querySelector('button').addEventListener('click', ()=> chip.remove());
+  box.appendChild(chip);
+}
+
+// Browsers suspend AudioContext until the page has seen a real user gesture
+// (click/keydown) -- create it lazily and keep trying to resume it on any
+// interaction, so it's actually running by the time an alert needs to beep.
+let sharedAudioCtx = null;
+function ensureAudioCtx(){
+  if(!sharedAudioCtx){
+    try{ sharedAudioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+  }
+  if(sharedAudioCtx.state==='suspended'){ sharedAudioCtx.resume().catch(()=>{}); }
+  return sharedAudioCtx;
+}
+document.addEventListener('click', ensureAudioCtx);
+document.addEventListener('keydown', ensureAudioCtx);
 
 function money(n){
   if(n===null||n===undefined||n===""||isNaN(n)) return "$0.00";
@@ -835,6 +957,8 @@ function tickClock(){
   updateClockStatus();
   if(typeof refreshCalls==='function') refreshCalls();
   if(typeof checkShiftAlerts==='function') checkShiftAlerts();
+  if(typeof updateBreakCountdown==='function') updateBreakCountdown();
+  if(typeof refreshDashboard==='function') refreshDashboard();
 }
 setInterval(tickClock, 1000);
 
@@ -893,6 +1017,7 @@ function loadTodayIntoForm(){
   document.getElementById('set_b2h').value = DATA.settings.break2OffHr;
   document.getElementById('set_b2m').value = DATA.settings.break2OffMin;
   document.getElementById('alertLeadMin').value = DATA.settings.alertLeadMin;
+  document.getElementById('breakLengthMin').value = DATA.settings.breakLengthMin;
   document.getElementById('alertSound').checked = !!DATA.settings.alertSound;
   updateAlertStatusMsg();
 
@@ -1000,48 +1125,58 @@ document.getElementById('alertEnableBtn').addEventListener('click', ()=>{
   if(typeof Notification==='undefined'){ updateAlertStatusMsg(); return; }
   Notification.requestPermission().then(updateAlertStatusMsg);
 });
-['alertLeadMin','alertSound'].forEach(id=>{
+['alertLeadMin','breakLengthMin','alertSound'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{
     DATA.settings.alertLeadMin = Number(document.getElementById('alertLeadMin').value)||0;
+    DATA.settings.breakLengthMin = Number(document.getElementById('breakLengthMin').value)||15;
     DATA.settings.alertSound = document.getElementById('alertSound').checked;
     save();
   });
 });
 
 function playAlertBeep(){
-  try{
-    const ctx = new (window.AudioContext||window.webkitAudioContext)();
-    [0,0.18].forEach(delay=>{
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = 880;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime+delay);
-      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime+delay+0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+delay+0.32);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+0.35);
-    });
-  }catch(e){}
+  const ctx = ensureAudioCtx();
+  if(!ctx) return;
+  const go = ()=>{
+    try{
+      [0,0.18].forEach(delay=>{
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime+delay);
+        g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime+delay+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+delay+0.32);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+0.35);
+      });
+    }catch(e){}
+  };
+  if(ctx.state==='suspended') ctx.resume().then(go).catch(()=>{});
+  else go();
 }
 function fireShiftAlert(label, atMinutes){
   const msg = `${label} at ${minutesLabel(atMinutes)} -- ${DATA.settings.alertLeadMin} min from now`;
-  toast("⏰ " + msg);
+  showAlertChip("⏰ " + msg);
   if(typeof Notification!=='undefined' && Notification.permission==='granted'){
     try{ new Notification("Collections Workbench", {body: msg}); }catch(e){}
   }
   if(DATA.settings.alertSound) playAlertBeep();
 }
 // which alerts have already fired, reset whenever the calendar date changes
-let shiftAlertsFired = {date: null, break1:false, break2:false, clockOut:false};
+let shiftAlertsFired = {date: null, break1:false, break2:false, clockOut:false, callsStart:false};
 function checkShiftAlerts(){
   const today = todayISO();
-  if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, break1:false, break2:false, clockOut:false};
+  if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, break1:false, break2:false, clockOut:false, callsStart:false};
   const lead = Number(DATA.settings.alertLeadMin)||0;
   if(lead<=0) return;
   const {break1Remaining, break2Remaining, remaining, b1, b2, outM} = readTodayState();
+  // "Start calls by" = stop time (Clock Out - 2min) minus 3 hours [Calls tab, Call Shift Timer]
+  const callsStartAt = outM!==null ? outM-2-180 : null;
+  const callsStartRemaining = remaining!==null ? remaining-2-180 : null;
   const checks = [
     {key:'break1', remain:break1Remaining, label:'Break 1', at:b1},
     {key:'break2', remain:break2Remaining, label:'Break 2', at:b2},
-    {key:'clockOut', remain:remaining, label:'Clock Out', at:outM}
+    {key:'clockOut', remain:remaining, label:'Clock Out', at:outM},
+    {key:'callsStart', remain:callsStartRemaining, label:'Time to start calls', at:callsStartAt}
   ];
   checks.forEach(c=>{
     if(c.remain==null || c.at==null || shiftAlertsFired[c.key]) return;
@@ -1050,6 +1185,102 @@ function checkShiftAlerts(){
       shiftAlertsFired[c.key] = true;
     }
   });
+}
+
+/* ================= BREAK SCREEN ================= */
+// A break is purely a live countdown for your own awareness -- it's not a
+// separate data field. Starting one records the actual start time into
+// today's Break 1/2 field (same as hitting that field's Now button).
+let onBreak = null; // {which:'break1'|'break2', endsAt: epoch ms}
+let breakOverAlertFired = false;
+function startBreak(which){
+  const fieldId = which==='break1' ? 't_break1' : 't_break2';
+  const el = document.getElementById(fieldId);
+  el.value = nowHM();
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+  el.dispatchEvent(new Event('change', {bubbles:true}));
+  const lenMin = Number(DATA.settings.breakLengthMin)||15;
+  onBreak = { which, endsAt: Date.now() + lenMin*60000 };
+  breakOverAlertFired = false;
+  document.getElementById('breakWhichLabel').textContent = which==='break1' ? 'Break 1' : 'Break 2';
+  document.body.classList.add('on-break');
+  updateBreakCountdown();
+}
+function endBreak(){
+  onBreak = null;
+  breakOverAlertFired = false;
+  document.body.classList.remove('on-break');
+}
+function updateBreakCountdown(){
+  if(!onBreak) return;
+  const secLeft = Math.max(0, Math.ceil((onBreak.endsAt - Date.now())/1000));
+  const mm = Math.floor(secLeft/60), ss = secLeft%60;
+  document.getElementById('breakCountdown').textContent = `${mm}:${String(ss).padStart(2,'0')}`;
+  if(secLeft<=0 && !breakOverAlertFired){
+    breakOverAlertFired = true;
+    const label = onBreak.which==='break1' ? 'Break 1' : 'Break 2';
+    showAlertChip(`⏰ ${label} is over -- back to work!`);
+    if(DATA.settings.alertSound) playAlertBeep();
+    endBreak();
+  }
+}
+document.getElementById('endBreakBtn').addEventListener('click', endBreak);
+
+/* ================= DASHBOARD ================= */
+document.getElementById('dash_clockIn').addEventListener('click', ()=>{
+  const el = document.getElementById('t_clockIn');
+  el.value = nowHM();
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+  el.dispatchEvent(new Event('change', {bubbles:true}));
+  toast("Clocked in");
+});
+document.getElementById('dash_startBreak1').addEventListener('click', ()=> startBreak('break1'));
+document.getElementById('dash_startBreak2').addEventListener('click', ()=> startBreak('break2'));
+document.getElementById('dash_callPlus').addEventListener('click', ()=> setTodayCalls(getTodayCalls()+1));
+document.getElementById('dash_callMinus').addEventListener('click', ()=> setTodayCalls(Math.max(0,getTodayCalls()-1)));
+document.querySelectorAll('[data-jump]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const navBtn = document.querySelector(`#tabNav button[data-tab="${btn.dataset.jump}"]`);
+    if(navBtn) navBtn.click();
+  });
+});
+document.getElementById('dash_addNote').addEventListener('click', ()=>{
+  const ta = document.getElementById('dash_noteText');
+  const text = ta.value.trim();
+  if(!text) return;
+  DATA.notes.push({ts: new Date().toISOString(), text});
+  ta.value = "";
+  save();
+  if(typeof renderNotes==='function') renderNotes();
+  toast("Note added");
+});
+document.getElementById('dash_noteText').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); document.getElementById('dash_addNote').click(); }
+});
+
+function refreshDashboard(){
+  const {remaining, worked} = readTodayState();
+  document.getElementById('dash_remaining').textContent = remaining!==null ? minutesToHM(remaining) : "—";
+  document.getElementById('dash_worked').textContent = worked!==null ? minutesToHM(worked) : "—";
+  const srcTag = document.getElementById('shiftStatusTag');
+  const dTag = document.getElementById('dash_statusTag');
+  dTag.className = srcTag.className;
+  dTag.textContent = srcTag.textContent;
+  document.getElementById('dash_statusDesc').textContent = document.getElementById('shiftStatusDesc').textContent;
+
+  document.getElementById('dash_callsToday').textContent = getTodayCalls();
+  document.getElementById('dash_weekHours').textContent = document.getElementById('weekHours').textContent;
+  document.getElementById('dash_weekCalls').textContent = document.getElementById('weekCalls').textContent;
+
+  const mk = monthKey(todayISO());
+  const monthly = DATA.calls.filter(r=>monthKey(r.date)===mk).reduce((s,r)=>s+(r.count||0),0);
+  document.getElementById('dash_monthlyCalls').textContent = monthly;
+  const target = (DATA.callSettings.quotaPerDay||0) * (DATA.callSettings.quotaDays||0);
+  const pct = target>0 ? Math.min(100, Math.round((monthly/target)*100)) : 0;
+  document.getElementById('dash_quotaBar').style.width = pct + "%";
+  document.getElementById('dash_quotaLabel').textContent = target>0
+    ? `${monthly} of ${target} target (${pct}%)`
+    : "Set your quota on the Calls tab to track progress.";
 }
 
 // hand-moving a projected field (typing, or hitting its Now button) takes it
@@ -1256,6 +1487,7 @@ function refreshCalls(){
   // recommended stop time = today clock out - 2 min (live value from Time Clock tab)
   const outM = parseHM(document.getElementById('t_clockOut').value);
   document.getElementById('callStopTime').textContent = outM!==null ? minutesLabel(outM-2) : "—";
+  document.getElementById('callStartRecommended').textContent = outM!==null ? minutesLabel(outM-2-180) : "—";
 
   // monthly
   const mk = monthKey(todayISO());
@@ -1823,6 +2055,7 @@ function refreshAll(){
   renderMonthlyTable();
   renderPdd();
   renderNotes();
+  refreshDashboard();
   if(!document.getElementById('exp_pdd_year').value) document.getElementById('exp_pdd_year').value = new Date().getFullYear();
   document.getElementById('exp_ts_out').value = buildTimesheetExport("", "");
   document.getElementById('exp_wk_out').value = buildWeeklyExport("", "");
