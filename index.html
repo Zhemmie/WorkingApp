@@ -1378,27 +1378,36 @@ function stopAlertFlash(){
   document.body.classList.remove('flash-alert');
 }
 // which alerts have already fired, reset whenever the calendar date changes
-let shiftAlertsFired = {date: null, break1:false, break2:false, clockOut:false, callsStart:false};
+let shiftAlertsFired = {date: null, fired: {}};
 function checkShiftAlerts(){
   const today = todayISO();
-  if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, break1:false, break2:false, clockOut:false, callsStart:false};
+  if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, fired: {}};
   const lead = Number(DATA.settings.alertLeadMin)||0;
   if(lead<=0) return;
   const {break1Remaining, break2Remaining, remaining, b1, b2, outM} = readTodayState();
   // "Start calls by" = stop time (Clock Out - 2min) minus 3 hours [Calls tab, Call Shift Timer]
   const callsStartAt = outM!==null ? outM-2-180 : null;
   const callsStartRemaining = remaining!==null ? remaining-2-180 : null;
+  const nowMin = new Date().getHours()*60+new Date().getMinutes();
+  // every schedule item (meeting, coaching, etc) gets its own lead-time
+  // alert too, same as a break or Clock Out -- not just the fixed shift
+  // events.
+  const scheduleChecks = DATA.schedule.filter(s=>s.date===today).map(s=>{
+    const m = parseHM(s.time);
+    return {key:'sch-'+s.id, remain: m!==null ? m-nowMin : null, label:s.label, at:m};
+  });
   const checks = [
     {key:'break1', remain:break1Remaining, label:'Break 1', at:b1},
     {key:'break2', remain:break2Remaining, label:'Break 2', at:b2},
     {key:'clockOut', remain:remaining, label:'Clock Out', at:outM},
-    {key:'callsStart', remain:callsStartRemaining, label:'Time to start calls', at:callsStartAt}
+    {key:'callsStart', remain:callsStartRemaining, label:'Time to start calls', at:callsStartAt},
+    ...scheduleChecks
   ];
   checks.forEach(c=>{
-    if(c.remain==null || c.at==null || shiftAlertsFired[c.key]) return;
+    if(c.remain==null || c.at==null || shiftAlertsFired.fired[c.key]) return;
     if(c.remain<=lead && c.remain>=0){
       fireShiftAlert(c.label, c.at, c.key);
-      shiftAlertsFired[c.key] = true;
+      shiftAlertsFired.fired[c.key] = true;
     }
   });
   if(alertFlashActive && alertFlashKey){
