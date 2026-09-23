@@ -1096,10 +1096,16 @@ function updateNextUpPill(){
     return;
   }
   const {break1Remaining, break2Remaining, remaining} = readTodayState();
+  const nowMin = new Date().getHours()*60+new Date().getMinutes();
+  const scheduleItems = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
+    const m = parseHM(s.time);
+    return {label: s.label, remain: m!==null ? m-nowMin : null};
+  });
   const items = [
     {label:'Break 1', remain: break1Remaining},
     {label:'Break 2', remain: break2Remaining},
-    {label:'Clock Out', remain: remaining}
+    {label:'Clock Out', remain: remaining},
+    ...scheduleItems
   ].filter(i=> i.remain!==null && i.remain>0);
   if(items.length){
     items.sort((a,b)=> a.remain-b.remain);
@@ -1656,12 +1662,24 @@ function refreshDashboardTimeline(){
     return;
   }
 
+  // Schedule items (meetings/coaching/etc, added via the clock-in prompt or
+  // the timeline's + button) are informational -- they never push Clock Out
+  // later -- but they DO count as something upcoming, same as a break, so
+  // the "next up" highlight (and the header pill) picks up a meeting that's
+  // coming before your next break.
+  const nowMinRaw = new Date().getHours()*60+new Date().getMinutes();
+  const scheduleRows = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
+    const m = parseHM(s.time);
+    return {key:'sch-'+s.id, icon:'📌', label:s.label, time: m!==null?minutesLabel(m):"—", done: m!==null && m<=nowMinRaw, min:m, isSchedule:true, id:s.id};
+  });
+
   // The "next up" candidate mirrors the header pill's logic, so the
   // highlighted row here always agrees with what the pill says is next.
   const upcoming = [
     {key:'break1', remain: break1Remaining},
     {key:'break2', remain: break2Remaining},
-    {key:'clockOut', remain: remaining}
+    {key:'clockOut', remain: remaining},
+    ...scheduleRows.map(r=>({key:r.key, remain: r.min!==null ? r.min-nowMinRaw : null}))
   ].filter(i=> i.remain!==null && i.remain>0).sort((a,b)=>a.remain-b.remain);
   const nextKey = upcoming.length ? upcoming[0].key : null;
 
@@ -1681,15 +1699,6 @@ function refreshDashboardTimeline(){
     {key:'break2', icon:'☕', label:'Break 2', time: minutesLabel(parseHM(entry.break2)), done: break2Remaining!==null && break2Remaining<=0, min: parseHM(entry.break2)},
     {key:'clockOut', icon:'🚪', label:'Clock Out', time: minutesLabel(parseHM(entry.clockOut)), done: remaining!==null && remaining<=0, min: parseHM(entry.clockOut)}
   ];
-
-  // Schedule items (meetings/coaching/etc, added via the clock-in prompt or
-  // the timeline's + button) are purely informational -- they render at
-  // their own time but never affect Clock Out or the "next up" highlight.
-  const nowMinRaw = new Date().getHours()*60+new Date().getMinutes();
-  const scheduleRows = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
-    const m = parseHM(s.time);
-    return {key:'sch-'+s.id, icon:'📌', label:s.label, time: m!==null?minutesLabel(m):"—", done: m!==null && m<=nowMinRaw, min:m, isSchedule:true, id:s.id};
-  });
 
   let rows;
   if(lOut!==null){
