@@ -53,6 +53,9 @@ nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
 .today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;font-size:14.5px;margin-left:4px;}
 .tb-remaining{flex:0 0 auto;white-space:nowrap;}
 .tb-next{flex:0 0 auto;white-space:nowrap;margin-left:22px;}
+.next-bubble{flex:0 0 auto;background:var(--accent2-soft);border:1px solid var(--border);border-radius:10px;padding:7px 12px;text-align:center;min-width:110px;}
+.next-bubble .nb-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.next-bubble .nb-value{font-size:12.5px;font-weight:800;color:var(--accent2);margin-top:2px;white-space:nowrap;}
 .tb-divider{flex:0 0 auto;width:1px;align-self:stretch;background:var(--border);margin:0 18px;}
 .tb-ticker-viewport{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
 .tb-ticker-track{display:inline-flex;align-items:center;will-change:transform;}
@@ -297,8 +300,16 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
         <div class="stat"><div class="num" id="dash_remaining">—</div><div class="lbl">Remaining in shift</div></div>
         <div class="stat"><div class="num" id="dash_worked">—</div><div class="lbl">Worked so far</div></div>
       </div>
-      <div id="dash_statusTag" class="tag ok" style="margin-top:10px;">—</div>
-      <p class="muted" id="dash_statusDesc" style="margin-top:6px;font-size:12.5px;"></p>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px;">
+        <div>
+          <div id="dash_statusTag" class="tag ok">—</div>
+          <p class="muted" id="dash_statusDesc" style="margin-top:6px;font-size:12.5px;"></p>
+        </div>
+        <div class="next-bubble" id="dash_nextBubble" style="display:none;">
+          <div class="nb-label">Next</div>
+          <div class="nb-value" id="dash_nextValue">—</div>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
         <button class="btn primary" id="dash_clockIn">🕐 Clock In Now</button>
         <button class="btn ghost" id="dash_startBreak1">☕ Start Break 1</button>
@@ -790,7 +801,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
     <h2>Weekly Log</h2>
     <div class="table-wrap">
       <table id="weeklyTable">
-        <thead><tr><th>Date</th><th class="right">Core Util</th><th class="right">Non-Core</th><th class="right">Productivity</th><th class="right">Idle</th><th class="right">Calls</th><th class="right">Calls/Hr</th><th></th></tr></thead>
+        <thead><tr><th>Date</th><th class="right">Core Util</th><th class="right">Non-Core</th><th class="right">Productivity</th><th class="right">Idle</th><th class="right">Calls</th><th class="right">Calls/Hr</th><th>Note</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -930,6 +941,16 @@ function loadData(){
   // already has an older settings object saved without them
   merged.settings = Object.assign({}, defaultSettings, loaded.settings || {});
   merged.callSettings = Object.assign({}, defaultCallSettings, loaded.callSettings || {});
+  // One-time repair for data saved before notes stopped wiping a day's
+  // stats: a weekly-log day with a note may have had its `calls` value
+  // deleted even though the Calls log still has a real count for that
+  // date -- backfill it so the monthly average isn't silently missing it.
+  (merged.weekly || []).forEach(r=>{
+    if(r.note && r.calls==null){
+      const c = (merged.calls || []).find(x=>x.date===r.date);
+      if(c) r.calls = c.count;
+    }
+  });
   return merged;
 }
 let DATA = loadData();
@@ -1104,25 +1125,32 @@ setInterval(tickClock, 1000);
 // what's still coming. Only rebuilt (and the scroll animation restarted)
 // when the actual set of items changes, not on every 1s tick.
 let lastTickerSignature = null;
+// Shared by the today-bar ticker, the today-bar "Next" segment, and the
+// Today card's Next bubble -- everything that needs to know what's coming
+// up soonest (break, Clock Out, or a schedule item) uses this same list,
+// so they can never disagree with each other.
+function computeUpcomingItems(){
+  const {b1, b2, outM, break1Remaining, break2Remaining, remaining} = readTodayState();
+  const nowMin = new Date().getHours()*60+new Date().getMinutes();
+  const scheduleItems = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
+    const m = parseHM(s.time);
+    return {id:s.id, icon:'📌', label:s.label, atMin:m, remain: m!==null ? m-nowMin : null};
+  });
+
+  return [
+    {key:'break1', icon:'☕', label:'Break 1', atMin:b1, remain:break1Remaining},
+    {key:'break2', icon:'☕', label:'Break 2', atMin:b2, remain:break2Remaining},
+    {key:'clockOut', icon:'🚪', label:'Clock Out', atMin:outM, remain:remaining},
+    ...scheduleItems.map(s=>({...s, key:'sch-'+s.id}))
+  ].filter(i=> i.remain!==null && i.remain>0 && i.atMin!==null)
+   .sort((a,b)=>a.remain-b.remain);
+}
 function refreshTickerBanner(){
   const track = document.getElementById('tickerTrack');
   const viewport = document.getElementById('tickerViewport');
   if(!track || !viewport) return;
 
-  const {b1, b2, outM, break1Remaining, break2Remaining, remaining} = readTodayState();
-  const nowMin = new Date().getHours()*60+new Date().getMinutes();
-  const scheduleItems = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
-    const m = parseHM(s.time);
-    return {icon:'📌', label:s.label, atMin:m, remain: m!==null ? m-nowMin : null};
-  });
-
-  const items = [
-    {icon:'☕', label:'Break 1', atMin:b1, remain:break1Remaining},
-    {icon:'☕', label:'Break 2', atMin:b2, remain:break2Remaining},
-    {icon:'🚪', label:'Clock Out', atMin:outM, remain:remaining},
-    ...scheduleItems
-  ].filter(i=> i.remain!==null && i.remain>0 && i.atMin!==null)
-   .sort((a,b)=>a.remain-b.remain);
+  const items = computeUpcomingItems();
 
   // "Next" is a live countdown, so it's recomputed every tick regardless of
   // whether the ticker's own item set (below) has changed.
@@ -1670,6 +1698,15 @@ function refreshDashboard(){
   dTag.textContent = srcTag.textContent;
   document.getElementById('dash_statusDesc').textContent = document.getElementById('shiftStatusDesc').textContent;
 
+  const nextBubble = document.getElementById('dash_nextBubble');
+  const upcomingNow = computeUpcomingItems();
+  if(upcomingNow.length){
+    nextBubble.style.display = '';
+    document.getElementById('dash_nextValue').textContent = `${upcomingNow[0].label} in ${minutesToHM(upcomingNow[0].remain)}`;
+  } else {
+    nextBubble.style.display = 'none';
+  }
+
   document.getElementById('dash_callsToday').textContent = getTodayCalls();
   document.getElementById('dash_callsPerHr').textContent = document.getElementById('callsPerHrToday').textContent;
   document.getElementById('dash_callsQuotaDelta').textContent = document.getElementById('callsPlusMinus').textContent;
@@ -1724,14 +1761,9 @@ function refreshDashboardTimeline(){
     return {key:'sch-'+s.id, icon:'📌', label:s.label, time: m!==null?minutesLabel(m):"—", done: m!==null && m<=nowMinRaw, min:m, isSchedule:true, id:s.id};
   });
 
-  // The "next up" candidate mirrors the header pill's logic, so the
-  // highlighted row here always agrees with what the pill says is next.
-  const upcoming = [
-    {key:'break1', remain: break1Remaining},
-    {key:'break2', remain: break2Remaining},
-    {key:'clockOut', remain: remaining},
-    ...scheduleRows.map(r=>({key:r.key, remain: r.min!==null ? r.min-nowMinRaw : null}))
-  ].filter(i=> i.remain!==null && i.remain>0).sort((a,b)=>a.remain-b.remain);
+  // The "next up" highlight uses the same shared pool as the today-bar
+  // ticker/Next segment, so they can never disagree.
+  const upcoming = computeUpcomingItems();
   const nextKey = upcoming.length ? upcoming[0].key : null;
 
   const lOut = parseHM(entry.lunchOut), lIn = parseHM(entry.lunchIn);
@@ -1744,11 +1776,15 @@ function refreshDashboardTimeline(){
   }
 
   const lunchRow = {key:'lunch', icon:'🍽️', label:'Lunch', time: lunchTimeLabel, done: lunchDone, optional: !(lOut!==null || lIn!==null), min: lOut};
+  // Sort keys use the wrap-safe *Remaining values (nowMinRaw + remain)
+  // rather than the raw field time -- a shift that crosses midnight (e.g.
+  // clocking in at 4pm for an 8h shift puts Clock Out at 12:03am) would
+  // otherwise sort Clock Out as if it were earlier in the day than Break 1/2.
   const timedRows = [
     {key:'clockIn', icon:'🕐', label:'Clock In', time: minutesLabel(inM), done:true, min: inM},
-    {key:'break1', icon:'☕', label:'Break 1', time: minutesLabel(parseHM(entry.break1)), done: break1Remaining!==null && break1Remaining<=0, min: parseHM(entry.break1)},
-    {key:'break2', icon:'☕', label:'Break 2', time: minutesLabel(parseHM(entry.break2)), done: break2Remaining!==null && break2Remaining<=0, min: parseHM(entry.break2)},
-    {key:'clockOut', icon:'🚪', label:'Clock Out', time: minutesLabel(parseHM(entry.clockOut)), done: remaining!==null && remaining<=0, min: parseHM(entry.clockOut)}
+    {key:'break1', icon:'☕', label:'Break 1', time: minutesLabel(parseHM(entry.break1)), done: break1Remaining!==null && break1Remaining<=0, min: break1Remaining!==null ? nowMinRaw+break1Remaining : parseHM(entry.break1)},
+    {key:'break2', icon:'☕', label:'Break 2', time: minutesLabel(parseHM(entry.break2)), done: break2Remaining!==null && break2Remaining<=0, min: break2Remaining!==null ? nowMinRaw+break2Remaining : parseHM(entry.break2)},
+    {key:'clockOut', icon:'🚪', label:'Clock Out', time: minutesLabel(parseHM(entry.clockOut)), done: remaining!==null && remaining<=0, min: remaining!==null ? nowMinRaw+remaining : parseHM(entry.clockOut)}
   ];
 
   let rows;
@@ -2296,18 +2332,15 @@ function saveWeeklyDay(silent){
   if(silent && note==="" && core==="" && nonCore==="" && prod==="" && idle==="" && callsOverride==="") return;
   let entry = DATA.weekly.find(r=>r.date===date);
   if(!entry){ entry = {date}; DATA.weekly.push(entry); }
-  if(note!==""){
-    // note-only day (OUT OF OFFICE, QPM BROKE, etc.) -- overrides the stat fields
-    Object.keys(entry).forEach(k=>{ if(k!=='date') delete entry[k]; });
-    entry.note = note;
-  } else {
-    delete entry.note;
-    entry.core = core!=="" ? Number(core) : null;
-    entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
-    entry.prod = prod!=="" ? Number(prod) : null;
-    entry.idle = idle!=="" ? parseIdleMinutes(idle) : null;
-    entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
-  }
+  // A note (OUT OF OFFICE, QPM BROKE, etc.) no longer wipes the day's stats --
+  // it's possible to have made calls, or have other stats, on a day that
+  // also needs a note (e.g. a system outage that didn't stop all work).
+  if(note!=="") entry.note = note; else delete entry.note;
+  entry.core = core!=="" ? Number(core) : null;
+  entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
+  entry.prod = prod!=="" ? Number(prod) : null;
+  entry.idle = idle!=="" ? parseIdleMinutes(idle) : null;
+  entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
   DATA.weekly.sort((a,b)=>a.date<b.date?-1:1);
   save(); renderWeeklyTable(); renderMonthlyTable();
   if(!silent) toast("Day saved to weekly log");
@@ -2338,12 +2371,9 @@ function renderWeeklyTable(){
     const tr = document.createElement('tr');
     tr.dataset.editDate = r.date;
     tr.title = "Click to edit this day";
-    if(r.note){
-      tr.innerHTML = `<td>${fmtDate(r.date)}</td><td colspan="5" class="muted" style="font-style:italic;">${escapeHtml(r.note)}</td><td class="right">—</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
-    } else {
-      const cph = callsPerHr(r.calls);
-      tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.core!=null?r.core+"%":"—"}</td><td class="right">${r.nonCore!=null?r.nonCore+"%":"—"}</td><td class="right">${r.prod!=null?r.prod+"%":"—"}</td><td class="right">${r.idle!=null?(Math.round(r.idle*100)/100)+"m":"—"}</td><td class="right">${r.calls!=null?r.calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
-    }
+    const cph = callsPerHr(r.calls);
+    const noteCell = r.note ? `<span class="muted" style="font-style:italic;">${escapeHtml(r.note)}</span>` : "—";
+    tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.core!=null?r.core+"%":"—"}</td><td class="right">${r.nonCore!=null?r.nonCore+"%":"—"}</td><td class="right">${r.prod!=null?r.prod+"%":"—"}</td><td class="right">${r.idle!=null?(Math.round(r.idle*100)/100)+"m":"—"}</td><td class="right">${r.calls!=null?r.calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td><td>${noteCell}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
     tbody.appendChild(tr);
   });
 }
@@ -2562,7 +2592,12 @@ function buildWeeklyExport(fromDate, toDate){
     .filter(r => (!fromDate || r.date>=fromDate) && (!toDate || r.date<=toDate))
     .sort((a,b)=>a.date<b.date?-1:1)
     .map(r=>{
-      if(r.note){
+      // A note only replaces the exported row's numbers (matching how the
+      // real spreadsheet's cells work -- text instead of a number) when
+      // there are no actual stats entered for the day. If real stats were
+      // also entered alongside the note, the numbers export as normal.
+      const hasStats = r.core!=null || r.nonCore!=null || r.prod!=null || r.idle!=null || r.calls!=null;
+      if(r.note && !hasStats){
         return [excelDate(r.date), excelDate(r.date), r.note, "", "", "", "", ""].join("\t");
       }
       return [
