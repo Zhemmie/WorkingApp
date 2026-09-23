@@ -49,9 +49,17 @@ button{cursor:pointer;font-family:inherit;}
 nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;}
 nav.tabs button{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
-.today-bar{display:flex;gap:22px;flex-wrap:wrap;padding:11px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:13.5px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
+.today-bar{display:flex;align-items:center;gap:0;padding:11px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:13.5px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
 .today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;font-size:14.5px;margin-left:4px;}
-.pill{background:var(--accent2-soft);color:var(--accent2);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;font-family:var(--mono);white-space:nowrap;}
+.tb-remaining{flex:0 0 auto;white-space:nowrap;}
+.tb-divider{flex:0 0 auto;width:1px;align-self:stretch;background:var(--border);margin:0 18px;}
+.tb-ticker-viewport{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
+.tb-ticker-track{display:inline-flex;align-items:center;will-change:transform;}
+.tb-ticker-track.scrolling{animation-name:tickerScroll;animation-timing-function:linear;animation-iteration-count:infinite;}
+.tb-ticker-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;}
+.tb-ticker-item.muted{color:var(--muted);font-weight:600;}
+.tb-ticker-sep{opacity:.45;margin:0 14px;}
+@keyframes tickerScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
 .timeline-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
 .timeline-row:last-child{border-bottom:none;}
 .timeline-row .tl-label{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--muted);min-width:0;}
@@ -118,9 +126,11 @@ body.on-break #breakScreen{display:flex;align-items:center;justify-content:cente
   header{padding:8px 12px;gap:10px;}
   header h1{font-size:15px;}
   main{padding:10px 12px 30px;}
-  .today-bar{padding:8px 12px;gap:14px;font-size:12px;top:41px;}
+  .today-bar{padding:8px 12px;font-size:12px;top:41px;}
   .today-bar b{font-size:12.5px;}
-  .pill{font-size:11px;padding:4px 10px;}
+  .tb-divider{margin:0 12px;}
+  .tb-ticker-item{font-size:11.5px;}
+  .tb-ticker-sep{margin:0 10px;}
   .card{padding:10px 12px;}
   .card h2{margin:0 0 8px;font-size:14px;}
   .field{margin-bottom:7px;}
@@ -188,7 +198,6 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 <header>
   <h1>🕒 Collections Workbench</h1>
   <span class="clock" id="liveClock">--:--:--</span>
-  <span class="pill" id="nextUpPill">—</span>
   <span class="spacer"></span>
   <div class="header-actions">
     <button class="btn small" id="themeToggle">🌓 Theme</button>
@@ -211,11 +220,11 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 </nav>
 
 <div class="today-bar" id="todayBar">
-  <span>⏳ Remaining <b id="bar_remaining">—</b></span>
-  <span>✅ Worked <b id="bar_worked">—</b></span>
-  <span>🚪 Clock Out <b id="bar_clockOut">—</b></span>
-  <span>☕ Break 1 <b id="bar_break1">—</b></span>
-  <span>☕ Break 2 <b id="bar_break2">—</b></span>
+  <span class="tb-remaining">⏳ Remaining <b id="bar_remaining">—</b></span>
+  <span class="tb-divider"></span>
+  <div class="tb-ticker-viewport" id="tickerViewport">
+    <div class="tb-ticker-track" id="tickerTrack"></div>
+  </div>
 </div>
 
 <div class="modal-overlay" id="weekPopup">
@@ -1083,37 +1092,60 @@ function tickClock(){
   if(typeof checkShiftAlerts==='function') checkShiftAlerts();
   if(typeof updateBreakCountdown==='function') updateBreakCountdown();
   if(typeof refreshDashboard==='function') refreshDashboard();
-  if(typeof updateNextUpPill==='function') updateNextUpPill();
+  if(typeof refreshTickerBanner==='function') refreshTickerBanner();
 }
 setInterval(tickClock, 1000);
-function updateNextUpPill(){
-  const pill = document.getElementById('nextUpPill');
-  if(!pill) return;
-  if(onBreak){
-    const secLeft = Math.max(0, Math.ceil((onBreak.endsAt - Date.now())/1000));
-    const mm = Math.floor(secLeft/60), ss = secLeft%60;
-    pill.textContent = `☕ Back to work in ${mm}:${String(ss).padStart(2,'0')}`;
-    return;
-  }
-  const {break1Remaining, break2Remaining, remaining} = readTodayState();
+// The today-bar's ticker lists everything still ahead today -- Break 1/2,
+// Clock Out, and schedule items -- in chronological order, scrolling
+// continuously. Items drop out once they're done so it only ever shows
+// what's still coming. Only rebuilt (and the scroll animation restarted)
+// when the actual set of items changes, not on every 1s tick.
+let lastTickerSignature = null;
+function refreshTickerBanner(){
+  const track = document.getElementById('tickerTrack');
+  const viewport = document.getElementById('tickerViewport');
+  if(!track || !viewport) return;
+
+  const {b1, b2, outM, break1Remaining, break2Remaining, remaining} = readTodayState();
   const nowMin = new Date().getHours()*60+new Date().getMinutes();
   const scheduleItems = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
     const m = parseHM(s.time);
-    return {label: s.label, remain: m!==null ? m-nowMin : null};
+    return {icon:'📌', label:s.label, atMin:m, remain: m!==null ? m-nowMin : null};
   });
+
   const items = [
-    {label:'Break 1', remain: break1Remaining},
-    {label:'Break 2', remain: break2Remaining},
-    {label:'Clock Out', remain: remaining},
+    {icon:'☕', label:'Break 1', atMin:b1, remain:break1Remaining},
+    {icon:'☕', label:'Break 2', atMin:b2, remain:break2Remaining},
+    {icon:'🚪', label:'Clock Out', atMin:outM, remain:remaining},
     ...scheduleItems
-  ].filter(i=> i.remain!==null && i.remain>0);
-  if(items.length){
-    items.sort((a,b)=> a.remain-b.remain);
-    pill.textContent = `⏱ ${items[0].label} in ${minutesToHM(items[0].remain)}`;
-  } else if(remaining!==null){
-    pill.textContent = `✅ Shift complete`;
+  ].filter(i=> i.remain!==null && i.remain>0 && i.atMin!==null)
+   .sort((a,b)=>a.remain-b.remain);
+
+  const signature = items.map(i=>i.label+':'+i.atMin).join('|');
+  if(signature===lastTickerSignature) return;
+  lastTickerSignature = signature;
+
+  track.style.animation = 'none';
+  track.classList.remove('scrolling');
+
+  if(!items.length){
+    track.innerHTML = `<span class="tb-ticker-item muted">Nothing else scheduled</span>`;
+    return;
+  }
+
+  const itemHtml = items.map(i=>
+    `<span class="tb-ticker-item">${i.icon} ${escapeHtml(i.label)} <b>${minutesLabel(i.atMin)}</b></span><span class="tb-ticker-sep">•</span>`
+  ).join('');
+  track.innerHTML = itemHtml + itemHtml; // duplicated for a seamless loop
+  void track.offsetWidth; // force layout before measuring
+  const singleWidth = track.scrollWidth / 2;
+  const viewportWidth = viewport.clientWidth;
+  if(singleWidth <= viewportWidth){
+    track.innerHTML = itemHtml; // fits fully -- no need to scroll
   } else {
-    pill.textContent = `⏱ Not clocked in`;
+    const pxPerSecond = 40;
+    track.style.animationDuration = (singleWidth / pxPerSecond) + 's';
+    track.classList.add('scrolling');
   }
 }
 
@@ -1846,12 +1878,8 @@ function updateWeekSummary(){
 const WEEKLY_HOURS_TARGET = 40;
 
 function refreshTodayBar(){
-  const {outM, b1, b2, remaining, worked} = readTodayState();
+  const {remaining} = readTodayState();
   document.getElementById('bar_remaining').textContent = remaining!==null ? minutesToHM(remaining) : "—";
-  document.getElementById('bar_worked').textContent = worked!==null ? minutesToHM(worked) : "—";
-  document.getElementById('bar_clockOut').textContent = outM!==null ? minutesLabel(outM) : "—";
-  document.getElementById('bar_break1').textContent = b1!==null ? minutesLabel(b1) : "—";
-  document.getElementById('bar_break2').textContent = b2!==null ? minutesLabel(b2) : "—";
   if(typeof refreshCalls==='function') refreshCalls();
 }
 
