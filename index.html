@@ -52,6 +52,7 @@ nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
 .today-bar{display:flex;align-items:center;gap:0;padding:11px 18px;background:var(--accent2-soft);border-bottom:1px solid var(--border);font-size:13.5px;font-weight:600;color:var(--muted);position:sticky;top:45px;z-index:40;}
 .today-bar b{color:var(--accent2);font-family:var(--mono);font-weight:700;font-size:14.5px;margin-left:4px;}
 .tb-remaining{flex:0 0 auto;white-space:nowrap;}
+.tb-next{flex:0 0 auto;white-space:nowrap;margin-left:22px;}
 .tb-divider{flex:0 0 auto;width:1px;align-self:stretch;background:var(--border);margin:0 18px;}
 .tb-ticker-viewport{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
 .tb-ticker-track{display:inline-flex;align-items:center;will-change:transform;}
@@ -128,6 +129,7 @@ body.on-break #breakScreen{display:flex;align-items:center;justify-content:cente
   main{padding:10px 12px 30px;}
   .today-bar{padding:8px 12px;font-size:12px;top:41px;}
   .today-bar b{font-size:12.5px;}
+  .tb-next{margin-left:14px;}
   .tb-divider{margin:0 12px;}
   .tb-ticker-item{font-size:11.5px;}
   .tb-ticker-sep{margin:0 10px;}
@@ -221,6 +223,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
 <div class="today-bar" id="todayBar">
   <span class="tb-remaining">⏳ Remaining <b id="bar_remaining">—</b></span>
+  <span class="tb-next" id="tb_next"></span>
   <span class="tb-divider"></span>
   <div class="tb-ticker-viewport" id="tickerViewport">
     <div class="tb-ticker-track" id="tickerTrack"></div>
@@ -1120,6 +1123,13 @@ function refreshTickerBanner(){
     ...scheduleItems
   ].filter(i=> i.remain!==null && i.remain>0 && i.atMin!==null)
    .sort((a,b)=>a.remain-b.remain);
+
+  // "Next" is a live countdown, so it's recomputed every tick regardless of
+  // whether the ticker's own item set (below) has changed.
+  const nextEl = document.getElementById('tb_next');
+  if(nextEl){
+    nextEl.textContent = items.length ? `⏱ Next: ${items[0].label} in ${minutesToHM(items[0].remain)}` : "";
+  }
 
   const signature = items.map(i=>i.label+':'+i.atMin).join('|');
   if(signature===lastTickerSignature) return;
