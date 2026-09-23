@@ -79,6 +79,9 @@ nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);}
   50%{ border-color:var(--accent2); box-shadow:0 0 0 2px var(--accent2), 0 0 16px 2px var(--accent2); }
 }
 body.flash-alert .card{ animation:flashPulse 1.4s ease-in-out infinite; }
+.sch-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:12.5px;}
+.sch-item .sch-time{font-family:var(--mono);font-weight:700;color:var(--accent2);flex:0 0 auto;}
+.sch-item .sch-label{flex:1;margin:0 8px;}
 main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;}
 .view{display:none;}
 .view.active{display:block;animation:fade .15s ease;}
@@ -242,6 +245,25 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
   </div>
 </div>
 
+<div class="modal-overlay" id="schedulePopup">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-head">
+      <h2>Anything on your schedule today?</h2>
+      <button class="icon-btn" id="schedulePopupClose" title="Close">✕</button>
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:2px 0 12px;">Meetings, coaching, trainings -- add anything today so it shows up on your timeline.</p>
+    <div class="row-inline" style="align-items:flex-end;">
+      <div class="field" style="margin-bottom:0;flex:0 0 110px;"><label>Time</label><input type="time" id="sch_time"></div>
+      <div class="field" style="margin-bottom:0;"><label>Description</label><input type="text" id="sch_label" placeholder="e.g. Team meeting"></div>
+      <button class="btn primary" id="sch_add">Add</button>
+    </div>
+    <ul id="schedulePopupList" style="list-style:none;padding:0;margin:14px 0 0;"></ul>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="btn primary" id="schedulePopupDone">Done</button>
+    </div>
+  </div>
+</div>
+
 <main>
 
 <div id="breakScreen">
@@ -291,8 +313,11 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
 
   <div class="grid cols-4" style="margin-top:10px;">
     <div class="card">
-      <h2>Today's Timeline</h2>
-      <div id="dash_timeline"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="margin:0;">Today's Timeline</h2>
+        <button class="icon-btn" id="openSchedulePopupBtn" title="Add to today's schedule">+</button>
+      </div>
+      <div id="dash_timeline" style="margin-top:9px;"></div>
     </div>
     <div class="card">
       <h2>This Week</h2>
@@ -739,7 +764,7 @@ footer.appfoot{text-align:center;color:var(--muted);font-size:11.5px;padding:20p
       <div class="field"><label>Core Utilization (%)</label><input type="number" step="0.01" id="ws_core"></div>
       <div class="field"><label>Non-Core Task (%)</label><input type="number" step="0.01" id="ws_noncore"></div>
       <div class="field"><label>Productivity (%)</label><input type="number" step="0.01" id="ws_prod"></div>
-      <div class="field"><label>Idle Time (minutes)</label><input type="number" step="0.01" id="ws_idle"></div>
+      <div class="field"><label>Idle Time <span class="muted">(minutes, or hh:mm:ss)</span></label><input type="text" id="ws_idle" placeholder="e.g. 7.5 or 07:13"></div>
       <div class="field"><label>Calls (auto from Calls log, editable)</label><input type="number" id="ws_calls"></div>
     </div>
     <div class="field"><label>Note instead <span class="muted">(e.g. OUT OF OFFICE, QPM BROKE, QUEUE CLOSED -- overrides the stat fields above)</span></label><input type="text" id="ws_note" placeholder="Leave blank for a normal stats day"></div>
@@ -871,6 +896,8 @@ function emptyData(){
     weekly: [],            // {date, core, nonCore, prod, idle, calls}
     pdd: {},                // {year: [entries]}
     notes: [],             // {ts: ISO datetime, text}
+    schedule: [],          // {id, date, time, label} -- meetings/coaching/etc for a given day
+    scheduleAskedDate: null, // last date the clock-in schedule prompt was shown
     settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20, alertLeadMin:2, alertSound:true, breakLengthMin:15},
     theme: "light"
   };
@@ -1010,6 +1037,7 @@ document.addEventListener('click', e=>{
     el.value = nowHM();
     el.dispatchEvent(new Event('input', {bubbles:true}));
     el.dispatchEvent(new Event('change', {bubbles:true}));
+    if(nb.dataset.now==='t_clockIn' && typeof maybePromptSchedule==='function') maybePromptSchedule();
   }
 });
 
@@ -1461,6 +1489,80 @@ document.getElementById('weekPopupToday').addEventListener('click', ()=>{
   renderWeekPopup();
 });
 
+/* ================= SCHEDULE POPUP ================= */
+// Asked once per day, right after clocking in -- "anything on your
+// schedule today?" -- so meeting/coaching/etc items can show up on
+// Today's Timeline. Re-openable any time via the timeline's + button.
+function renderSchedulePopup(){
+  const today = todayISO();
+  const items = DATA.schedule.filter(s=>s.date===today).sort((a,b)=>{
+    const am = parseHM(a.time), bm = parseHM(b.time);
+    if(am===null && bm===null) return 0;
+    if(am===null) return 1;
+    if(bm===null) return -1;
+    return am-bm;
+  });
+  const list = document.getElementById('schedulePopupList');
+  if(!items.length){
+    list.innerHTML = `<li class="muted" style="font-size:12.5px;">Nothing added yet today.</li>`;
+    return;
+  }
+  list.innerHTML = items.map(s=>`<li class="sch-item">
+      <span class="sch-time">${s.time ? minutesLabel(parseHM(s.time)) : "—"}</span>
+      <span class="sch-label">${escapeHtml(s.label)}</span>
+      <button class="icon-btn" data-del-sch="${s.id}" title="Remove">✕</button>
+    </li>`).join('');
+}
+function openSchedulePopup(){
+  renderSchedulePopup();
+  document.getElementById('schedulePopup').classList.add('show');
+}
+function closeSchedulePopup(){
+  document.getElementById('schedulePopup').classList.remove('show');
+}
+function maybePromptSchedule(){
+  const today = todayISO();
+  if(DATA.scheduleAskedDate===today) return;
+  DATA.scheduleAskedDate = today;
+  save();
+  openSchedulePopup();
+}
+document.getElementById('schedulePopupClose').addEventListener('click', closeSchedulePopup);
+document.getElementById('schedulePopupDone').addEventListener('click', closeSchedulePopup);
+document.getElementById('schedulePopup').addEventListener('click', e=>{
+  if(e.target.id==='schedulePopup') closeSchedulePopup();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && document.getElementById('schedulePopup').classList.contains('show')) closeSchedulePopup();
+});
+document.getElementById('sch_add').addEventListener('click', ()=>{
+  const time = document.getElementById('sch_time').value;
+  const label = document.getElementById('sch_label').value.trim();
+  if(!label){ toast("Add a description first"); return; }
+  DATA.schedule.push({id: Date.now()+"-"+Math.random().toString(36).slice(2), date: todayISO(), time, label});
+  save();
+  document.getElementById('sch_time').value = "";
+  document.getElementById('sch_label').value = "";
+  renderSchedulePopup();
+  if(typeof refreshDashboardTimeline==='function') refreshDashboardTimeline();
+});
+document.getElementById('schedulePopupList').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-sch]');
+  if(!b) return;
+  DATA.schedule = DATA.schedule.filter(s=>s.id!==b.dataset.delSch);
+  save();
+  renderSchedulePopup();
+  if(typeof refreshDashboardTimeline==='function') refreshDashboardTimeline();
+});
+document.getElementById('openSchedulePopupBtn').addEventListener('click', openSchedulePopup);
+document.getElementById('dash_timeline').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del-sch]');
+  if(!b) return;
+  DATA.schedule = DATA.schedule.filter(s=>s.id!==b.dataset.delSch);
+  save();
+  refreshDashboardTimeline();
+});
+
 /* ================= DASHBOARD ================= */
 document.getElementById('dash_clockIn').addEventListener('click', ()=>{
   const el = document.getElementById('t_clockIn');
@@ -1468,6 +1570,7 @@ document.getElementById('dash_clockIn').addEventListener('click', ()=>{
   el.dispatchEvent(new Event('input', {bubbles:true}));
   el.dispatchEvent(new Event('change', {bubbles:true}));
   toast("Clocked in");
+  maybePromptSchedule();
 });
 document.getElementById('dash_clockOut').addEventListener('click', ()=>{
   const el = document.getElementById('t_clockOut');
@@ -1571,13 +1674,32 @@ function refreshDashboardTimeline(){
     lunchTimeLabel = `Started ${minutesLabel(lOut)}`;
   }
 
-  const rows = [
-    {key:'clockIn', icon:'🕐', label:'Clock In', time: minutesLabel(parseHM(entry.clockIn)), done:true},
-    {key:'lunch', icon:'🍽️', label:'Lunch', time: lunchTimeLabel, done: lunchDone, optional: !(lOut!==null || lIn!==null)},
-    {key:'break1', icon:'☕', label:'Break 1', time: minutesLabel(parseHM(entry.break1)), done: break1Remaining!==null && break1Remaining<=0},
-    {key:'break2', icon:'☕', label:'Break 2', time: minutesLabel(parseHM(entry.break2)), done: break2Remaining!==null && break2Remaining<=0},
-    {key:'clockOut', icon:'🚪', label:'Clock Out', time: minutesLabel(parseHM(entry.clockOut)), done: remaining!==null && remaining<=0}
+  const lunchRow = {key:'lunch', icon:'🍽️', label:'Lunch', time: lunchTimeLabel, done: lunchDone, optional: !(lOut!==null || lIn!==null), min: lOut};
+  const timedRows = [
+    {key:'clockIn', icon:'🕐', label:'Clock In', time: minutesLabel(inM), done:true, min: inM},
+    {key:'break1', icon:'☕', label:'Break 1', time: minutesLabel(parseHM(entry.break1)), done: break1Remaining!==null && break1Remaining<=0, min: parseHM(entry.break1)},
+    {key:'break2', icon:'☕', label:'Break 2', time: minutesLabel(parseHM(entry.break2)), done: break2Remaining!==null && break2Remaining<=0, min: parseHM(entry.break2)},
+    {key:'clockOut', icon:'🚪', label:'Clock Out', time: minutesLabel(parseHM(entry.clockOut)), done: remaining!==null && remaining<=0, min: parseHM(entry.clockOut)}
   ];
+
+  // Schedule items (meetings/coaching/etc, added via the clock-in prompt or
+  // the timeline's + button) are purely informational -- they render at
+  // their own time but never affect Clock Out or the "next up" highlight.
+  const nowMinRaw = new Date().getHours()*60+new Date().getMinutes();
+  const scheduleRows = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
+    const m = parseHM(s.time);
+    return {key:'sch-'+s.id, icon:'📌', label:s.label, time: m!==null?minutesLabel(m):"—", done: m!==null && m<=nowMinRaw, min:m, isSchedule:true, id:s.id};
+  });
+
+  let rows;
+  if(lOut!==null){
+    rows = [...timedRows, lunchRow, ...scheduleRows].sort((a,b)=>(a.min??Infinity)-(b.min??Infinity));
+  } else {
+    // lunch hasn't been taken yet -- keep it pinned right after Clock In
+    // (its usual spot) rather than letting it drift to the end
+    const sorted = [...timedRows.slice(1), ...scheduleRows].sort((a,b)=>(a.min??Infinity)-(b.min??Infinity));
+    rows = [timedRows[0], lunchRow, ...sorted];
+  }
 
   box.innerHTML = rows.map(r=>{
     const isNext = r.key===nextKey;
@@ -1585,9 +1707,10 @@ function refreshDashboardTimeline(){
     if(r.done) cls.push('tl-done');
     if(isNext) cls.push('tl-next');
     const icon = r.done ? '✅' : (r.optional ? '·' : r.icon);
+    const delBtn = r.isSchedule ? `<button class="icon-btn" data-del-sch="${r.id}" title="Remove" style="width:18px;height:18px;font-size:9px;margin-left:6px;">✕</button>` : '';
     return `<div class="${cls.join(' ')}">
-      <span class="tl-label"><span class="tl-icon">${icon}</span>${r.label}</span>
-      <span class="tl-time">${r.time}</span>
+      <span class="tl-label"><span class="tl-icon">${icon}</span>${escapeHtml(r.label)}</span>
+      <span class="tl-time">${r.time}${delBtn}</span>
     </div>`;
   }).join('');
 }
@@ -1894,6 +2017,22 @@ document.getElementById('cl_cancel').addEventListener('click', ()=>{
 
 /* ================= CASE NOTES TAB ================= */
 function val(id){ return document.getElementById(id).value.trim(); }
+// Idle Time accepts either a plain decimal number of minutes, or a
+// hh:mm:ss (or mm:ss, treated as hh:mm:ss with an implied leading 00)
+// stopwatch-style duration, e.g. "07:13" -> 00:07:13 -> 7.2166... minutes.
+function parseIdleMinutes(str){
+  if(str===null || str===undefined) return null;
+  str = String(str).trim();
+  if(str==="") return null;
+  if(str.includes(':')){
+    let parts = str.split(':').map(p=>Number(p)||0);
+    if(parts.length===2) parts = [0, ...parts];
+    const [hh, mm, ss] = parts;
+    return hh*60 + mm + ss/60;
+  }
+  const n = Number(str);
+  return isNaN(n) ? null : n;
+}
 function setNote(id, text){
   const el = document.getElementById(id);
   el.textContent = text;
@@ -2110,7 +2249,7 @@ function saveWeeklyDay(silent){
     entry.core = core!=="" ? Number(core) : null;
     entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
     entry.prod = prod!=="" ? Number(prod) : null;
-    entry.idle = idle!=="" ? Number(idle) : null;
+    entry.idle = idle!=="" ? parseIdleMinutes(idle) : null;
     entry.calls = callsOverride!=="" ? Number(callsOverride) : (autoCalls ? autoCalls.count : null);
   }
   DATA.weekly.sort((a,b)=>a.date<b.date?-1:1);
@@ -2147,7 +2286,7 @@ function renderWeeklyTable(){
       tr.innerHTML = `<td>${fmtDate(r.date)}</td><td colspan="5" class="muted" style="font-style:italic;">${escapeHtml(r.note)}</td><td class="right">—</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
     } else {
       const cph = callsPerHr(r.calls);
-      tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.core!=null?r.core+"%":"—"}</td><td class="right">${r.nonCore!=null?r.nonCore+"%":"—"}</td><td class="right">${r.prod!=null?r.prod+"%":"—"}</td><td class="right">${r.idle!=null?r.idle+"m":"—"}</td><td class="right">${r.calls!=null?r.calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
+      tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.core!=null?r.core+"%":"—"}</td><td class="right">${r.nonCore!=null?r.nonCore+"%":"—"}</td><td class="right">${r.prod!=null?r.prod+"%":"—"}</td><td class="right">${r.idle!=null?(Math.round(r.idle*100)/100)+"m":"—"}</td><td class="right">${r.calls!=null?r.calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
     }
     tbody.appendChild(tr);
   });
