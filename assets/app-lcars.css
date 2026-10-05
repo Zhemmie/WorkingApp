@@ -58,6 +58,9 @@
   margin-left:auto;
 }
 
+.left-frame-top, .left-frame{
+  overflow:hidden; /* clip the flush square-cornered children into the frame's own swept corner */
+}
 nav.tabs{
   display:flex;
   flex-direction:column;
@@ -67,25 +70,37 @@ nav.tabs{
   row-gap:0;
   width:100%;
 }
+/* Real LCARS sidebar nav is a stack of flush, square-cornered color blocks
+   (no gaps, no pill rounding) -- only the very top and very bottom of the
+   whole ribbon get the swept elbow curve, handled by .left-frame-top /
+   .left-frame themselves. The vendor stylesheet's bare "nav button"
+   selector pills every button inside any <nav>, ours included, so every
+   property that matters here is re-declared at higher specificity. */
 nav.tabs button{
-  display:block;
-  width: var(--lfw);
-  min-height: 3.25rem;
+  display:flex !important;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:flex-end;
+  width: var(--lfw) !important;
+  height:auto !important;
+  min-height: 4.75rem;
+  padding: var(--left-frame-padding) !important;
+  border-radius:0 !important;
   background-color: var(--button-color-sidebar);
   border-bottom: var(--panel-border);
-  padding: var(--left-frame-padding);
   text-align:right;
   text-transform:uppercase;
   font-weight:bold;
   color:#000;
-  font-size: clamp(.7rem, 1.6vw, .95rem);
+  font-size: clamp(.78rem, 1.8vw, 1.05rem);
   line-height:1.15;
 }
+nav.tabs button:last-child{ border-bottom:none; }
 nav.tabs button:hover{ cursor:pointer; filter:brightness(115%); }
 nav.tabs button:active{ filter:brightness(85%); }
 nav.tabs button.active{
-  background-color: var(--arctic-ice);
-  box-shadow: inset 6px 0 0 var(--starship-white);
+  background-color: var(--starship-white) !important;
+  color:#000;
 }
 /* the vendor stylesheet's generic .active:after adds an accordion chevron;
    neutralize it everywhere we reuse .active for something else (tabs, views) */
