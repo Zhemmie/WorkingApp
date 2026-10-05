@@ -631,3 +631,14 @@ body.flash-alert .hdr-next{ animation:nextFlash 1s steps(2,jump-none) infinite; 
 #soundBtn:hover{ filter:brightness(115%); }
 #soundBtn.is-muted{ background-color:var(--ui-navlast); opacity:.75; }
 #soundBtn.is-muted #soundState{ text-decoration:line-through; }
+
+/* red-alert reaches the whole ribbon: the date elbow, the Dashboard elbow and the curved corner
+   wedges flash with the bars (the wedges and elbows are driven by colour variables, so flip those) */
+body.flash-alert{ animation:frameFlashVars 1s steps(2,jump-none) infinite; }
+@keyframes frameFlashVars{ 50%{
+  --left-frame-top-color:var(--ui-danger); --corner-color-top:var(--ui-danger); --corner-color-bottom:var(--ui-danger);
+  --bar-1-color:var(--ui-danger); --bar-6-color:var(--ui-danger);
+} }
+body.flash-alert .left-frame-top .panel-2,
+body.flash-alert #tabNav button:first-child{ animation:elbowFlash 1s steps(2,jump-none) infinite; }
+@keyframes elbowFlash{ 50%{ box-shadow:inset 0 0 0 999px var(--ui-danger); } }   /* inset shadow follows the curve and beats the active tab's !important fill */
