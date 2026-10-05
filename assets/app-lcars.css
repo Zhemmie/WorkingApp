@@ -629,7 +629,7 @@ body.flash-alert .card{ animation:none; }
 
 /* red-alert: one JS-driven on/off class (body.flash-on, toggled together by lcars-alerts.js) so the bars,
    both elbows, the corner wedges and the Next readout always flash in perfect sync */
-body.flash-alert.flash-on{
+body.flash-alert.flash-on:not(#_):not(#__){   /* ids in :not() out-rank the Dashboard-active colour rule above */
   --left-frame-top-color:var(--ui-danger); --corner-color-top:var(--ui-danger); --corner-color-bottom:var(--ui-danger);
   --bar-1-color:var(--ui-danger); --bar-6-color:var(--ui-danger);
 }
@@ -638,3 +638,5 @@ body.flash-alert.flash-on .divider [class^="bar-"],
 body.flash-alert.flash-on .left-frame-top .panel-2{ background-color:var(--ui-danger); }
 body.flash-alert.flash-on #tabNav button:first-child{ box-shadow:inset 0 0 0 999px var(--ui-danger); }   /* follows the curve, beats the active tab's !important fill */
 body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
+
+.hdr-next .hdr-status{ display:block; width:max-content; margin-top:4px; font-size:.75rem; line-height:1.4; }
