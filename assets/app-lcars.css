@@ -24,116 +24,49 @@
   --muted: var(--beta-blue);
 }
 
-/* ===== app chrome: header-content, tabs-as-sidebar, today-bar ===== */
+/* ===== app chrome ===== */
 
-.app-title{
-  font-size: clamp(1.4rem, 1.1rem + 2.25vw, 2.3rem);
-  line-height: 1;
-  color: var(--arctic-ice);
-  text-transform: uppercase;
-}
-.app-title .sub{
-  display:block;
-  font-size: .5em;
-  color: var(--beta-blue);
-}
-.header-row{
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:10px 18px;
-  margin-top:10px;
-}
-.live-clock{
-  font-family: var(--mono);
-  font-size: 1.15rem;
-  font-weight:700;
-  color: var(--arctic-snow);
-  letter-spacing: .05em;
-}
-.header-actions{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-left:auto;
-}
+/* Sidebar tabs use the vendor kit's own .sidebar-nav button rules (flush,
+   square, black separators). Only the color sequence of the demo ribbon
+   (alpha, beta, night-rain, ... ) and an active state are added here. */
+.left-frame-top, .left-frame{ overflow:hidden; }
+#tabNav{ display:flex; flex-direction:column; width:var(--lfw); }
+#tabNav button{ font-size:inherit; line-height:inherit; }
+#tabNav button:nth-child(3n+1){ background-color: var(--alpha-blue); }
+#tabNav button:nth-child(3n+2){ background-color: var(--beta-blue); }
+#tabNav button:nth-child(3n+3){ background-color: var(--night-rain); }
+#tabNav button:last-child{ background-color: var(--night-cloud); }
+#tabNav button:first-child{ border-radius: var(--radius-bottom); min-height: 5.5rem; }
+#tabNav button:hover{ filter:brightness(115%); }
+#tabNav button:active{ filter:brightness(85%); }
+#tabNav button.active{ background-color: var(--arctic-ice) !important; }
+#tabNav button.active::after{ content:none; }
+/* the vendor's generic ".active" rule (an accordion style) paints anything
+   carrying that class blue -- we reuse the class on views and sub-panels */
+.view.active, .sub-panel.active{ background:none; border:0; }
+.view.active::after, .sub-panel.active::after{ content:none; }
 
-.left-frame-top, .left-frame{
-  overflow:hidden; /* clip the flush square-cornered children into the frame's own swept corner */
-}
-nav.tabs{
-  display:flex;
-  flex-direction:column;
-  align-self:stretch;
-  justify-content:flex-start;
-  column-gap:0;
-  row-gap:0;
-  width:100%;
-}
-/* Real LCARS sidebar nav is a stack of flush, square-cornered color blocks
-   (no gaps, no pill rounding) -- only the very top and very bottom of the
-   whole ribbon get the swept elbow curve, handled by .left-frame-top /
-   .left-frame themselves. The vendor stylesheet's bare "nav button"
-   selector pills every button inside any <nav>, ours included, so every
-   property that matters here is re-declared at higher specificity. */
-nav.tabs button{
-  display:flex !important;
-  flex-direction:column;
-  justify-content:flex-end;
-  align-items:flex-end;
-  width: var(--lfw) !important;
-  height:auto !important;
-  min-height: 4.75rem;
-  padding: var(--left-frame-padding) !important;
-  border-radius:0 !important;
-  background-color: var(--button-color-sidebar);
-  border-bottom: var(--panel-border);
-  text-align:right;
-  text-transform:uppercase;
-  font-weight:bold;
-  color:#000;
-  font-size: clamp(.78rem, 1.8vw, 1.05rem);
-  line-height:1.15;
-}
-nav.tabs button:last-child{ border-bottom:none; }
-nav.tabs button:hover{ cursor:pointer; filter:brightness(115%); }
-nav.tabs button:active{ filter:brightness(85%); }
-nav.tabs button.active{
-  background-color: var(--starship-white) !important;
-  color:#000;
-}
-/* the vendor stylesheet's generic .active:after adds an accordion chevron;
-   neutralize it everywhere we reuse .active for something else (tabs, views) */
-nav.tabs button.active::after,
-.view.active::after,
-.subtabs button.active::after{
-  content: none;
-}
-/* cycle sidebar tab colors like an authentic LCARS nav stack */
-nav.tabs button:nth-child(6n+1){ background-color: var(--alpha-blue); }
-nav.tabs button:nth-child(6n+2){ background-color: var(--beta-blue); }
-nav.tabs button:nth-child(6n+3){ background-color: var(--arctic-ice); }
-nav.tabs button:nth-child(6n+4){ background-color: var(--radioactive); }
-nav.tabs button:nth-child(6n+5){ background-color: var(--arctic-snow); }
-nav.tabs button:nth-child(6n+6){ background-color: var(--night-rain); color:#fff; }
-nav.tabs button.active{ background-color: var(--starship-white) !important; color:#000; }
-
+/* today bar: a pill with colored end caps, like the kit's .lcars-text-bar */
 .today-bar{
   display:flex;
   align-items:center;
-  gap:0;
-  padding: .6rem clamp(20px,3vw,50px) .6rem 0;
-  background: var(--accent2-soft);
-  border-bottom: var(--panel-border);
-  font-size: .8rem;
+  height:2.1rem;
+  margin:0 0 1rem 0;
+  padding:0 .9rem;
+  border-radius:100vmax;
+  border-left:26px solid var(--beta-blue);
+  border-right:26px solid var(--alpha-blue);
+  background: var(--night-cloud);
+  overflow:hidden;
+  font-size:.8rem;
   font-weight:700;
   text-transform:uppercase;
-  color: var(--beta-blue);
+  color: var(--arctic-snow);
 }
 .tb-remaining{ flex:0 0 auto; white-space:nowrap; color: var(--arctic-snow); }
 .tb-remaining b{ color: var(--radioactive); font-family: var(--mono); margin-left:6px; }
 .tb-next{ flex:0 0 auto; white-space:nowrap; margin-left:20px; color: var(--arctic-ice); }
-.tb-divider{ flex:0 0 auto; width:4px; align-self:stretch; background: var(--sunset-red); margin:0 16px; border-radius:2px; }
+.tb-divider{ flex:0 0 auto; width:4px; align-self:stretch; background: var(--sunset-red); margin:5px 16px; border-radius:2px; }
 .tb-ticker-viewport{ flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; }
 .tb-ticker-track{ display:inline-flex; align-items:center; will-change:transform; }
 .tb-ticker-track.scrolling{ animation-name:tickerScroll; animation-timing-function:linear; animation-iteration-count:infinite; }
@@ -214,7 +147,7 @@ details.card[open] summary{ margin-bottom:8px; }
 
 /* break screen reuses .card */
 #breakScreen{ display:none; }
-body.on-break nav.tabs{ display:none; }
+body.on-break #tabNav{ display:none; }
 body.on-break .today-bar{ display:none; }
 body.on-break main > .view{ display:none !important; }
 body.on-break #breakScreen{ display:flex; align-items:center; justify-content:center; min-height:50vh; }
@@ -247,7 +180,7 @@ body.on-break #breakScreen{ display:flex; align-items:center; justify-content:ce
 
 /* alert chips / today's timeline / ticker schedule items */
 
-#alertChips{ position:fixed; bottom:18px; right:16px; z-index:110; display:flex; flex-direction:column-reverse; gap:8px; max-width:300px; pointer-events:none; }
+#alertChips{ position:fixed; bottom:18px; right:16px; z-index:3100; display:flex; flex-direction:column-reverse; gap:8px; max-width:300px; pointer-events:none; }
 .alert-chip{ pointer-events:auto; display:flex; align-items:center; gap:10px; background:var(--panel); border:2px solid var(--sunset-red); color:var(--starship-white); padding:9px 10px 9px 14px; border-radius:0 14px 0 14px; font-size:.78rem; font-weight:700; box-shadow:0 2px 10px rgba(0,0,0,.6); animation: chipIn .18s ease; }
 .alert-chip .icon-btn{ flex:0 0 auto; width:22px; height:22px; font-size:.68rem; }
 @keyframes chipIn{ from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
@@ -341,7 +274,7 @@ tbody tr:hover{ background: var(--accent2-soft); cursor:pointer; }
 
 /* ===== modals ===== */
 
-.modal-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:3000; align-items:center; justify-content:center; padding:20px; }
 .modal-overlay.show{ display:flex; }
 .modal-card{ background: var(--panel); border:2px solid var(--arctic-ice); border-radius: 0 32px 0 32px; box-shadow:0 2px 30px rgba(0,0,0,.7); max-width:600px; width:100%; max-height:88vh; overflow-y:auto; padding:18px 20px; }
 .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:2px; }
@@ -354,7 +287,7 @@ tbody tr:hover{ background: var(--accent2-soft); cursor:pointer; }
 @media (max-width:520px){ .modal-card{ padding:14px; } .week-nav .week-range{ font-size:.7rem; } }
 
 /* ===== toast ===== */
-.toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--panel); border:2px solid var(--arctic-ice); color:var(--starship-white); padding:9px 18px; border-radius:100vmax; font-size:.78rem; font-weight:700; opacity:0; pointer-events:none; transition:.2s; z-index:100; }
+.toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--panel); border:2px solid var(--arctic-ice); color:var(--starship-white); padding:9px 18px; border-radius:100vmax; font-size:.78rem; font-weight:700; opacity:0; pointer-events:none; transition:.2s; z-index:3200; }
 .toast.show{ opacity:1; transform:translate(-50%,-6px); }
 
 /* note-head used by quick-copy scripts */
@@ -370,7 +303,7 @@ footer.appfoot{ text-align:center; color:var(--beta-blue); font-size:.68rem; pad
   .field{ margin-bottom:7px; }
   .stat{ padding:7px 9px; }
   .stat .num{ font-size:1.05rem; }
-  .today-bar{ font-size:.7rem; padding:.5rem 12px .5rem 0; }
+  .today-bar{ font-size:.7rem; }
   .tb-next{ margin-left:14px; }
   .tb-divider{ margin:0 12px; }
 }
