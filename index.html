@@ -4,14 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Collections Workbench</title>
-<link rel="stylesheet" type="text/css" href="assets/lcars-vendor.css">
+<script>
+/* pick the LCARS theme before first paint: padd | lowerdecks | voyager */
+(function(){
+  var t='padd';
+  try{ t=localStorage.getItem('workbench_lcars_theme')||'padd'; }catch(e){}
+  if(['padd','lowerdecks','voyager'].indexOf(t)<0) t='padd';
+  document.documentElement.setAttribute('data-lcars', t);
+  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+t+'.css">');
+})();
+</script>
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
 </head>
 <body>
 <div class="wrap-all">
 	<div class="wrap">
 		<div class="left-frame-top">
-			<div class="panel-1"><span>COLLECTIONS<br>WORKBENCH</span></div>
+			<div class="panel-1 animation-on"><span>COLLECTIONS<br>WORKBENCH</span></div>
 			<div class="panel-2" id="panelDate"></div>
 		</div>
 		<div class="right-frame-top">
@@ -128,10 +137,10 @@
 						</div>
 					</div>
 				<nav>
-					<button class="nav-1" id="exportBtn">01-BACKUP</button>
-					<button class="nav-2" id="importBtn">02-RESTORE</button>
+					<button class="nav-1 animation-on" id="exportBtn">01-BACKUP</button>
+					<button class="nav-2 animation-on" id="importBtn">02-RESTORE</button>
 					<button class="nav-3" id="navWeekBtn" onclick="document.getElementById('viewWeekBtn').click()">03-WEEK</button>
-					<button class="nav-4" id="navSchedBtn" onclick="document.getElementById('openSchedulePopupBtn').click()">04-AGENDA</button>
+					<button class="nav-4 animation-on" id="navSchedBtn" onclick="document.getElementById('openSchedulePopupBtn').click()">04-AGENDA</button>
 				</nav>
 				<input type="file" id="importFile" accept="application/json" style="display:none;">
 				<button id="themeToggle" style="display:none;"></button>
@@ -172,6 +181,9 @@
 				<button data-tab="pdd">PDD Journal</button>
 				<button data-tab="notepad">Notes</button>
 				<button data-tab="export">Export</button>
+			</div>
+			<div class="sidebar-nav" id="themeNav">
+				<button type="button" id="themeBtn" title="Change LCARS theme"><span>Theme<br><span id="themeName"></span></span></button>
 			</div>
 		</div>
 		<div class="right-frame">
