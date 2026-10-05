@@ -376,9 +376,16 @@ footer.appfoot{ text-align:center; color:var(--ui-muted); font-size:.68rem; padd
 @media (width <= 1100px){ .hide-data{ display:none; } }
 :root[data-lcars="lowerdecks"] .divider{ display:none; }
 :root[data-lcars="voyager"] .wrap-all > .wrap:nth-of-type(2){ margin-top:0; }
-/* Lower Decks draws a black block over the top of the left frame; start the tabs below it */
-:root[data-lcars="lowerdecks"] #tabNav{ margin-top:min(21vw,340px); }
-:root[data-lcars="lowerdecks"] #tabNav button:first-child{ border-radius:0; min-height:3.75rem; }
+/* Lower Decks: the demo's panel-3 is a tall elbow (curved top-left) that sits on the black block
+   behind the left frame; make the black block and the Dashboard tab share one compact height so the
+   ribbon runs unbroken from the top elbow into the tab stack */
+:root[data-lcars="lowerdecks"]{ --ld-elbow:7rem; }
+:root[data-lcars="lowerdecks"] .left-frame::before{ height:var(--ld-elbow); max-height:none; }
+:root[data-lcars="lowerdecks"] #tabNav{ margin-top:0; }
+:root[data-lcars="lowerdecks"] #tabNav button:first-child{
+  height:var(--ld-elbow); min-height:var(--ld-elbow); border-radius:var(--radius-bottom);
+  position:relative; align-items:flex-end;
+}
 /* bars the other demos don't have (they use 4 bars per row, Voyager only 2 divider bars) */
 :root[data-lcars="lowerdecks"] .bar-5, :root[data-lcars="lowerdecks"] .bar-10,
 :root[data-lcars="voyager"] .bar-5, :root[data-lcars="voyager"] .bar-10,
