@@ -650,3 +650,9 @@ body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
 }
 .clear-all:hover{ filter:brightness(115%); }
 .clear-all:active{ filter:brightness(85%); }
+
+/* legacy converter: combined readout + clickable tiles */
+.legacy-all{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:1.15rem; font-weight:700; font-style:normal; justify-content:center; }
+.legacy-all i{ color:var(--ui-muted); font-style:normal; }
+.stat.copyable{ cursor:copy; }
+.stat.copyable:hover{ outline:2px solid var(--ui-accent); }

@@ -568,10 +568,12 @@
     <h2>Legacy Account Converter</h2>
     <div class="field"><label>Legacy Account Number</label><input type="text" id="legacy_num" placeholder="e.g. 1000012345006789"></div>
     <div class="grid cols-3">
-      <div class="stat"><div class="num" id="legacy_company">—</div><div class="lbl">Company Code</div></div>
-      <div class="stat"><div class="num" id="legacy_customer">—</div><div class="lbl">Customer Code</div></div>
-      <div class="stat"><div class="num" id="legacy_premise">—</div><div class="lbl">Premise</div></div>
+      <div class="stat copyable" data-copy-legacy="company"><div class="num" id="legacy_company">—</div><div class="lbl">Company Code</div></div>
+      <div class="stat copyable" data-copy-legacy="customer"><div class="num" id="legacy_customer">—</div><div class="lbl">Customer Code</div></div>
+      <div class="stat copyable" data-copy-legacy="premise"><div class="num" id="legacy_premise">—</div><div class="lbl">Premise</div></div>
     </div>
+    <div class="note-head"><b>All three, in order <span class="muted">(Company, Customer, Premise — tab-separated, pastes across 3 cells)</span></b><button class="btn small" id="legacy_copyAll" data-copy-legacy="all">Copy all</button></div>
+    <div class="note-box legacy-all" id="legacy_all" data-copy-legacy="all"><span id="legacy_all_company">—</span><i>→</i><span id="legacy_all_customer">—</span><i>→</i><span id="legacy_all_premise">—</span></div>
   </div>
 
   <!-- Dunning -->

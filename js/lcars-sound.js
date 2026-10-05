@@ -46,9 +46,9 @@
   /* ---- sounds for ordinary clicks, chosen by what was pressed ---- */
   document.addEventListener('click', e=>{
     if(!e.isTrusted) return;                                              // script-triggered clicks stay silent
-    const el = e.target.closest('button, summary, .note-box, textarea[readonly], [data-tab]');
+    const el = e.target.closest('button, summary, .note-box, textarea[readonly], [data-tab], [data-copy-legacy]');
     if(!el || el.id === 'soundBtn') return;
-    if(el.matches('[data-copy], [data-copy-text], [data-copy-area], textarea[readonly]') ||
+    if(el.matches('[data-copy], [data-copy-text], [data-copy-area], [data-copy-legacy], textarea[readonly]') ||
        (el.matches('.note-box') && !el.classList.contains('pending'))){ play('key'); return; }
     if(el.matches('.note-box')) return;                                   // nothing copied, stay quiet
     if(el.id === 'themeBtn'){ play('b4'); return; }

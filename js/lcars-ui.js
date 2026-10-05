@@ -47,10 +47,27 @@
   /* ---- click a generated note (or an export box) to copy it, same as its Copy button ---- */
   document.addEventListener('click', e=>{
     const box = e.target.closest('.note-box, #view-export textarea[readonly]');
-    if(!box || box.classList.contains('pending')) return;
+    if(!box || box.classList.contains('pending') || box.hasAttribute('data-copy-legacy')) return;
     if(String(window.getSelection && window.getSelection()).trim()) return;   // let people select part of it
     const text = box.tagName==='TEXTAREA' ? box.value : box.textContent;
     if(text.trim() && typeof copyText==='function') copyText(text);
+  });
+
+  /* ---- Legacy converter: copy all three parts at once (tab-separated, so Excel pastes them across cells) ---- */
+  const LEG = ['company','customer','premise'];
+  const legVal = k => { const e = $('legacy_' + k); const v = e ? e.textContent.trim() : ''; return v === '—' ? '' : v; };
+  function paintLegacyAll(){
+    LEG.forEach(k=>{ const e = $('legacy_all_' + k); if(e){ const v = legVal(k) || '—'; if(e.textContent !== v) e.textContent = v; } });
+  }
+  const legInput = $('legacy_num');
+  if(legInput){ legInput.addEventListener('input', ()=>setTimeout(paintLegacyAll, 0)); paintLegacyAll(); }
+  document.addEventListener('click', e=>{
+    const el = e.target.closest('[data-copy-legacy]');
+    if(!el) return;
+    const which = el.dataset.copyLegacy;
+    const parts = which === 'all' ? LEG.map(legVal) : [legVal(which)];
+    if(!parts.some(Boolean)){ if(typeof toast==='function') toast('Enter a legacy account number first'); return; }
+    copyText(parts.join('\t'));
   });
 
   /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager -> Spreadsheet ---- */
