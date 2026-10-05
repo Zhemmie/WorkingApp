@@ -591,3 +591,43 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 .hdr-next span{ font-weight:700; white-space:nowrap; }
 .tb-next{ display:none; }
 .hdr-next{ padding-left:1rem; }
+
+/* ===================================================================
+   Alerts: LCARS bars at the top of the window, frame bars flash
+   =================================================================== */
+#alertChips{
+  position:fixed; bottom:24px; top:auto; left:calc(50% + 60px); right:auto; transform:translateX(-50%);
+  width:min(640px, 94vw); max-width:none; z-index:3100;
+  display:flex; flex-direction:column-reverse; gap:8px; pointer-events:none;
+}
+.alert-chip.lcars-alert{
+  --lvl:var(--ui-accent);
+  display:flex; align-items:stretch; gap:0; padding:0; height:46px; overflow:hidden;
+  border:0; border-radius:100vmax; background:var(--ui-bar); box-shadow:0 4px 18px rgba(0,0,0,.75);
+  font-size:.95rem; animation:chipDrop .22s ease;
+}
+.alert-chip.is-now{ --lvl:var(--ui-danger); }
+.la-cap{ flex:0 0 58px; display:flex; align-items:center; justify-content:center; background:var(--lvl); font-size:1.2rem; }
+.la-msg{ flex:1 1 auto; min-width:0; display:flex; align-items:center; padding:0 14px; font-weight:800; text-transform:uppercase; color:var(--ui-text); line-height:1.1; letter-spacing:.02em; }
+.la-count{ align-self:center; padding-right:14px; font-family:var(--mono); font-size:1.5rem; font-weight:800; color:var(--lvl); }
+.alert-chip .icon-btn.alert-ack{
+  flex:0 0 auto; width:auto; height:auto; border:0; border-radius:0; padding:0 26px 0 22px;
+  background:var(--lvl); color:#000; font-size:.85rem; font-weight:800; letter-spacing:.06em;
+}
+.alert-chip.is-now .la-cap, .alert-chip.is-now .icon-btn.alert-ack{ animation:alertPulse .9s steps(2,jump-none) infinite; }
+@keyframes alertPulse{ 50%{ filter:brightness(.55); } }
+@keyframes chipDrop{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+
+/* red-alert: the frame's bars blink in the alert colour (cards no longer glow) */
+body.flash-alert .card{ animation:none; }
+body.flash-alert .bar-panel > div,
+body.flash-alert .divider [class^="bar-"]{ animation:barFlash 1s steps(2,jump-none) infinite; }
+@keyframes barFlash{ 50%{ background-color:var(--ui-danger); } }
+body.flash-alert .hdr-next{ animation:nextFlash 1s steps(2,jump-none) infinite; }
+@keyframes nextFlash{ 50%{ color:var(--ui-danger); } }
+
+/* sidebar SOUND tab */
+#soundBtn{ width:100% !important; background-color:var(--ui-nav3); font-size:inherit; }
+#soundBtn:hover{ filter:brightness(115%); }
+#soundBtn.is-muted{ background-color:var(--ui-navlast); opacity:.75; }
+#soundBtn.is-muted #soundState{ text-decoration:line-through; }
