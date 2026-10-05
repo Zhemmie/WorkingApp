@@ -573,3 +573,7 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 .jump-strip span{ font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ui-muted); margin-right:4px; }
 .jump-strip .btn.small{ padding:4px 12px; font-size:.68rem; }
 .jump-strip + .quick-note{ margin-top:8px; }
+
+/* notes copy on click */
+.note-box:not(.pending), #view-export textarea[readonly]{ cursor:copy; }
+.note-box:not(.pending):hover{ border-color:var(--ui-accent); }

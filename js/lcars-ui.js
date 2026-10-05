@@ -35,6 +35,15 @@
   paintReadout();
   setInterval(paintReadout, 1000);
 
+  /* ---- click a generated note (or an export box) to copy it, same as its Copy button ---- */
+  document.addEventListener('click', e=>{
+    const box = e.target.closest('.note-box, #view-export textarea[readonly]');
+    if(!box || box.classList.contains('pending')) return;
+    if(String(window.getSelection && window.getSelection()).trim()) return;   // let people select part of it
+    const text = box.tagName==='TEXTAREA' ? box.value : box.textContent;
+    if(text.trim() && typeof copyText==='function') copyText(text);
+  });
+
   /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager -> Spreadsheet ---- */
   const THEMES = [
     {id:'padd',       name:'Lower Decks PADD'},
