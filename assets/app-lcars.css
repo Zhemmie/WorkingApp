@@ -640,3 +640,13 @@ body.flash-alert.flash-on #tabNav button:first-child{ box-shadow:inset 0 0 0 999
 body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
 
 .hdr-next .hdr-status{ display:block; width:max-content; margin-top:4px; font-size:.75rem; line-height:1.4; }
+
+/* "Clear all inputs": a full-width LCARS bar at the foot of the form, in the alert colour */
+.clear-all{
+  display:flex; align-items:center; justify-content:center; width:100%; height:2.4rem; margin-top:10px;
+  border:0; border-radius:100vmax; cursor:pointer;
+  background:var(--ui-danger); color:var(--ui-on-danger);
+  font-size:.9rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
+}
+.clear-all:hover{ filter:brightness(115%); }
+.clear-all:active{ filter:brightness(85%); }
