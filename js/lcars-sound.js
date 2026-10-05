@@ -9,6 +9,7 @@
   const KEY = 'workbench_lcars_muted';
   const FILES = { b1:'beep1', b2:'beep2', b3:'beep3', b4:'beep4', key:'picard-key' };
   const VOLUME = { b1:.55, b2:.6, b3:.7, b4:.9, key:.6 };
+  const MASTER = 0.08;   // overall level: 8% of the original mix
   const audio = {};
   Object.keys(FILES).forEach(k=>{
     try{ const a = new Audio('assets/' + FILES[k] + '.mp3'); a.preload = 'auto'; audio[k] = a; }catch(e){}
@@ -21,7 +22,7 @@
     if(muted || !audio[name]) return;
     try{
       const a = audio[name].cloneNode();          // clone so quick presses overlap instead of cutting off
-      a.volume = (opts && opts.volume) || VOLUME[name] || .6;
+      a.volume = Math.min(1, ((opts && opts.volume) || VOLUME[name] || .6) * MASTER);
       const p = a.play(); if(p && p.catch) p.catch(()=>{});
     }catch(e){}
   }
