@@ -105,6 +105,7 @@
     const fired = shiftAlertsFired.fired;
     checks.forEach(c=>{
       if(c.remain == null || c.at == null) return;
+      if(onBreak && onBreak.which === c.key) return;     // you're already on that break -- no alert for it
       if(!fired[c.key] && c.remain <= lead && c.remain > 0){ fired[c.key] = true; fireShiftAlert(c.label, c.at, c.key); }
       if(!fired[c.key + ':now'] && c.remain <= 0 && c.remain > -2){
         fired[c.key] = true; fired[c.key + ':now'] = true; fireNowAlert(c.label, c.key);
