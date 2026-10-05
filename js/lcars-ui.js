@@ -11,12 +11,39 @@
   paintDate();
   setInterval(paintDate, 60000);
 
-  /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager ---- */
+  /* ---- live readout in the header's data-cascade slot ---- */
+  const $ = id => document.getElementById(id);
+  const to12 = v => {
+    if(!v) return '—';
+    const m = /^(\d{1,2}):(\d{2})/.exec(v); if(!m) return '—';
+    let h = +m[1]; const ap = h>=12 ? 'PM' : 'AM'; h = h%12 || 12;
+    return h + ':' + m[2] + ' ' + ap;
+  };
+  function paintReadout(){
+    const set = (id, v) => { const e = $(id); if(e && e.textContent !== v) e.textContent = v; };
+    const txt = id => { const e = $(id); return e ? (e.textContent.trim() || '—') : '—'; };
+    const val = id => { const e = $(id); return e ? e.value : ''; };
+    set('ro_in',     to12(val('t_clockIn')));
+    set('ro_out',    to12(val('t_clockOut')));
+    set('ro_rem',    txt('dash_remaining'));
+    set('ro_worked', txt('dash_worked'));
+    set('ro_calls',  txt('dash_callsToday'));
+    set('ro_cph',    txt('dash_callsPerHr'));
+    set('ro_quota',  txt('dash_callsQuotaDelta'));
+    set('ro_week',   txt('dash_weekHours'));
+  }
+  paintReadout();
+  setInterval(paintReadout, 1000);
+
+  /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager -> Spreadsheet ---- */
   const THEMES = [
     {id:'padd',       name:'Lower Decks PADD'},
     {id:'lowerdecks', name:'Lower Decks'},
-    {id:'voyager',    name:'Voyager'}
+    {id:'voyager',    name:'Voyager'},
+    {id:'sheet',      name:'Spreadsheet'}
   ];
+  /* theme id -> vendor stylesheet (the spreadsheet theme re-colours the PADD frame) */
+  const cssFor = id => 'assets/lcars-' + (id==='sheet' ? 'padd' : id) + '.css';
   const KEY = 'workbench_lcars_theme';
   const root = document.documentElement;
   const link = document.getElementById('lcarsTheme');
@@ -30,7 +57,7 @@
   }
   function apply(id){
     root.setAttribute('data-lcars', id);
-    if(link) link.setAttribute('href', 'assets/lcars-' + id + '.css');
+    if(link && link.getAttribute('href') !== cssFor(id)) link.setAttribute('href', cssFor(id));
     if(nameEl) nameEl.textContent = THEMES.find(x=>x.id===id).name;
     /* the Lower Decks demo spaces its two frames with #gap instead of a divider row */
     if(bodyWrap){ if(id==='lowerdecks') bodyWrap.id = 'gap'; else bodyWrap.removeAttribute('id'); }

@@ -390,3 +390,186 @@ footer.appfoot{ text-align:center; color:var(--ui-muted); font-size:.68rem; padd
 :root[data-lcars="lowerdecks"] .bar-5, :root[data-lcars="lowerdecks"] .bar-10,
 :root[data-lcars="voyager"] .bar-5, :root[data-lcars="voyager"] .bar-10,
 :root[data-lcars="voyager"] .bar-11, :root[data-lcars="voyager"] .bar-12{ display:none; }
+
+/* The Dashboard tab is the demo's panel-3 elbow: the bar and corner wedge that continue it into the
+   right frame must wear the same colour, including when the tab is the active (highlighted) one. */
+body:has(#tabNav button:first-child.active){
+  --bar-6-color: var(--ui-active);
+  --corner-color-bottom: var(--ui-active);
+}
+body:has(#tabNav button:first-child:hover) .bar-6,
+body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightness(115%); }
+
+/* ===================================================================
+   Second layout pass: narrow-window friendly arrangement of every view
+   =================================================================== */
+
+/* sidebar: never let the flex column squash the tabs or the theme button */
+#tabNav, #themeNav{ flex-shrink:0; }
+
+/* ---- header: live readout in the data-cascade slot ---- */
+#readout{ flex-wrap:nowrap; justify-content:flex-start; gap:1.1rem; padding-right:.5rem; font-size:1rem; }
+#readout .dc-pair{ display:flex; gap:.55rem; }
+#readout .data-column > div{ white-space:nowrap; }
+#readout .dc-labels{ color:var(--ui-muted); text-transform:uppercase; }
+#readout .dc-values{ color:var(--ui-accent2); font-weight:700; }
+#readout .dc-values > :nth-child(3){ color:var(--ui-ok); }
+
+/* ---- small shared pieces ---- */
+.card-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.card-head h2{ margin:0; }
+.status-row{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-top:10px; }
+.status-row p{ margin:0 0 0 2px; font-size:.78rem; align-self:center; }
+.btn-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.btn-grid .btn{ width:100%; white-space:nowrap; padding:9px 6px; }
+.counter{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.counter > div{ text-align:center; min-width:0; }
+.counter .btn{ flex:0 0 38px; width:38px; height:38px; padding:0; font-size:1.2rem; }
+.counter .num{ font-size:2rem; line-height:1; font-weight:800; color:var(--ui-ok); font-family:var(--mono); }
+.counter .lbl{ font-size:.65rem; font-weight:700; text-transform:uppercase; color:var(--ui-muted); margin-top:2px; }
+.meter{ height:10px; background:var(--ui-soft); border-radius:100vmax; overflow:hidden; margin-top:10px; }
+.meter > div{ height:100%; width:0; background:var(--ui-ok); transition:width .3s; }
+.meter-label{ font-size:.7rem; margin:6px 0 0; }
+
+/* ---- Dashboard: main column + side column, both end flush ---- */
+.dash-grid{ display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:10px; align-items:stretch; }
+.dash-col{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+.dash-col > .card.grow{ flex:1 1 auto; }
+.quick-note{ margin-top:10px; }
+.quick-note textarea{ min-height:46px; }
+@media (max-width:608px){ .dash-grid{ grid-template-columns:1fr; } }
+
+/* ---- Time Clock: live status first (a strip), then the entry form ---- */
+#view-clock .clock-top{ grid-template-columns:1fr; }
+#view-clock .clock-top > .card:nth-child(2){ order:-1; }
+.time-grid{ align-items:end; }
+.time-grid .row-inline input{ padding-left:6px; padding-right:6px; }
+
+/* ---- Calls ---- */
+.calls-grid{ align-items:stretch; }
+.log-form{ max-width:none; margin-bottom:10px; }
+.log-form > .field:first-child{ flex:1.4 1 0; }
+
+/* ---- copy-note blocks: label and Copy button share a row ---- */
+.note-head{ margin-top:12px; }
+.note-head:first-of-type{ margin-top:6px; }
+.note-head .btn.small{ padding:3px 12px; font-size:.65rem; }
+.note-head + .note-box{ margin-top:4px; }
+.note-box{ padding:8px 12px; }
+.subtabs{ gap:5px; }
+.subtabs button{ padding:4px 10px; font-size:.68rem; }
+
+/* ---- Export ---- */
+.card h2 code{ font:inherit; color:var(--ui-ok); }
+#view-export textarea{ min-height:100px !important; font-size:.72rem !important; }
+
+/* dashboard: Today + (This Week | Monthly Quota) on the left, Quick Calls + Timeline on the right */
+.dash-pair{ flex:1 1 auto; align-items:stretch; }
+.dash-pair .stat .lbl{ font-size:.6rem; }
+#readout{ justify-content:space-between; gap:.8rem; font-size:1.05rem; padding-right:1.2rem; }
+.calls-grid > .card{ display:flex; flex-direction:column; }
+.calls-grid > .card:first-child .stat{ flex:1; display:flex; flex-direction:column; justify-content:center; }
+
+/* sub-panels are cards too: undo the "no vendor .active styling" reset for their surface */
+.sub-panel.card.active{ background:var(--panel); border:2px solid var(--border); border-left:0; }
+.subtabs button.active::after{ content:none; }
+#view-export .row-inline{ max-width:none !important; margin-bottom:8px; }
+#view-export .row-inline > .field{ flex:1 1 0; }
+#view-export .row-inline > .btn{ height:38px; }
+
+/* status line: tag + description on one row, "next up" bubble full-width underneath */
+.status-row{ flex-direction:column; align-items:stretch; gap:8px; }
+.status-line, #view-clock .status-row{ display:flex; align-items:center; gap:10px; }
+.status-line{ flex-wrap:wrap; }
+.status-row .tag{ white-space:nowrap; flex:0 0 auto; }
+.status-row p{ margin:0; align-self:auto; flex:1 1 140px; }
+#view-clock .status-row{ flex-direction:row; justify-content:space-between; }
+.status-row .next-bubble{ display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; padding:6px 12px; }
+.next-bubble .nb-value{ white-space:normal; margin:0; text-align:right; }
+.timeline-row.tl-next{ margin:0 -8px; padding:7px 8px; }
+
+/* ===================================================================
+   Spreadsheet theme -- the colours of the original Excel workbook
+   (hot-pink section bars, mint note cells, pale-yellow input cells,
+   grey-blue labels on a slate ground) laid over the PADD frame.
+   =================================================================== */
+:root[data-lcars="sheet"]{
+  /* vendor palette names re-pointed at the workbook's colours */
+  --alpha-blue:#ff7fa8;      /* section-title pink   */
+  --radioactive:#ffb6cf;     /* light pink           */
+  --beta-blue:#ffe08b;       /* input-cell yellow    */
+  --arctic-ice:#6df0c0;      /* note-cell mint       */
+  --arctic-snow:#b8f7dd;     /* pale mint            */
+  --night-rain:#6a6f8c;      /* slate panel          */
+  --night-cloud:#3d4259;     /* dark slate           */
+  --starship-white:#f0f0f4;
+  --sunset-red:#ff4d6d;
+  --panel-1-color:#9b9eb9;   /* grey-blue label cells */
+  --panel-4-color:#ffe08b;
+  --panel-5-color:#6df0c0;
+  --panel-7-color:#9b9eb9;
+  --lcars-bar-color:#6a6f8c;
+  --font-color:#ffe08b;
+  --h1-color:#ff8fb3; --h2-color:#ff8fb3; --h3-color:#ff8fb3; --h4-color:#ff8fb3;
+  --banner-color:#f0f0f4;
+
+  --ui-accent:#ff8fb3;
+  --ui-accent2:#ffd0e0;
+  --ui-muted:#b9bcd6;
+  --ui-ok:#6df0c0;
+  --ui-text:#f2f2f7;
+  --ui-danger:#ff4d6d;
+  --ui-btn:#f0f0f4;
+  --ui-border:#6a6f8c;
+  --ui-bar:#3d4259;
+  --ui-card:#2f3348;
+  --ui-soft:#464b66;
+  --ui-cap1:#ffe08b; --ui-cap2:#ff7fa8;
+  --ui-nav1:#ff7fa8; --ui-nav2:#ffe08b; --ui-nav3:#6df0c0; --ui-navlast:#9b9eb9;
+  --ui-active:#fff1c0;
+  --ui-on-danger:#000;
+}
+/* input cells: pale yellow with dark type, like the sheet's entry boxes */
+:root[data-lcars="sheet"] input[type=text], :root[data-lcars="sheet"] input[type=number],
+:root[data-lcars="sheet"] input[type=time], :root[data-lcars="sheet"] input[type=date],
+:root[data-lcars="sheet"] select, :root[data-lcars="sheet"] textarea{
+  background:#fff0bd; color:#1b1d2a; border-color:#d8b44a;
+}
+:root[data-lcars="sheet"] input::placeholder, :root[data-lcars="sheet"] textarea::placeholder{ color:#7b7358; }
+:root[data-lcars="sheet"] input[type=time]::-webkit-calendar-picker-indicator,
+:root[data-lcars="sheet"] input[type=date]::-webkit-calendar-picker-indicator{ filter:none; }
+:root[data-lcars="sheet"] #view-export textarea[readonly]{ background:#b8f7dd; border-color:#6df0c0; }
+/* generated notes: mint cells with dark type */
+:root[data-lcars="sheet"] .note-box{ background:#6df0c0; color:#10211b; border:1px solid #3fb98f; }
+:root[data-lcars="sheet"] .note-box.pending{ background:#b8f7dd; color:#32503f; }
+/* headers: grey-blue label cells with dark type */
+:root[data-lcars="sheet"] th{ background:#9b9eb9; color:#161828; }
+:root[data-lcars="sheet"] .table-wrap{ background:#2f3348; }
+:root[data-lcars="sheet"] .stat{ background:#9b9eb9; }
+:root[data-lcars="sheet"] .stat .num{ color:#161828; }
+:root[data-lcars="sheet"] .stat .lbl{ color:#2c3050; }
+:root[data-lcars="sheet"] .meter{ background:#464b66; }
+:root[data-lcars="sheet"] .subtabs button{ background:#2f3348; }
+:root[data-lcars="sheet"] .subtabs button.active{ background:#ff7fa8; border-color:#ff7fa8; }
+:root[data-lcars="sheet"] .btn.ghost{ color:#f0f0f4; border-color:#9b9eb9; }
+:root[data-lcars="sheet"] .btn.ghost:hover{ background:#9b9eb9; color:#161828; }
+:root[data-lcars="sheet"] .icon-btn{ background:#161828; }
+:root[data-lcars="sheet"] .help{ background:#464b66; border-left-color:#ffe08b; }
+:root[data-lcars="sheet"] .tb-remaining b{ color:#6df0c0; }
+:root[data-lcars="sheet"] #readout .dc-labels{ color:#ffb6cf; }
+.calls-grid #callsToday{ font-size:4rem !important; line-height:1; }
+:root[data-lcars="sheet"] input, :root[data-lcars="sheet"] select, :root[data-lcars="sheet"] textarea{ color-scheme:light; }
+
+/* header readout: the vendor colours every cascade row differently per theme -- use one label/value colour */
+#readout .data-column > div{ color:inherit; }
+.dash-pair .card{ display:flex; flex-direction:column; }
+.dash-pair .meter{ margin-top:auto; }
+.dash-pair .stat{ margin-bottom:10px; }
+.dash-pair .card > .grid .stat{ margin-bottom:0; }
+.dash-pair .card > .grid{ margin-bottom:10px; }
+
+/* dashboard "jump to" shortcuts: one slim row instead of a card */
+.jump-strip{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.jump-strip span{ font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ui-muted); margin-right:4px; }
+.jump-strip .btn.small{ padding:4px 12px; font-size:.68rem; }
+.jump-strip + .quick-note{ margin-top:8px; }
