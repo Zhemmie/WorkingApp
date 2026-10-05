@@ -82,6 +82,17 @@
     }
   }
 
+  /* starting a break answers that break's alert: clear its bar and don't alert for it again today */
+  const origStartBreak = window.startBreak;
+  window.startBreak = function(which){
+    origStartBreak(which);
+    const today = todayISO();
+    if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, fired: {}};
+    shiftAlertsFired.fired[which] = shiftAlertsFired.fired[which + ':now'] = true;
+    const rec = live.get(which);
+    if(rec){ rec.timers.forEach(clearInterval); rec.el.remove(); live.delete(which); stopAlertFlash(); }
+  };
+
   window.checkShiftAlerts = function(){
     const today = todayISO();
     if(shiftAlertsFired.date !== today) shiftAlertsFired = {date: today, fired: {}};
