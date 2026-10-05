@@ -577,3 +577,9 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 /* notes copy on click */
 .note-box:not(.pending), #view-export textarea[readonly]{ cursor:copy; }
 .note-box:not(.pending):hover{ border-color:var(--ui-accent); }
+
+/* the ribbon always runs the full height of the window: the body frame fills whatever the top frame leaves */
+.wrap-all{ display:flex; flex-direction:column; min-height:calc((100vh - 18px) / .8); }
+.wrap-all > .wrap:last-of-type{ flex:1 1 auto; }
+.wrap-all > .wrap{ width:auto; align-self:stretch; }
+.wrap-all > .wrap{ margin-left:0; margin-right:0; }
