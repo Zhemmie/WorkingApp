@@ -31,11 +31,13 @@
     set('ro_cph',    txt('dash_callsPerHr'));
     set('ro_quota',  txt('dash_callsQuotaDelta'));
     set('ro_week',   txt('dash_weekHours'));
+    const st = $('hdrStatus'), src = $('dash_statusTag');
+    if(st && src){ st.className = src.className + ' hdr-status'; if(st.textContent !== src.textContent) st.textContent = src.textContent; }
     /* big "Next" readout beside the clock (the ticker no longer carries it) */
     const hn = $('hdrNext');
     if(hn && typeof computeUpcomingItems==='function' && typeof minutesToHM==='function'){
       const items = computeUpcomingItems();
-      hn.style.visibility = items.length ? 'visible' : 'hidden';
+      hn.querySelectorAll('small, #hdrNextValue').forEach(e=>{ e.style.display = items.length ? '' : 'none'; });
       if(items.length) set('hdrNextValue', items[0].icon + ' ' + items[0].label + ' in ' + minutesToHM(items[0].remain));
     }
   }
