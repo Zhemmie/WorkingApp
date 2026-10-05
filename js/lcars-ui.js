@@ -65,6 +65,12 @@
     const el = e.target.closest('[data-copy-legacy]');
     if(!el) return;
     const which = el.dataset.copyLegacy;
+    if(which === 'labeled'){
+      const names = {company:'Company Code', customer:'Customer Code', premise:'Premise'};
+      if(!LEG.some(legVal)){ if(typeof toast==='function') toast('Enter a legacy account number first'); return; }
+      copyText(LEG.map(k=>names[k] + ': ' + legVal(k)).join('\n'));      // one labelled line each, for pasting into an email
+      return;
+    }
     const parts = which === 'all' ? LEG.map(legVal) : [legVal(which)];
     if(!parts.some(Boolean)){ if(typeof toast==='function') toast('Enter a legacy account number first'); return; }
     copyText(parts.join('\t'));

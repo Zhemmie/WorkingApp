@@ -656,3 +656,4 @@ body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
 .legacy-all i{ color:var(--ui-muted); font-style:normal; }
 .stat.copyable{ cursor:copy; }
 .stat.copyable:hover{ outline:2px solid var(--ui-accent); }
+.btn-pair{ display:inline-flex; gap:6px; }
