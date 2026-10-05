@@ -31,6 +31,13 @@
     set('ro_cph',    txt('dash_callsPerHr'));
     set('ro_quota',  txt('dash_callsQuotaDelta'));
     set('ro_week',   txt('dash_weekHours'));
+    /* big "Next" readout beside the clock (the ticker no longer carries it) */
+    const hn = $('hdrNext');
+    if(hn && typeof computeUpcomingItems==='function' && typeof minutesToHM==='function'){
+      const items = computeUpcomingItems();
+      hn.style.visibility = items.length ? 'visible' : 'hidden';
+      if(items.length) set('hdrNextValue', items[0].icon + ' ' + items[0].label + ' in ' + minutesToHM(items[0].remain));
+    }
   }
   paintReadout();
   setInterval(paintReadout, 1000);

@@ -583,3 +583,11 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 .wrap-all > .wrap:last-of-type{ flex:1 1 auto; }
 .wrap-all > .wrap{ width:auto; align-self:stretch; }
 .wrap-all > .wrap{ margin-left:0; margin-right:0; }
+
+/* header: "Next" readout on the clock's row; the ticker drops its own copy */
+.banner{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+.hdr-next{ text-align:left; font-size:1.5rem; line-height:1.05; padding-bottom:.35rem; min-width:0; color:var(--ui-accent2); }
+.hdr-next small{ display:block; font-size:.7rem; letter-spacing:.12em; color:var(--ui-muted); }
+.hdr-next span{ font-weight:700; white-space:nowrap; }
+.tb-next{ display:none; }
+.hdr-next{ padding-left:1rem; }
