@@ -25,6 +25,18 @@
     if(onDismiss) onDismiss();
   }
 
+  /* one shared blink for the whole frame (see body.flash-on in the stylesheet) */
+  let blink = null;
+  const origStart = window.startAlertFlash, origStop = window.stopAlertFlash;
+  window.startAlertFlash = function(key){
+    origStart(key);
+    if(!blink){ document.body.classList.add('flash-on'); blink = setInterval(()=>document.body.classList.toggle('flash-on'), 500); }
+  };
+  window.stopAlertFlash = function(){
+    origStop();
+    clearInterval(blink); blink = null; document.body.classList.remove('flash-on');
+  };
+
   /* showAlertChip(msg, onDismiss, {key, at, level}) -- one LCARS alert bar per event */
   window.showAlertChip = function(msg, onDismiss, opts){
     opts = opts || {};

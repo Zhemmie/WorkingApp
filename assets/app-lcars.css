@@ -620,11 +620,6 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 
 /* red-alert: the frame's bars blink in the alert colour (cards no longer glow) */
 body.flash-alert .card{ animation:none; }
-body.flash-alert .bar-panel > div,
-body.flash-alert .divider [class^="bar-"]{ animation:barFlash 1s steps(2,jump-none) infinite; }
-@keyframes barFlash{ 50%{ background-color:var(--ui-danger); } }
-body.flash-alert .hdr-next{ animation:nextFlash 1s steps(2,jump-none) infinite; }
-@keyframes nextFlash{ 50%{ color:var(--ui-danger); } }
 
 /* sidebar SOUND tab */
 #soundBtn{ width:100% !important; background-color:var(--ui-nav3); font-size:inherit; }
@@ -632,14 +627,14 @@ body.flash-alert .hdr-next{ animation:nextFlash 1s steps(2,jump-none) infinite; 
 #soundBtn.is-muted{ background-color:var(--ui-navlast); opacity:.75; }
 #soundBtn.is-muted #soundState{ text-decoration:line-through; }
 
-/* red-alert reaches the whole ribbon: the date elbow, the Dashboard elbow and the curved corner
-   wedges flash with the bars (the wedges and elbows are driven by colour variables, so flip those) */
-body.flash-alert{ animation:frameFlashVars 1s steps(2,jump-none) infinite; }
-@keyframes frameFlashVars{ 50%{
+/* red-alert: one JS-driven on/off class (body.flash-on, toggled together by lcars-alerts.js) so the bars,
+   both elbows, the corner wedges and the Next readout always flash in perfect sync */
+body.flash-alert.flash-on{
   --left-frame-top-color:var(--ui-danger); --corner-color-top:var(--ui-danger); --corner-color-bottom:var(--ui-danger);
   --bar-1-color:var(--ui-danger); --bar-6-color:var(--ui-danger);
-} }
-body.flash-alert .left-frame-top .panel-2,
-body.flash-alert #tabNav button:first-child{ animation:elbowFlash 1s steps(2,jump-none) infinite; }
-@keyframes elbowFlash{ 50%{ box-shadow:inset 0 0 0 999px var(--ui-danger); } }   /* inset shadow follows the curve and beats the active tab's !important fill */
-.hdr-next .hdr-status{ display:block; width:max-content; margin-top:4px; font-size:.75rem; line-height:1.4; }
+}
+body.flash-alert.flash-on .bar-panel > div,
+body.flash-alert.flash-on .divider [class^="bar-"],
+body.flash-alert.flash-on .left-frame-top .panel-2{ background-color:var(--ui-danger); }
+body.flash-alert.flash-on #tabNav button:first-child{ box-shadow:inset 0 0 0 999px var(--ui-danger); }   /* follows the curve, beats the active tab's !important fill */
+body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
