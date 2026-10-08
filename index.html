@@ -167,6 +167,46 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="wrapPopup">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Shift wrap-up</h2>
+      <button class="icon-btn" id="wrapClose" title="Close">✕</button>
+    </div>
+    <p class="muted wrap-sub">Here's how today went. Fill in what's missing, then save.</p>
+    <div class="grid cols-4" id="wrapStats"></div>
+    <h3>Today's stats</h3>
+    <div class="grid cols-4">
+      <div class="field"><label>Core util (%)</label><input type="number" step="0.01" id="wrap_core"></div>
+      <div class="field"><label>Non-core (%)</label><input type="number" step="0.01" id="wrap_noncore"></div>
+      <div class="field"><label>Productivity (%)</label><input type="number" step="0.01" id="wrap_prod"></div>
+      <div class="field"><label>Idle (min or hh:mm:ss)</label><input type="text" id="wrap_idle"></div>
+    </div>
+    <h3>Journal</h3>
+    <textarea id="wrap_pdd" placeholder="Anything worth logging in the PDD journal today? (optional)" style="min-height:54px;"></textarea>
+    <ul class="wrap-check" id="wrapChecklist"></ul>
+    <div class="wrap-actions">
+      <button class="btn ghost" id="wrapSkip">Skip</button>
+      <button class="btn primary" id="wrapSave">Save &amp; close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tplPopup">
+  <div class="modal-card tpl-card">
+    <div class="modal-head">
+      <h2>Edit note wording</h2>
+      <button class="icon-btn" id="tplClose" title="Close">✕</button>
+    </div>
+    <p class="muted wrap-sub">Change any generated note. Keep the <b>{PLACEHOLDERS}</b> where the app should fill in your numbers. Changes save as you type; Reset puts the original wording back.</p>
+    <div id="tplList"></div>
+    <div class="wrap-actions">
+      <button class="btn ghost" id="tplResetAll">Reset everything</button>
+      <button class="btn primary" id="tplDone">Done</button>
+    </div>
+  </div>
+</div>
+
 <main>
 
 <div class="today-bar" id="todayBar">
@@ -267,13 +307,21 @@
     <button class="btn small" data-jump="ip">IP Notes</button>
     <button class="btn small" data-jump="notepad">Notes</button>
     <button class="btn small" data-jump="stats">Weekly / Monthly</button>
+    <button class="btn small wrap-btn" id="openWrapUp" title="End-of-day wrap-up">📋 Wrap-up</button>
   </div>
+  <div class="pdd-nudge" id="pddNudgeDash" hidden></div>
 
   <div class="card quick-note">
     <h2>Quick Note</h2>
     <div class="row-inline">
       <textarea id="dash_noteText" placeholder="Jot something down..."></textarea>
       <button class="btn primary" id="dash_addNote">Add</button>
+    </div>
+    <div class="row-inline remind-row">
+      <span class="remind-lbl">🔔 Remind me</span>
+      <input type="datetime-local" id="dash_noteRemind">
+      <button class="btn small ghost" data-remind-for="dash_noteRemind" data-remind-in="15">+15m</button>
+      <button class="btn small ghost" data-remind-for="dash_noteRemind" data-remind-in="60">+1h</button>
     </div>
   </div>
 </section>
@@ -594,6 +642,7 @@
     <div class="note-head"><b>Note</b><button class="btn small" data-copy="zb20_note1">Copy</button></div>
     <div class="note-box" id="zb20_note1">NO EMAIL ON FILE, CHANGED TO PAPER BILL. CLOSED CASE</div>
   </div>
+  <button class="btn small ghost edit-wording" data-open-templates="zc63" title="Edit the wording of the generated notes">✎ Edit note wording</button>
   <button class="clear-all" id="clearNotesPanel" title="Empty every field on this panel">✕ Clear all inputs</button>
 </section>
 
@@ -641,7 +690,7 @@
   </div>
 
   <div class="card" style="margin-top:10px;">
-    <h2>Generated Notes</h2>
+    <div class="card-head"><h2>Generated Notes</h2><button class="btn small ghost" data-open-templates="ip_note1" title="Edit the wording of the generated notes">✎ Edit wording</button></div>
     <div class="note-head"><b>Standard IP Setup <span class="muted">(15 minutes only)</span></b><button class="btn small" data-copy="ip_note1">Copy</button></div>
     <div class="note-box" id="ip_note1"></div>
     <div class="note-head"><b>Approved &amp; Placed Lock (reconnect pending)</b><button class="btn small" data-copy="ip_note2">Copy</button></div>
@@ -707,10 +756,21 @@
       </table>
     </div>
   </div>
+  <div class="card snapshot-card" id="snapshotCard">
+    <h2>Monthly Snapshot</h2>
+    <div class="row-inline">
+      <div class="field"><label>Month</label><input type="month" id="snap_month"></div>
+      <button class="btn primary" id="snap_go">Build snapshot</button>
+      <button class="btn small" id="snap_copy">Copy</button>
+    </div>
+    <div class="grid cols-4" id="snap_tiles"></div>
+    <textarea id="snap_out" readonly placeholder="Pick a month and build the snapshot -- a one-page summary you can paste into a review or one-on-one."></textarea>
+  </div>
 </section>
 
 <!-- ===================== PDD ===================== -->
 <section class="view" id="view-pdd">
+  <div class="pdd-nudge" id="pddNudgePdd" hidden></div>
   <div class="card">
     <h2>Performance Development Journal</h2>
     <div class="row-inline" style="max-width:420px;">
@@ -776,6 +836,13 @@
     <div class="field"><label>New note</label>
       <textarea id="np_text" placeholder="Jot something down while it's fresh -- account numbers, a callback reminder, whatever...  (Ctrl/Cmd+Enter to add)" style="min-height:80px;"></textarea>
     </div>
+    <div class="field remind-field"><label>🔔 Remind me <span class="muted">(optional)</span></label>
+      <div class="row-inline">
+        <input type="datetime-local" id="np_remind">
+        <button class="btn small ghost" data-remind-for="np_remind" data-remind-in="15">+15 min</button>
+        <button class="btn small ghost" data-remind-for="np_remind" data-remind-in="60">+1 hr</button>
+        <button class="btn small ghost" data-remind-for="np_remind" data-remind-tomorrow="1">Tomorrow 9am</button>
+      </div></div>
     <button class="btn primary" id="np_add">Add Note</button>
   </div>
   <div class="card" style="margin-top:14px;">
@@ -806,5 +873,6 @@
 <script src="js/lcars-ui.js"></script>
 <script src="js/lcars-sound.js"></script>
 <script src="js/lcars-alerts.js"></script>
+<script src="js/lcars-features.js"></script>
 </body>
 </html>

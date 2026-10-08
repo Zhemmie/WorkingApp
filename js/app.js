@@ -14,6 +14,9 @@ function emptyData(){
     pdd: {},                // {year: [entries]}
     notes: [],             // {ts: ISO datetime, text}
     schedule: [],          // {id, date, time, label} -- meetings/coaching/etc for a given day
+    templates: {},         // key -> customised note wording (see TEMPLATE_DEFAULTS)
+    pddLast: null,         // ISO date of the last journal entry added (drives the nudge)
+    pddSnooze: null,       // ISO date the nudge is snoozed until
     scheduleAskedDate: null, // last date the clock-in schedule prompt was shown
     settings: {break1OffHr:3, break1OffMin:0, break2OffHr:3, break2OffMin:20, alertLeadMin:2, alertSound:true, breakLengthMin:15},
     theme: "light"
@@ -772,11 +775,15 @@ document.getElementById('dash_addNote').addEventListener('click', ()=>{
   const ta = document.getElementById('dash_noteText');
   const text = ta.value.trim();
   if(!text) return;
-  DATA.notes.push({ts: new Date().toISOString(), text});
+  const note = {ts: new Date().toISOString(), text};
+  const remind = remindFromInput('dash_noteRemind');
+  if(remind){ note.remind = remind; note.reminded = false; }
+  DATA.notes.push(note);
   ta.value = "";
+  if(document.getElementById('dash_noteRemind')) document.getElementById('dash_noteRemind').value = "";
   save();
   if(typeof renderNotes==='function') renderNotes();
-  toast("Note added");
+  toast(remind ? "Note added with reminder" : "Note added");
 });
 document.getElementById('dash_noteText').addEventListener('keydown', e=>{
   if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); document.getElementById('dash_addNote').click(); }
@@ -853,6 +860,12 @@ function refreshDashboardTimeline(){
   const scheduleRows = DATA.schedule.filter(s=>s.date===todayISO()).map(s=>{
     const m = parseHM(s.time);
     return {key:'sch-'+s.id, icon:'📌', label:s.label, time: m!==null?minutesLabel(m):"—", done: m!==null && m<=nowMinRaw, min:m, isSchedule:true, id:s.id};
+  });
+  // note reminders due today show on the timeline too (informational, like a meeting)
+  DATA.notes.filter(n=>n.remind && toISODateLocal(new Date(n.remind))===todayISO()).forEach(n=>{
+    const d = new Date(n.remind), m = d.getHours()*60+d.getMinutes();
+    const short = n.text.length>26 ? n.text.slice(0,25)+'…' : n.text;
+    scheduleRows.push({key:'rem-'+n.ts, icon:'🔔', label:short, time:minutesLabel(m), done:!!n.reminded, min:m});
   });
 
   // The "next up" highlight uses the same shared pool as the today-bar
@@ -1221,6 +1234,35 @@ function parseIdleMinutes(str){
   const n = Number(str);
   return isNaN(n) ? null : n;
 }
+/* ---------------- editable note wording ----------------
+   Every generated note is built from a template with {PLACEHOLDERS}. The defaults live here; anything
+   you change in the "Edit wording" screen is stored in DATA.templates and wins over the default. */
+const TEMPLATE_DEFAULTS = {
+  zc63_note1:   {group:'ZC63 Debit Transfer', label:'Standard transfer note', vars:'TYPE (DEBIT or CREDIT), BAL, FROM, TO, HELPER (the "set up IP with n installments" text, blank if none)', text:'TRANSFERRED {TYPE} OF {BAL} FROM CA {FROM} TO CA {TO}. {HELPER}'},
+  zc63_note2:   {group:'ZC63 Debit Transfer', label:'Debit already transferred (no installments)', vars:'none', text:'DEBIT ALREADY TRANSFERRED. CLOSED CASE, NO ACTION TAKEN'},
+  zc63_note2_ip:{group:'ZC63 Debit Transfer', label:'Debit already transferred (with installments)', vars:'HELPER', text:'DEBIT ALREADY TRANSFERRED. {HELPER}'},
+  zc63_note3:   {group:'ZC63 Debit Transfer', label:'CA reversed, no other active CAs', vars:'TO', text:"CA {TO} WAS REVERSED, NO OTHER ACTIVE CA'S. NO ACTION TAKEN, CLOSED CASE"},
+  zc63_note4:   {group:'ZC63 Debit Transfer', label:'No balance located', vars:'FROM', text:'NO BALANCE LOCATED ON CA {FROM} CLOSED CASE, NO ACTION TAKEN.'},
+  zd23_note1:   {group:'ZD23 Write-Off', label:'Transfer note', vars:'BAL, FROM, TO', text:'TRANSFERRED DEBIT OF {BAL} FROM CA {FROM} TO CA {TO}'},
+  zd22_note1:   {group:'ZD22 Manual Write-Off', label:'Write-off note', vars:'BAL (remaining), FROM', text:'WROTE OFF DEBIT OF {BAL} FROM CA {FROM}'},
+  zd26_note1:   {group:'ZD26 Reversal Issue', label:'Reversal note', vars:'BAL', text:'REVERSED ALL CHARGES ({BAL}) FROM 3+ YEARS AGO'},
+  zp08_note1:   {group:'ZP08 / ZP10 Refund', label:'Release refund note', vars:'BAL, FROM, TYPE (account type name)', text:'RELEASED REFUND OF {BAL} FROM CA {FROM}. {TYPE} ACCOUNT'},
+  zp08_note2:   {group:'ZP08 / ZP10 Refund', label:'Transfer credit note', vars:'BAL, FROM, TO', text:'TRANSFERRED CREDIT OF {BAL} FROM CA {FROM} TO CA {TO}'},
+  fbcc_note1:   {group:'FBC&C', label:'Call result note', vars:'RESULT', text:'FINAL BILL & COLLECT OUTBOUND CALL: {RESULT}'},
+  dun_note1:    {group:'Dunning Service Order', label:'Tag', vars:'BAL', text:'Tag. Past Due {BAL}'},
+  dun_note2:    {group:'Dunning Service Order', label:'Disconnect', vars:'BAL', text:'Disconnect. Past Due {BAL}'},
+  zb20_note1:   {group:'ZB20 Address Missing', label:'Note', vars:'none', text:'NO EMAIL ON FILE, CHANGED TO PAPER BILL. CLOSED CASE'},
+  ip_note1:     {group:'IP Notes', label:'Standard IP setup', vars:'TOTAL, DOWN, COUNT, PER', text:'SET UP INSTALLMENT PLAN FOR TOTAL BAL OF {TOTAL} WITH {DOWN} DOWN AND {COUNT} INSTALLMENT(S) OF {PER}. ADVISED INSTALLMENT + CURRENT CHARGES DUE BY DUE DATE OR IP WILL DEFAULT. ADVISED IF DEFAULTED, MAY AFFECT ELIGIBILITY FOR FUTURE IP\'S AND COULD PUT CA INTO DUNNING.'},
+  ip_note2:     {group:'IP Notes', label:'Approved & placed lock (reconnect pending)', vars:'TOTAL, DOWN, COUNT, PER', text:'I AM UNABLE TO CALL TO SET UP INSTALLMENT PLAN UNTIL SERVICE IS SCHEDULED FOR RECONNECT. APPROVED FOR TOTAL BAL OF {TOTAL} WITH {DOWN} DOWN AND {COUNT} INSTALLMENT(S) OF {PER}. IF/WHEN BP CALLS BACK PLEASE TAKE PAYMENT, GIVE COMMUNICATIONS, AND EMAIL COMMERCIALPAYMENTPLAN@ATMOSENERGY.COM TO HAVE IP SET UP. OFFER IS ONLY VALID UNTIL CA BILLS AGAIN (TERMS CHANGE) OR SERVICE IS INTERUPTED FOR ANY REASON.'},
+  ip_note3:     {group:'IP Notes', label:'Quote left', vars:'TOTAL, DOWN, COUNT, PER', text:'LEFT QUOTE FOR ACCOUNT TOTAL OF {TOTAL}. {DOWN} DOWN, AND {COUNT} INSTALLMENT(S) OF {PER} ADVISED OFFER IS ONLY VALID UNTIL CA BILLS AGAIN (TERMS CHANGE) OR SERVICE IS INTERUPTED FOR ANY REASON. IF/WHEN BP CALLS BACK PLEASE TAKE PAYMENT, GIVE COMMUNICATIONS, AND EMAIL COMMERCIALPAYMENTPLAN@ATMOSENERGY.COM TO HAVE IP SET UP.'},
+  ip_note4:     {group:'IP Notes', label:'Short summary', vars:'TOTAL, DOWN, COUNT, PER', text:'{TOTAL}. {DOWN} DOWN, AND {COUNT} INSTALLMENT(S) OF {PER}'}
+};
+function tpl(key, vars){
+  const custom = DATA.templates && typeof DATA.templates[key]==='string' ? DATA.templates[key] : null;
+  const text = custom!==null ? custom : TEMPLATE_DEFAULTS[key].text;
+  vars = vars || {};
+  return text.replace(/\{([A-Z_]+)\}/g, (m,k)=> (k in vars) ? vars[k] : m).trim();
+}
 function setNote(id, text){
   const el = document.getElementById(id);
   el.textContent = text;
@@ -1248,17 +1290,17 @@ function refreshZC63(){
     setNote('zc63_note1', "ENTER VALUES IN FROM CA, TO CA, AND BALANCE");
   } else {
     const n = Number(bal);
-    setNote('zc63_note1', `TRANSFERRED ${n<0?"CREDIT":"DEBIT"} OF ${money(bal)} FROM CA ${from} TO CA ${to}. ${helper}`.trim());
+    setNote('zc63_note1', tpl('zc63_note1', {TYPE:n<0?"CREDIT":"DEBIT", BAL:money(bal), FROM:from, TO:to, HELPER:helper}));
   }
-  setNote('zc63_note2', inst==="" ? "DEBIT ALREADY TRANSFERRED. CLOSED CASE, NO ACTION TAKEN" : `DEBIT ALREADY TRANSFERRED. ${helper}`);
-  setNote('zc63_note3', to==="" ? "ENTER VALUE IN TO CA" : `CA ${to} WAS REVERSED, NO OTHER ACTIVE CA'S. NO ACTION TAKEN, CLOSED CASE`);
-  setNote('zc63_note4', from==="" ? "ENTER VALUE IN FROM CA" : `NO BALANCE LOCATED ON CA ${from} CLOSED CASE, NO ACTION TAKEN.`);
+  setNote('zc63_note2', inst==="" ? tpl('zc63_note2') : tpl('zc63_note2_ip', {HELPER:helper}));
+  setNote('zc63_note3', to==="" ? "ENTER VALUE IN TO CA" : tpl('zc63_note3', {TO:to}));
+  setNote('zc63_note4', from==="" ? "ENTER VALUE IN FROM CA" : tpl('zc63_note4', {FROM:from}));
 }
 ['zc63_from','zc63_to','zc63_bal','zc63_inst'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZC63));
 
 function refreshZD23(){
   const from = val('zd23_from'), to = val('zd23_to'), bal = val('zd23_bal');
-  setNote('zd23_note1', bal==="" ? "ENTER VALUES IN FROM CA, TO CA, AND BALANCE" : `TRANSFERRED DEBIT OF ${money(bal)} FROM CA ${from} TO CA ${to}`);
+  setNote('zd23_note1', bal==="" ? "ENTER VALUES IN FROM CA, TO CA, AND BALANCE" : tpl('zd23_note1', {BAL:money(bal), FROM:from, TO:to}));
 }
 ['zd23_from','zd23_to','zd23_bal'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZD23));
 
@@ -1266,13 +1308,13 @@ function refreshZD22(){
   const from = val('zd22_from'), total = Number(val('zd22_total')||0), written = Number(val('zd22_written')||0);
   const balance = total - written;
   document.getElementById('zd22_balance').textContent = money(balance);
-  setNote('zd22_note1', from==="" ? "ENTER VALUES IN FROM CA AND BALANCE" : `WROTE OFF DEBIT OF ${money(balance)} FROM CA ${from}`);
+  setNote('zd22_note1', from==="" ? "ENTER VALUES IN FROM CA AND BALANCE" : tpl('zd22_note1', {BAL:money(balance), FROM:from}));
 }
 ['zd22_from','zd22_total','zd22_written'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZD22));
 
 function refreshZD26(){
   const bal = val('zd26_bal');
-  setNote('zd26_note1', bal==="" ? "ENTER VALUE IN BALANCE" : `REVERSED ALL CHARGES (${money(bal)}) FROM 3+ YEARS AGO`);
+  setNote('zd26_note1', bal==="" ? "ENTER VALUE IN BALANCE" : tpl('zd26_note1', {BAL:money(bal)}));
 }
 document.getElementById('zd26_bal').addEventListener('input', refreshZD26);
 
@@ -1280,8 +1322,8 @@ const ACCT_TYPE_LABELS = {b:"BUILDER", p:"PROPERTY MANAGEMENT", n:"NATIONAL", l:
 function refreshZP08(){
   const type = val('zp08_type'), from = val('zp08_from'), to = val('zp08_to'), bal = val('zp08_bal');
   const label = ACCT_TYPE_LABELS[type] || "";
-  setNote('zp08_note1', type==="" ? "ENTER VALUES IN ACCOUNT TYPE, FROM CA, AND BALANCE" : `RELEASED REFUND OF ${money(bal)} FROM CA ${from}. ${label} ACCOUNT`);
-  setNote('zp08_note2', to==="" ? "ENTER VALUES IN FROM CA, TO CA, AND BALANCE" : `TRANSFERRED CREDIT OF ${money(bal)} FROM CA ${from} TO CA ${to}`);
+  setNote('zp08_note1', type==="" ? "ENTER VALUES IN ACCOUNT TYPE, FROM CA, AND BALANCE" : tpl('zp08_note1', {BAL:money(bal), FROM:from, TYPE:label}));
+  setNote('zp08_note2', to==="" ? "ENTER VALUES IN FROM CA, TO CA, AND BALANCE" : tpl('zp08_note2', {BAL:money(bal), FROM:from, TO:to}));
 }
 ['zp08_type','zp08_from','zp08_to','zp08_bal'].forEach(id=>document.getElementById(id).addEventListener('input', refreshZP08));
 document.getElementById('zp08_type').addEventListener('change', refreshZP08);
@@ -1289,7 +1331,7 @@ document.getElementById('zp08_type').addEventListener('change', refreshZP08);
 const FBCC_LABELS = {X:"PHONE NOT IN SERVICE", V:"LEFT VOICEMAIL", PTP:"CUSTOMER WILL PAY", PD:"CUSTOMER PAID BALANCE", r:"RESENT BILL", n:"NO ANSWER"};
 function refreshFBCC(){
   const r = val('fbcc_result');
-  setNote('fbcc_note1', r==="" ? "ENTER VALUE IN CALL RESULT" : `FINAL BILL & COLLECT OUTBOUND CALL: ${FBCC_LABELS[r]}`);
+  setNote('fbcc_note1', r==="" ? "ENTER VALUE IN CALL RESULT" : tpl('fbcc_note1', {RESULT:FBCC_LABELS[r]}));
 }
 document.getElementById('fbcc_result').addEventListener('change', refreshFBCC);
 
@@ -1310,10 +1352,11 @@ function refreshLegacy(){
 }
 document.getElementById('legacy_num').addEventListener('input', refreshLegacy);
 
+function refreshZB20(){ setNote('zb20_note1', tpl('zb20_note1', {})); }
 function refreshDunning(){
   const bal = val('dun_bal');
-  setNote('dun_note1', bal==="" ? "ENTER VALUE IN PAST DUE" : `Tag. Past Due ${money(bal)}`);
-  setNote('dun_note2', bal==="" ? "ENTER VALUE IN PAST DUE" : `Disconnect. Past Due ${money(bal)}`);
+  setNote('dun_note1', bal==="" ? "ENTER VALUE IN PAST DUE" : tpl('dun_note1', {BAL:money(bal)}));
+  setNote('dun_note2', bal==="" ? "ENTER VALUE IN PAST DUE" : tpl('dun_note2', {BAL:money(bal)}));
 }
 document.getElementById('dun_bal').addEventListener('input', refreshDunning);
 
@@ -1376,10 +1419,11 @@ function refreshIP(){
   if(missing){
     ['ip_note1','ip_note2','ip_note3','ip_note4'].forEach(id=>setNote(id, "ENTER VALUES IN TOTAL BALANCE, DOWN PAYMENT, AND # OF PAYMENTS"));
   } else {
-    setNote('ip_note1', `SET UP INSTALLMENT PLAN FOR TOTAL BAL OF ${total_s} WITH ${down_s} DOWN AND ${count} INSTALLMENT(S) OF ${per_s}. ADVISED INSTALLMENT + CURRENT CHARGES DUE BY DUE DATE OR IP WILL DEFAULT. ADVISED IF DEFAULTED, MAY AFFECT ELIGIBILITY FOR FUTURE IP'S AND COULD PUT CA INTO DUNNING.`);
-    setNote('ip_note2', `I AM UNABLE TO CALL TO SET UP INSTALLMENT PLAN UNTIL SERVICE IS SCHEDULED FOR RECONNECT. APPROVED FOR TOTAL BAL OF ${total_s} WITH ${down_s} DOWN AND ${count} INSTALLMENT(S) OF ${per_s}. IF/WHEN BP CALLS BACK PLEASE TAKE PAYMENT, GIVE COMMUNICATIONS, AND EMAIL COMMERCIALPAYMENTPLAN@ATMOSENERGY.COM TO HAVE IP SET UP. OFFER IS ONLY VALID UNTIL CA BILLS AGAIN (TERMS CHANGE) OR SERVICE IS INTERUPTED FOR ANY REASON.`);
-    setNote('ip_note3', `LEFT QUOTE FOR ACCOUNT TOTAL OF ${total_s}. ${down_s} DOWN, AND ${count} INSTALLMENT(S) OF ${per_s} ADVISED OFFER IS ONLY VALID UNTIL CA BILLS AGAIN (TERMS CHANGE) OR SERVICE IS INTERUPTED FOR ANY REASON. IF/WHEN BP CALLS BACK PLEASE TAKE PAYMENT, GIVE COMMUNICATIONS, AND EMAIL COMMERCIALPAYMENTPLAN@ATMOSENERGY.COM TO HAVE IP SET UP.`);
-    setNote('ip_note4', `${total_s}. ${down_s} DOWN, AND ${count} INSTALLMENT(S) OF ${per_s}`);
+    const ipVars = {TOTAL:total_s, DOWN:down_s, COUNT:String(count), PER:per_s};
+    setNote('ip_note1', tpl('ip_note1', ipVars));
+    setNote('ip_note2', tpl('ip_note2', ipVars));
+    setNote('ip_note3', tpl('ip_note3', ipVars));
+    setNote('ip_note4', tpl('ip_note4', ipVars));
   }
 }
 ['ip_total','ip_down','ip_count'].forEach(id=>document.getElementById(id).addEventListener('input', refreshIP));
@@ -1528,6 +1572,7 @@ document.getElementById('pdd_add').addEventListener('click', ()=>{
   const y = String(currentPddYear);
   DATA.pdd[y] = DATA.pdd[y] || [];
   DATA.pdd[y].push(text);
+  DATA.pddLast = todayISO();
   document.getElementById('pdd_entryText').value = "";
   save(); renderPdd();
 });
@@ -1555,6 +1600,30 @@ document.getElementById('pdd_list').addEventListener('click', e=>{
 });
 
 /* ================= NOTES (freeform) ================= */
+// reminders on notes: <input type="datetime-local"> value <-> ISO timestamp
+function remindFromInput(id){
+  const el = document.getElementById(id);
+  const v = el && el.value;
+  if(!v) return null;
+  const d = new Date(v);
+  return isNaN(d) ? null : d.toISOString();
+}
+function remindFromInput_el(el){
+  const v = el && el.value;
+  if(!v) return null;
+  const d = new Date(v);
+  return isNaN(d) ? null : d.toISOString();
+}
+function remindToInput(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  if(isNaN(d)) return "";
+  const p = n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function remindLabel(iso){
+  return new Date(iso).toLocaleString(undefined, {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+}
 function formatNoteTs(iso){
   const d = new Date(iso);
   return d.toLocaleString(undefined, {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
@@ -1571,14 +1640,18 @@ function renderNotes(){
     li.style.marginBottom = "14px";
     if(n.ts === editingNoteTs){
       li.innerHTML = `<textarea data-edit-note-box="${n.ts}" style="min-height:70px;">${escapeHtml(n.text)}</textarea>
+        <label style="margin-top:8px;">Remind me <span class="muted">(optional)</span></label>
+        <input type="datetime-local" data-edit-remind="${n.ts}" value="${remindToInput(n.remind)}">
         <div style="display:flex;gap:6px;margin-top:6px;">
           <button class="btn small primary" data-save-note="${n.ts}">Save</button>
           <button class="btn small ghost" data-cancel-note="1">Cancel</button>
         </div>`;
     } else {
+      const bell = n.remind ? `<span class="note-bell ${n.reminded?'done':'due'}" title="${n.reminded?'Reminder already fired':'Reminder set'}">🔔 ${n.reminded?'reminded':remindLabel(n.remind)}</span>` : '';
       li.innerHTML = `<div class="note-box" style="margin-top:0;">${escapeHtml(n.text)}</div>
-        <div class="muted" style="font-size:11px;margin-top:4px;display:flex;align-items:center;gap:6px;">
-          ${formatNoteTs(n.ts)}
+        <div class="muted" style="font-size:11px;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${formatNoteTs(n.ts)} ${bell}
+          <button class="icon-btn" data-note-pdd="${n.ts}" title="Log this to the PDD journal">📓</button>
           <button class="icon-btn" data-edit-note="${n.ts}" title="Edit">✎</button>
           <button class="icon-btn" data-del-note="${n.ts}" title="Delete">✕</button>
         </div>`;
@@ -1593,10 +1666,14 @@ function addNote(){
   const ta = document.getElementById('np_text');
   const text = ta.value.trim();
   if(!text) return;
-  DATA.notes.push({ts: new Date().toISOString(), text});
+  const note = {ts: new Date().toISOString(), text};
+  const remind = remindFromInput('np_remind');
+  if(remind){ note.remind = remind; note.reminded = false; }
+  DATA.notes.push(note);
   ta.value = "";
+  if(document.getElementById('np_remind')) document.getElementById('np_remind').value = "";
   save(); renderNotes();
-  toast("Note added");
+  toast(remind ? "Note added with reminder" : "Note added");
 }
 document.getElementById('np_add').addEventListener('click', addNote);
 document.getElementById('np_text').addEventListener('keydown', e=>{
@@ -1629,7 +1706,11 @@ document.getElementById('np_list').addEventListener('click', e=>{
     const text = box.value.trim();
     if(!text) return;
     const n = DATA.notes.find(x=>x.ts===ts);
-    if(n) n.text = text;
+    if(n){
+      n.text = text;
+      const rem = remindFromInput_el(document.querySelector(`[data-edit-remind="${ts}"]`));
+      if(rem){ if(rem !== n.remind) n.reminded = false; n.remind = rem; } else { delete n.remind; delete n.reminded; }
+    }
     editingNoteTs = null;
     save(); renderNotes();
     toast("Note updated");
@@ -1756,7 +1837,7 @@ function refreshAll(){
   updateClockStatus();
   renderTimesheetTable();
   refreshCalls();
-  refreshZC63(); refreshZD23(); refreshZD22(); refreshZD26(); refreshZP08(); refreshFBCC(); refreshLegacy(); refreshDunning();
+  refreshZC63(); refreshZD23(); refreshZD22(); refreshZD26(); refreshZP08(); refreshFBCC(); refreshLegacy(); refreshDunning(); refreshZB20();
   refreshIP();
   renderWeeklyTable();
   renderMonthlyTable();

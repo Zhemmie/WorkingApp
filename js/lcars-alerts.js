@@ -49,11 +49,14 @@
     const el = document.createElement('div');
     el.className = 'alert-chip lcars-alert is-' + level;
     el.setAttribute('role', 'alert');
-    el.innerHTML = '<span class="la-cap">' + (level === 'now' ? '❗' : '⏰') + '</span>' +
+    const acts = opts.actions || [];
+    el.innerHTML = '<span class="la-cap">' + (level === 'now' ? '❗' : level === 'remind' ? '🔔' : '⏰') + '</span>' +
       '<span class="la-msg">' + escapeHtml(String(msg).replace(/^⏰\s*/, '')) + '</span>' +
       (level === 'soon' && opts.at != null ? '<span class="la-count">--:--</span>' : '') +
-      '<button class="icon-btn alert-ack" title="Acknowledge">ACK</button>';
-    el.querySelector('button').addEventListener('click', ()=> dismiss(key, el, onDismiss));
+      acts.map((a, i)=>'<button class="icon-btn alert-ack alert-act" data-act="' + i + '">' + escapeHtml(a.label) + '</button>').join('') +
+      '<button class="icon-btn alert-ack alert-ok" title="Acknowledge">ACK</button>';
+    el.querySelector('.alert-ok').addEventListener('click', ()=> dismiss(key, el, onDismiss));
+    el.querySelectorAll('.alert-act').forEach(b=>b.addEventListener('click', ()=>{ acts[Number(b.dataset.act)].fn(); dismiss(key, el, onDismiss); }));
 
     const timers = [];
     const countEl = el.querySelector('.la-count');

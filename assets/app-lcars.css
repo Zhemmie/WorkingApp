@@ -657,3 +657,57 @@ body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
 .stat.copyable{ cursor:copy; }
 .stat.copyable:hover{ outline:2px solid var(--ui-accent); }
 .btn-pair{ display:inline-flex; gap:6px; }
+
+/* ===================================================================
+   Companion features: undo, reminders, wrap-up, template editor, snapshot, nudge
+   =================================================================== */
+.alert-chip.is-remind{ --lvl:var(--ui-ok); }
+.alert-chip.is-undo{ --lvl:var(--ui-muted); height:40px; }
+.alert-chip .icon-btn.alert-act{ background:var(--ui-soft); color:var(--ui-text); padding:0 14px; border-left:2px solid var(--ui-bar); }
+.alert-chip .icon-btn.alert-act:hover{ filter:brightness(130%); }
+
+/* reminders on notes */
+.remind-field .row-inline{ align-items:center; flex-wrap:wrap; }
+.remind-field input[type=datetime-local]{ flex:1 1 200px; }
+.remind-row{ margin-top:8px; align-items:center; flex-wrap:wrap; }
+.remind-row input[type=datetime-local]{ flex:1 1 180px; padding:5px 8px; font-size:.78rem; }
+.remind-lbl{ flex:0 0 auto; font-size:.68rem; font-weight:800; text-transform:uppercase; color:var(--ui-muted); letter-spacing:.04em; }
+input[type=datetime-local]{ width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000; color:var(--ui-text); font-size:.85rem; font-family:inherit; }
+:root[data-lcars="sheet"] input[type=datetime-local]{ background:#fff0bd; color:#1b1d2a; border-color:#d8b44a; color-scheme:light; }
+.note-bell{ font-weight:800; padding:1px 9px; border-radius:100vmax; font-size:.68rem; text-transform:uppercase; }
+.note-bell.due{ background:var(--ui-accent); color:#000; }
+.note-bell.done{ background:var(--ui-soft); color:var(--ui-muted); }
+
+/* journal nudge */
+.pdd-nudge{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; padding:0 8px 0 0; border-radius:100vmax; background:var(--ui-bar); overflow:hidden; }
+.pdd-nudge[hidden]{ display:none; }
+.pdd-nudge .pn-cap{ flex:0 0 46px; align-self:stretch; display:flex; align-items:center; justify-content:center; background:var(--ui-accent); font-size:1.1rem; }
+.pdd-nudge .pn-msg{ flex:1 1 220px; font-size:.8rem; font-weight:700; text-transform:uppercase; color:var(--ui-text); padding:6px 0; }
+.pdd-nudge .btn.small{ padding:4px 12px; font-size:.68rem; }
+.jump-strip + .pdd-nudge{ margin-top:8px; }
+.wrap-btn{ margin-left:auto; background:var(--ui-ok); }
+
+/* wrap-up + template editor modals */
+.wrap-sub{ font-size:.8rem; margin:2px 0 10px; }
+.wrap-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+.wrap-check{ list-style:none; padding:0; margin:12px 0 0; display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.78rem; font-weight:700; text-transform:uppercase; }
+.wrap-check .ok{ color:var(--ui-ok); } .wrap-check .todo{ color:var(--ui-muted); }
+.tpl-card{ max-width:640px; }
+.tpl-group{ margin:16px 0 4px !important; color:var(--ui-accent) !important; }
+.tpl-item{ margin:8px 0 12px; }
+.tpl-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.tpl-top label{ margin:0; }
+.tpl-top .btn.small{ padding:2px 12px; font-size:.62rem; }
+.tpl-item textarea{ min-height:54px; font-family:var(--mono); font-size:.8rem; margin-top:4px; }
+.tpl-vars{ font-size:.66rem; color:var(--ui-muted); margin-top:3px; text-transform:uppercase; letter-spacing:.03em; }
+.edit-wording{ display:block; margin:10px 0 0 auto; }
+
+/* monthly snapshot */
+.snapshot-card{ margin-top:14px; }
+.snapshot-card .row-inline{ margin-bottom:10px; }
+.snapshot-card .row-inline .btn{ height:38px; }
+.snapshot-card textarea{ margin-top:10px; min-height:190px; font-family:var(--mono); font-size:.78rem; }
+.modal-card h3{ margin:14px 0 6px; font-size:.8rem; font-weight:700; color:var(--ui-muted); text-transform:uppercase; letter-spacing:.06em; }
+.modal-card .tpl-group{ font-size:.9rem; }
+input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000; color:var(--ui-text); font-size:.85rem; font-family:inherit; }
+:root[data-lcars="sheet"] input[type=month]{ background:#fff0bd; color:#1b1d2a; border-color:#d8b44a; color-scheme:light; }
