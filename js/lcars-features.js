@@ -109,6 +109,12 @@
 
   /* ================= END-OF-DAY WRAP-UP ================= */
   function tile(num, lbl){ return '<div class="stat"><div class="num">' + esc(num) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'; }
+  // stats are only published for the day before, so the wrap-up checks the previous working day's stats instead
+  function previousWorkday(){
+    let d = addDays(todayStr(), -1);
+    while([0, 6].includes(new Date(d + 'T12:00:00').getDay())) d = addDays(d, -1);
+    return d;
+  }
   function openWrapUp(){
     const {worked} = readTodayState();
     $('wrapStats').innerHTML =
@@ -116,39 +122,22 @@
       tile(String(getTodayCalls()), 'Calls made') +
       tile($('callsPerHrToday').textContent.trim() || '—', 'Calls / hr') +
       tile($('callsPlusMinus').textContent.trim() || '—', 'vs quota');
-    const w = DATA.weekly.find(r=>r.date === todayStr()) || {};
-    $('wrap_core').value = w.core != null ? w.core : '';
-    $('wrap_noncore').value = w.nonCore != null ? w.nonCore : '';
-    $('wrap_prod').value = w.prod != null ? w.prod : '';
-    $('wrap_idle').value = w.idle != null ? w.idle : '';
     $('wrap_pdd').value = '';
     const entry = findTodayEntry();
+    const prev = previousWorkday();
     const checks = [
       [!!(entry && entry.clockOut), 'Time entry saved'],
       [getTodayCalls() > 0, 'Calls logged'],
-      [!!(w.core != null || w.prod != null), 'Daily stats entered'],
+      [!!(prev && DATA.weekly.some(r=>r.date === prev && (r.core != null || r.prod != null || r.note))), 'Stats for ' + (prev ? fmtDate(prev).slice(0, 5) : 'yesterday') + ' entered'],
       [DATA.pddLast === todayStr(), 'Journal entry added today']
     ];
     $('wrapChecklist').innerHTML = checks.map(c=>'<li class="' + (c[0] ? 'ok' : 'todo') + '">' + (c[0] ? '✔' : '○') + ' ' + c[1] + '</li>').join('');
     open('wrapPopup');
   }
   function saveWrapUp(){
-    const core = $('wrap_core').value, nonCore = $('wrap_noncore').value, prod = $('wrap_prod').value, idle = $('wrap_idle').value.trim();
-    if(core !== '' || nonCore !== '' || prod !== '' || idle !== ''){
-      let w = DATA.weekly.find(r=>r.date === todayStr());
-      if(!w){ w = {date: todayStr()}; DATA.weekly.push(w); }
-      w.core = core !== '' ? Number(core) : null;
-      w.nonCore = nonCore !== '' ? Number(nonCore) : null;
-      w.prod = prod !== '' ? Number(prod) : null;
-      w.idle = idle !== '' ? parseIdleMinutes(idle) : null;
-      const c = findCallsEntry(todayStr());
-      if(w.calls == null) w.calls = c ? c.count : null;
-      DATA.weekly.sort((a,b)=>a.date < b.date ? -1 : 1);
-    }
     const j = $('wrap_pdd').value.trim();
     if(j){ const y = String(new Date().getFullYear()); DATA.pdd[y] = DATA.pdd[y] || []; DATA.pdd[y].push(j); DATA.pddLast = todayStr(); }
     save(); refreshAll();
-    if($('ws_date').value === todayStr()) loadWeeklyDateIntoForm(todayStr());
     close('wrapPopup'); paintNudge(); toast('Wrap-up saved');
   }
   $('openWrapUp').addEventListener('click', openWrapUp);
