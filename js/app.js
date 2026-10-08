@@ -890,6 +890,8 @@ function refreshDashboardTimeline(){
     const sorted = [...timedRows.slice(1), ...scheduleRows].sort((a,b)=>(a.min??Infinity)-(b.min??Infinity));
     rows = [timedRows[0], lunchRow, ...sorted];
   }
+  // Lunch only appears once it's been scheduled/logged (Lunch Out or Lunch In filled in)
+  if(lOut===null && lIn===null) rows = rows.filter(r=>r.key!=='lunch');
 
   box.innerHTML = rows.map(r=>{
     const isNext = r.key===nextKey;
