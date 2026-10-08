@@ -712,7 +712,20 @@ input[type=datetime-local]{ width:100%; padding:8px 10px; border:2px solid var(-
 input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000; color:var(--ui-text); font-size:.85rem; font-family:inherit; }
 :root[data-lcars="sheet"] input[type=month]{ background:#fff0bd; color:#1b1d2a; border-color:#d8b44a; color-scheme:light; }
 
-/* Idle time: HH : MM : SS boxes */
-.hms{ display:flex; align-items:center; gap:6px; }
-.hms input{ width:3.4rem !important; flex:0 0 3.4rem; text-align:center; padding:8px 4px; font-family:var(--mono); font-size:1rem; }
-.hms span{ font-weight:800; color:var(--ui-muted); }
+/* Idle time: HH : MM : SS -- one field that looks exactly like the other inputs, with three segments inside */
+.hms{
+  display:flex; align-items:center; width:100%;
+  padding:0 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000;
+  font-size:.85rem; line-height:1.5;
+}
+.hms:focus-within{ outline:2px solid var(--ui-accent); }
+.hms input[data-hms]{
+  flex:0 0 auto; width:2.1em !important; padding:8px 0 !important; border:0 !important; border-radius:0 !important;
+  background:transparent !important; color:var(--ui-text); font:inherit; text-align:center; outline:0 !important;
+}
+.hms input[data-hms]::placeholder{ color:var(--ui-muted); opacity:.7; }
+.hms span{ color:var(--ui-muted); font-weight:700; }
+:root[data-lcars="sheet"] .hms{ background:#fff0bd; border-color:#d8b44a; }
+:root[data-lcars="sheet"] .hms input[data-hms]{ color:#1b1d2a; }
+:root[data-lcars="sheet"] .hms input[data-hms]::placeholder{ color:#7b7358; }
+:root[data-lcars="sheet"] .hms span{ color:#7b7358; }
