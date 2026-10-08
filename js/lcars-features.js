@@ -205,8 +205,8 @@
     const quotaTotal = perDay * callDays, delta = callTotal - quotaTotal;
     // stats
     const wk = DATA.weekly.filter(r=>inMonth(r.date));
-    const stat = wk.filter(r=>r.core != null || r.prod != null);
-    const core = avg(stat.map(r=>r.core)), non = avg(stat.map(r=>r.nonCore)), prod = avg(stat.map(r=>r.prod)), idle = avg(stat.map(r=>r.idle));
+    const stat = wk.filter(r=>statVal(r,'core') != null || statVal(r,'prod') != null);
+    const core = avg(stat.map(r=>statVal(r,'core'))), non = avg(stat.map(r=>statVal(r,'nonCore'))), prod = avg(stat.map(r=>statVal(r,'prod'))), idle = avg(stat.map(r=>statVal(r,'idle')));
     const noted = wk.filter(r=>r.note);
     const y = ym.slice(0, 4), pddN = (DATA.pdd[y] || []).length;
     const pct = n => n == null ? '—' : r1(n) + '%';

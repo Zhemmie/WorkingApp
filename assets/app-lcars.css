@@ -729,3 +729,19 @@ input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border);
 :root[data-lcars="sheet"] .hms input[data-hms]{ color:#1b1d2a; }
 :root[data-lcars="sheet"] .hms input[data-hms]::placeholder{ color:#7b7358; }
 :root[data-lcars="sheet"] .hms span{ color:#7b7358; }
+
+/* "Note instead": which stats does it replace? */
+.excl-box{ margin:-2px 0 12px; padding:10px 12px; border:2px solid var(--border); border-radius:0 12px 0 12px; background:var(--ui-soft); }
+.excl-box[hidden]{ display:none; }
+.excl-box.ask{ border-color:var(--ui-danger); animation:exclAsk .6s steps(2,jump-none) 3; }
+@keyframes exclAsk{ 50%{ background:var(--ui-bar); } }
+.excl-q{ font-size:.78rem; font-weight:800; text-transform:uppercase; color:var(--ui-accent); letter-spacing:.03em; }
+.excl-q .muted{ font-weight:400; text-transform:none; letter-spacing:0; margin-left:4px; }
+.excl-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.chip{ display:inline-flex; align-items:center; gap:6px; margin:0; padding:4px 12px; border:2px solid var(--border); border-radius:100vmax; background:#000; cursor:pointer; font-size:.72rem; font-weight:800; text-transform:uppercase; color:var(--ui-muted); }
+.chip input{ width:auto; margin:0; accent-color:var(--ui-accent); }
+.chip:has(input:checked){ background:var(--ui-accent); border-color:var(--ui-accent); color:#000; }
+.excl-presets{ display:flex; flex-wrap:wrap; gap:6px; }
+.excl-presets .btn.small{ padding:3px 12px; font-size:.64rem; }
+#weeklyTable td.excl{ text-decoration:line-through; opacity:.5; }
+:root[data-lcars="sheet"] .chip{ background:#2f3348; }

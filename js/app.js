@@ -1442,6 +1442,7 @@ function previousWorkday(){
   do { d.setDate(d.getDate()-1); } while(d.getDay()===0 || d.getDay()===6);
   return toISODateLocal(d);
 }
+const exclBox = document.getElementById('ws_excl_box');
 document.getElementById('ws_date').value = previousWorkday();
 document.getElementById('ws_calls').placeholder = "auto";
 
@@ -1457,25 +1458,60 @@ function loadWeeklyDateIntoForm(date){
   document.getElementById('ws_idle').value = entry && entry.idle!=null ? entry.idle : "";
   document.getElementById('ws_calls').value = entry && entry.calls!=null ? entry.calls : (callsEntry ? callsEntry.count : "");
   document.getElementById('ws_note').value = entry && entry.note ? entry.note : "";
+  setExcl(entry && Array.isArray(entry.excl) ? entry.excl : [], !!(entry && Array.isArray(entry.excl)));
+  syncExclVisibility();
 }
 document.getElementById('ws_date').addEventListener('change', ()=> loadWeeklyDateIntoForm(document.getElementById('ws_date').value));
 loadWeeklyDateIntoForm(document.getElementById('ws_date').value);
 
 function clearWeeklyForm(){
   ['ws_core','ws_noncore','ws_prod','ws_idle','ws_calls','ws_note'].forEach(id=> document.getElementById(id).value = "");
+  setExcl([], false); syncExclVisibility();
 }
+document.getElementById('ws_note').addEventListener('input', syncExclVisibility);
+exclBox.addEventListener('change', e=>{
+  if(!e.target.closest('[data-excl]')) return;
+  exclBox.dataset.chosen = '1'; exclBox.classList.remove('ask');
+  document.getElementById('ws_note').dispatchEvent(new Event('input', {bubbles:true}));   // kicks the autosave
+});
+exclBox.addEventListener('click', e=>{
+  const b = e.target.closest('[data-excl-preset]');
+  if(!b) return;
+  const presets = {all:STAT_KEYS, calls:['calls'], system:['core','nonCore','prod','idle'], none:[]};
+  setExcl(presets[b.dataset.exclPreset], true);
+  document.getElementById('ws_note').dispatchEvent(new Event('input', {bubbles:true}));
+});
 document.getElementById('ws_cancel').addEventListener('click', ()=>{
   clearTimeout(wsAutosaveTimer);
   document.getElementById('ws_date').value = previousWorkday();
   loadWeeklyDateIntoForm(previousWorkday());
 });
 
+// A day's note can "replace" specific stats (e.g. calls on a day you made none, or the tracking
+// stats when the system was down). Those stats stay out of every average. entry.excl = ['core', ...]
+const STAT_KEYS = ['core','nonCore','prod','idle','calls'];
+function statExcluded(row, key){ return !!(row && Array.isArray(row.excl) && row.excl.includes(key)); }
+function statVal(row, key){ return statExcluded(row, key) ? null : row[key]; }
+function readExcl(){ return STAT_KEYS.filter(k=>{ const c = exclBox.querySelector(`[data-excl="${k}"]`); return c && c.checked; }); }
+function setExcl(list, chosen){
+  exclBox.querySelectorAll('[data-excl]').forEach(c=>{ c.checked = list.includes(c.dataset.excl); });
+  exclBox.dataset.chosen = chosen ? '1' : '';
+  exclBox.classList.remove('ask');
+}
+function syncExclVisibility(){ exclBox.hidden = val('ws_note')===''; }
 function saveWeeklyDay(silent){
   const date = document.getElementById('ws_date').value;
   if(!date){ if(!silent) toast("Pick a date"); return; }
   const note = val('ws_note');
   const core = val('ws_core'), nonCore = val('ws_noncore'), prod = val('ws_prod'), idle = val('ws_idle'), callsOverride = val('ws_calls');
   const autoCalls = findCallsEntry(date);
+  // a note must say which stats it replaces before an explicit save (None is a valid answer)
+  if(!silent && note!=="" && !exclBox.dataset.chosen){
+    exclBox.hidden = false; exclBox.classList.add('ask');
+    exclBox.scrollIntoView({behavior:'smooth', block:'center'});
+    toast("Choose which stats this note replaces (or None)");
+    return;
+  }
   // nothing entered yet for this date -- don't create a blank row on autosave
   if(silent && note==="" && core==="" && nonCore==="" && prod==="" && idle==="" && callsOverride==="") return;
   let entry = DATA.weekly.find(r=>r.date===date);
@@ -1483,7 +1519,7 @@ function saveWeeklyDay(silent){
   // A note (OUT OF OFFICE, QPM BROKE, etc.) no longer wipes the day's stats --
   // it's possible to have made calls, or have other stats, on a day that
   // also needs a note (e.g. a system outage that didn't stop all work).
-  if(note!=="") entry.note = note; else delete entry.note;
+  if(note!==""){ entry.note = note; entry.excl = readExcl(); } else { delete entry.note; delete entry.excl; }
   entry.core = core!=="" ? Number(core) : null;
   entry.nonCore = nonCore!=="" ? Number(nonCore) : null;
   entry.prod = prod!=="" ? Number(prod) : null;
@@ -1521,7 +1557,9 @@ function renderWeeklyTable(){
     tr.title = "Click to edit this day";
     const cph = callsPerHr(r.calls);
     const noteCell = r.note ? `<span class="muted" style="font-style:italic;">${escapeHtml(r.note)}</span>` : "—";
-    tr.innerHTML = `<td>${fmtDate(r.date)}</td><td class="right">${r.core!=null?r.core+"%":"—"}</td><td class="right">${r.nonCore!=null?r.nonCore+"%":"—"}</td><td class="right">${r.prod!=null?r.prod+"%":"—"}</td><td class="right">${r.idle!=null?(Math.round(r.idle*100)/100)+"m":"—"}</td><td class="right">${r.calls!=null?r.calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td><td>${noteCell}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
+    // stats the day's note replaces are shown struck through and left out of the averages
+    const cell = (key, text)=> statExcluded(r,key) ? `<td class="right excl" title="Replaced by this day's note -- not counted in averages">${text}</td>` : `<td class="right">${text}</td>`;
+    tr.innerHTML = `<td>${fmtDate(r.date)}</td>${cell('core', r.core!=null?r.core+"%":"—")}${cell('nonCore', r.nonCore!=null?r.nonCore+"%":"—")}${cell('prod', r.prod!=null?r.prod+"%":"—")}${cell('idle', r.idle!=null?(Math.round(r.idle*100)/100)+"m":"—")}${cell('calls', r.calls!=null?r.calls:"—")}${cell('calls', cph!=null?cph:"—")}<td>${noteCell}</td><td><button class="icon-btn" data-del-week="${r.date}">✕</button></td>`;
     tbody.appendChild(tr);
   });
 }
@@ -1552,12 +1590,12 @@ function renderMonthlyTable(){
   Object.keys(byMonth).sort().reverse().forEach(mk=>{
     const rows = byMonth[mk];
     const avg = (key)=>{
-      const vals = rows.map(r=>r[key]).filter(v=>v!=null);
+      const vals = rows.map(r=>statVal(r,key)).filter(v=>v!=null);
       if(!vals.length) return null;
       return Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*100)/100;
     };
     const core = avg('core'), nonCore = avg('nonCore'), prod = avg('prod'), idle = avg('idle'), calls = avg('calls');
-    const cphVals = rows.map(r=>r.calls!=null ? r.calls/3 : null).filter(v=>v!=null);
+    const cphVals = rows.map(r=>statVal(r,'calls')!=null ? r.calls/3 : null).filter(v=>v!=null);
     const cph = cphVals.length ? Math.round((cphVals.reduce((a,b)=>a+b,0)/cphVals.length)*100)/100 : null;
     const [y,m] = mk.split("-");
     const label = new Date(Number(y), Number(m)-1, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
@@ -1781,16 +1819,19 @@ function buildWeeklyExport(fromDate, toDate){
       // real spreadsheet's cells work -- text instead of a number) when
       // there are no actual stats entered for the day. If real stats were
       // also entered alongside the note, the numbers export as normal.
-      const hasStats = r.core!=null || r.nonCore!=null || r.prod!=null || r.idle!=null || r.calls!=null;
+      const hasStats = STAT_KEYS.some(k=>statVal(r,k)!=null);
       if(r.note && !hasStats){
         return [excelDate(r.date), excelDate(r.date), r.note, "", "", "", "", ""].join("\t");
       }
+      // stats the note replaces export as the note's text (like the real sheet's text-instead-of-number
+      // cells), so the workbook's own averages skip them too
+      const t = k => statExcluded(r,k) ? r.note : null;
       return [
         excelDate(r.date), excelDate(r.date),
-        excelFraction(r.core), excelFraction(r.nonCore), excelFraction(r.prod),
-        excelTimeFromMinutes(r.idle),
-        r.calls??"",
-        r.calls!=null ? (r.calls/3).toFixed(2) : ""
+        t('core') ?? excelFraction(r.core), t('nonCore') ?? excelFraction(r.nonCore), t('prod') ?? excelFraction(r.prod),
+        t('idle') ?? excelTimeFromMinutes(r.idle),
+        t('calls') ?? (r.calls ?? ""),
+        t('calls') ?? (r.calls!=null ? (r.calls/3).toFixed(2) : "")
       ].join("\t");
     }).join("\n");
 }

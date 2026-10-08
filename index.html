@@ -731,7 +731,23 @@
         <input type="hidden" id="ws_idle"></div>
       <div class="field"><label>Calls (auto from Calls log, editable)</label><input type="number" id="ws_calls"></div>
     </div>
-    <div class="field"><label>Note instead <span class="muted">(e.g. OUT OF OFFICE, QPM BROKE, QUEUE CLOSED -- overrides the stat fields above)</span></label><input type="text" id="ws_note" placeholder="Leave blank for a normal stats day"></div>
+    <div class="field"><label>Note instead <span class="muted">(e.g. OUT OF OFFICE, QPM BROKE, QUEUE CLOSED)</span></label><input type="text" id="ws_note" placeholder="Leave blank for a normal stats day"></div>
+    <div class="excl-box" id="ws_excl_box" hidden>
+      <div class="excl-q">Which stats does this note replace? <span class="muted">Ticked stats are left out of the weekly and monthly averages for this day.</span></div>
+      <div class="excl-chips">
+        <label class="chip"><input type="checkbox" data-excl="core"> Core util</label>
+        <label class="chip"><input type="checkbox" data-excl="nonCore"> Non-core</label>
+        <label class="chip"><input type="checkbox" data-excl="prod"> Productivity</label>
+        <label class="chip"><input type="checkbox" data-excl="idle"> Idle time</label>
+        <label class="chip"><input type="checkbox" data-excl="calls"> Calls</label>
+      </div>
+      <div class="excl-presets">
+        <button type="button" class="btn small ghost" data-excl-preset="all">All stats</button>
+        <button type="button" class="btn small ghost" data-excl-preset="calls">Calls only</button>
+        <button type="button" class="btn small ghost" data-excl-preset="system">System stats (not calls)</button>
+        <button type="button" class="btn small ghost" data-excl-preset="none">None — just a note</button>
+      </div>
+    </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn primary" id="ws_add">Save Day</button>
       <button class="btn ghost" id="ws_cancel">Cancel / New Entry</button>
