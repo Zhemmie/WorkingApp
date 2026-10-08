@@ -1139,9 +1139,12 @@ function refreshCalls(){
   updateWeekSummary();
   document.getElementById('callsToday').textContent = getTodayCalls();
   document.getElementById('ip_callsToday').textContent = getTodayCalls();
-  document.getElementById('callStart').value = DATA.callSettings.callStart || "";
-  document.getElementById('quotaPerDay').value = DATA.callSettings.quotaPerDay;
-  document.getElementById('quotaDays').value = DATA.callSettings.quotaDays;
+  // This runs every second -- never overwrite a field the user is in the middle of editing
+  // (a time box only has a value once the whole time is typed, so it would be reset mid-edit)
+  const syncField = (id, v)=>{ const el = document.getElementById(id); if(el!==document.activeElement && el.value!==String(v)) el.value = v; };
+  syncField('callStart', DATA.callSettings.callStart || "");
+  syncField('quotaPerDay', DATA.callSettings.quotaPerDay);
+  syncField('quotaDays', DATA.callSettings.quotaDays);
 
   // calls/hour today
   const startM = parseHM(DATA.callSettings.callStart);
