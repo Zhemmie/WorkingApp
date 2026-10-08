@@ -93,7 +93,7 @@
   }
   function notify(msg){
     if(typeof Notification !== 'undefined' && Notification.permission === 'granted'){
-      try{ new Notification('Collections Workbench', {body: msg}); }catch(e){}
+      try{ new Notification(document.documentElement.getAttribute('data-mode') === 'stealth' ? 'Microsoft Excel' : 'Collections Workbench', {body: msg}); }catch(e){}
     }
   }
 

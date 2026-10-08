@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Collections Workbench</title>
-<link rel="icon" href="app_icon.ico">
+<link id="favicon" rel="icon" href="app_icon.ico">
 <script>
 /* pick the LCARS theme before first paint: padd | lowerdecks | voyager | sheet */
 (function(){
@@ -13,10 +13,15 @@
   if(['padd','lowerdecks','voyager','sheet'].indexOf(t)<0) t='padd';
   document.documentElement.setAttribute('data-lcars', t);
   /* the spreadsheet theme re-colours the PADD frame, so it shares that stylesheet */
-  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+(t==='sheet'?'padd':t)+'.css">');
+  /* stealth mode (looks like an Excel workbook) leaves the LCARS stylesheet switched off until you go back */
+  var stealth=false;
+  try{ stealth = localStorage.getItem('workbench_mode')==='stealth'; }catch(e){}
+  if(stealth){ document.documentElement.setAttribute('data-mode','stealth'); document.title='Super_Mega_SpreadSheet.xlsm - Excel'; }
+  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+(t==='sheet'?'padd':t)+'.css"'+(stealth?' disabled':'')+'>');
 })();
 </script>
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
+<link rel="stylesheet" type="text/css" href="assets/app-stealth.css">
 </head>
 <body>
 <div class="wrap-all">
@@ -109,6 +114,7 @@
 			</div>
 			<div class="sidebar-nav" id="themeNav">
 				<button type="button" id="soundBtn" title="Mute or unmute all sounds" aria-pressed="false"><span>Sound<br><span id="soundState">On</span></span></button>
+				<button type="button" id="stealthBtn" title="Switch to stealth mode (Ctrl+Shift+X)"><span>Stealth<br>Mode</span></button>
 				<button type="button" id="themeBtn" title="Change LCARS theme"><span>Theme<br><span id="themeName"></span></span></button>
 			</div>
 		</div>
@@ -891,5 +897,6 @@
 <script src="js/lcars-sound.js"></script>
 <script src="js/lcars-alerts.js"></script>
 <script src="js/lcars-features.js"></script>
+<script src="js/lcars-stealth.js"></script>
 </body>
 </html>
