@@ -720,7 +720,15 @@
       <div class="field"><label>Core Utilization (%)</label><input type="number" step="0.01" id="ws_core"></div>
       <div class="field"><label>Non-Core Task (%)</label><input type="number" step="0.01" id="ws_noncore"></div>
       <div class="field"><label>Productivity (%)</label><input type="number" step="0.01" id="ws_prod"></div>
-      <div class="field"><label>Idle Time <span class="muted">(minutes, or hh:mm:ss)</span></label><input type="text" id="ws_idle" placeholder="e.g. 7.5 or 07:13"></div>
+      <div class="field"><label>Idle Time <span class="muted">(HH : MM : SS — Tab to move along)</span></label>
+        <div class="hms" id="ws_idle_hms">
+          <input type="text" inputmode="numeric" maxlength="2" placeholder="HH" aria-label="Idle hours" data-hms="h">
+          <span>:</span>
+          <input type="text" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Idle minutes" data-hms="m">
+          <span>:</span>
+          <input type="text" inputmode="numeric" maxlength="2" placeholder="SS" aria-label="Idle seconds" data-hms="s">
+        </div>
+        <input type="hidden" id="ws_idle"></div>
       <div class="field"><label>Calls (auto from Calls log, editable)</label><input type="number" id="ws_calls"></div>
     </div>
     <div class="field"><label>Note instead <span class="muted">(e.g. OUT OF OFFICE, QPM BROKE, QUEUE CLOSED -- overrides the stat fields above)</span></label><input type="text" id="ws_note" placeholder="Leave blank for a normal stats day"></div>

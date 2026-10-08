@@ -711,3 +711,8 @@ input[type=datetime-local]{ width:100%; padding:8px 10px; border:2px solid var(-
 .modal-card .tpl-group{ font-size:.9rem; }
 input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000; color:var(--ui-text); font-size:.85rem; font-family:inherit; }
 :root[data-lcars="sheet"] input[type=month]{ background:#fff0bd; color:#1b1d2a; border-color:#d8b44a; color-scheme:light; }
+
+/* Idle time: HH : MM : SS boxes */
+.hms{ display:flex; align-items:center; gap:6px; }
+.hms input{ width:3.4rem !important; flex:0 0 3.4rem; text-align:center; padding:8px 4px; font-family:var(--mono); font-size:1rem; }
+.hms span{ font-weight:800; color:var(--ui-muted); }

@@ -230,4 +230,49 @@
   $('snap_go').addEventListener('click', buildSnapshot);
   $('snap_copy').addEventListener('click', ()=>{ if(!$('snap_out').value) buildSnapshot(); copyText($('snap_out').value); });
   $('snap_month').addEventListener('change', buildSnapshot);
+
+  /* ================= IDLE TIME: HH : MM : SS boxes ================= */
+  (function(){
+    const hidden = $('ws_idle'), box = $('ws_idle_hms');
+    if(!hidden || !box) return;
+    const segs = {h: box.querySelector('[data-hms="h"]'), m: box.querySelector('[data-hms="m"]'), s: box.querySelector('[data-hms="s"]')};
+    const order = [segs.h, segs.m, segs.s];
+    const pad = n => String(n).padStart(2, '0');
+    const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+    // the app reads/writes #ws_idle as decimal minutes or "h:mm:ss" -- keep that contract, mirror it into the boxes
+    function show(v){
+      v = (v == null ? '' : String(v)).trim();
+      if(v === ''){ order.forEach(i=>i.value = ''); return; }
+      let secs;
+      if(v.includes(':')){ const p = v.split(':').map(x=>Number(x) || 0); while(p.length < 3) p.unshift(0); secs = Math.round(p[0]*3600 + p[1]*60 + p[2]); }
+      else secs = Math.round((Number(v) || 0) * 60);
+      segs.h.value = pad(Math.floor(secs / 3600)); segs.m.value = pad(Math.floor(secs % 3600 / 60)); segs.s.value = pad(secs % 60);
+    }
+    Object.defineProperty(hidden, 'value', {
+      get(){ return proto.get.call(hidden); },
+      set(v){ proto.set.call(hidden, v); show(v); }
+    });
+    function push(){
+      const h = segs.h.value, m = segs.m.value, s = segs.s.value;
+      const v = (h === '' && m === '' && s === '') ? '' : (Number(h) || 0) + ':' + pad(Math.min(59, Number(m) || 0)) + ':' + pad(Math.min(59, Number(s) || 0));
+      proto.set.call(hidden, v);
+      hidden.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    order.forEach((inp, i)=>{
+      inp.addEventListener('focus', ()=>inp.select());
+      inp.addEventListener('input', ()=>{
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 2);
+        if(i > 0 && Number(inp.value) > 59) inp.value = '59';
+        push();
+        if(inp.value.length === 2 && i < 2) { order[i + 1].focus(); }       // two digits typed -> on to the next box
+      });
+      inp.addEventListener('blur', ()=>{ if(inp.value !== '' ) inp.value = pad(inp.value); });
+      inp.addEventListener('keydown', e=>{
+        if(e.key === 'Backspace' && inp.value === '' && i > 0){ e.preventDefault(); order[i - 1].focus(); }
+        if(e.key === ':' || e.key === '.' || e.key === ',' ){ e.preventDefault(); if(i < 2) order[i + 1].focus(); }
+      });
+    });
+    show(hidden.value);
+  })();
 })();
