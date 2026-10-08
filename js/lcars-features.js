@@ -109,12 +109,6 @@
 
   /* ================= END-OF-DAY WRAP-UP ================= */
   function tile(num, lbl){ return '<div class="stat"><div class="num">' + esc(num) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'; }
-  // stats are only published for the day before, so the wrap-up checks the previous working day's stats instead
-  function previousWorkday(){
-    let d = addDays(todayStr(), -1);
-    while([0, 6].includes(new Date(d + 'T12:00:00').getDay())) d = addDays(d, -1);
-    return d;
-  }
   function openWrapUp(){
     const {worked} = readTodayState();
     $('wrapStats').innerHTML =

@@ -1435,7 +1435,14 @@ document.querySelector('#ipOptionsTable tbody').addEventListener('click', e=>{
 });
 
 /* ================= WEEKLY / MONTHLY STATS TAB ================= */
-document.getElementById('ws_date').value = todayISO();
+// Stats are only published for the day before, so the daily-stats form opens on the previous
+// weekday (Friday when it's Monday or the weekend), not on today.
+function previousWorkday(){
+  const d = new Date();
+  do { d.setDate(d.getDate()-1); } while(d.getDay()===0 || d.getDay()===6);
+  return toISODateLocal(d);
+}
+document.getElementById('ws_date').value = previousWorkday();
 document.getElementById('ws_calls').placeholder = "auto";
 
 // Loads whatever's already saved for a date into the form, so picking a past
@@ -1452,14 +1459,15 @@ function loadWeeklyDateIntoForm(date){
   document.getElementById('ws_note').value = entry && entry.note ? entry.note : "";
 }
 document.getElementById('ws_date').addEventListener('change', ()=> loadWeeklyDateIntoForm(document.getElementById('ws_date').value));
+loadWeeklyDateIntoForm(document.getElementById('ws_date').value);
 
 function clearWeeklyForm(){
   ['ws_core','ws_noncore','ws_prod','ws_idle','ws_calls','ws_note'].forEach(id=> document.getElementById(id).value = "");
 }
 document.getElementById('ws_cancel').addEventListener('click', ()=>{
   clearTimeout(wsAutosaveTimer);
-  document.getElementById('ws_date').value = todayISO();
-  loadWeeklyDateIntoForm(todayISO());
+  document.getElementById('ws_date').value = previousWorkday();
+  loadWeeklyDateIntoForm(previousWorkday());
 });
 
 function saveWeeklyDay(silent){
