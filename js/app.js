@@ -1590,6 +1590,14 @@ function renderMonthlyTable(){
     byMonth[mk] = byMonth[mk] || [];
     byMonth[mk].push(r);
   });
+  // Total calls come straight from the Calls log, so a month shows up here even if it has no weekly stats
+  const callTotals = {}, callDays = {};
+  DATA.calls.forEach(r=>{
+    const mk = monthKey(r.date);
+    callTotals[mk] = (callTotals[mk]||0) + (r.count||0);
+    callDays[mk] = (callDays[mk]||0) + 1;
+    byMonth[mk] = byMonth[mk] || [];
+  });
   Object.keys(byMonth).sort().reverse().forEach(mk=>{
     const rows = byMonth[mk];
     const avg = (key)=>{
@@ -1597,13 +1605,17 @@ function renderMonthlyTable(){
       if(!vals.length) return null;
       return Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*100)/100;
     };
-    const core = avg('core'), nonCore = avg('nonCore'), prod = avg('prod'), idle = avg('idle'), calls = avg('calls');
+    const core = avg('core'), nonCore = avg('nonCore'), prod = avg('prod'), idle = avg('idle');
+    let calls = avg('calls');
+    // no weekly stats for the month -> fall back to the Calls log's own per-day average
+    if(calls===null && callDays[mk]) calls = Math.round((callTotals[mk]/callDays[mk])*100)/100;
     const cphVals = rows.map(r=>statVal(r,'calls')!=null ? r.calls/3 : null).filter(v=>v!=null);
     const cph = cphVals.length ? Math.round((cphVals.reduce((a,b)=>a+b,0)/cphVals.length)*100)/100 : null;
     const [y,m] = mk.split("-");
     const label = new Date(Number(y), Number(m)-1, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
+    const total = callDays[mk] ? callTotals[mk] : null;
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${label}</td><td class="right">${core!=null?core+"%":"—"}</td><td class="right">${nonCore!=null?nonCore+"%":"—"}</td><td class="right">${prod!=null?prod+"%":"—"}</td><td class="right">${idle!=null?idle+"m":"—"}</td><td class="right">${calls!=null?calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td>`;
+    tr.innerHTML = `<td>${label}</td><td class="right"><b>${total!=null?total.toLocaleString():"—"}</b></td><td class="right">${callDays[mk]||"—"}</td><td class="right">${core!=null?core+"%":"—"}</td><td class="right">${nonCore!=null?nonCore+"%":"—"}</td><td class="right">${prod!=null?prod+"%":"—"}</td><td class="right">${idle!=null?idle+"m":"—"}</td><td class="right">${calls!=null?calls:"—"}</td><td class="right">${cph!=null?cph:"—"}</td>`;
     tbody.appendChild(tr);
   });
 }
