@@ -4,7 +4,6 @@
    message bars, the window title/favicon change, and the sheet tabs are the navigation.
    Nothing is duplicated: every control proxies to the real one, so all features keep working. */
 (function(){
-  const KEY = 'workbench_mode';
   const root = document.documentElement;
   const $ = id => document.getElementById(id);
   const LCARS_TITLE = 'Collections Workbench';
@@ -52,29 +51,13 @@
   wrapAll.insertBefore(cols, wrapAll.firstChild);
   document.body.appendChild(bottom);
 
-  /* ---------- mode switch ---------- */
+  /* ---------- mode switch (the manager in lcars-modes.js owns the mode) ---------- */
   const isStealth = () => root.getAttribute('data-mode') === 'stealth';
-  function setMode(stealth){
-    if(stealth) root.setAttribute('data-mode', 'stealth'); else root.removeAttribute('data-mode');
-    try{ localStorage.setItem(KEY, stealth ? 'stealth' : 'lcars'); }catch(e){}
-    const link = $('lcarsTheme'); if(link) link.disabled = stealth;
-    document.title = stealth ? STEALTH_TITLE : LCARS_TITLE;
-    const fav = $('favicon'); if(fav) fav.setAttribute('href', stealth ? FAV_STEALTH : FAV_LCARS);
-    if(stealth && window.LCARSSound){ /* silent: LCARSSound.play() checks the mode */ }
-    window.scrollTo(0, 0);
-    paint(); buildRows();
-    // the ticker measures its width, so re-measure once the new styles are in
-    setTimeout(()=>{ if(typeof lastTickerSignature !== 'undefined') lastTickerSignature = null; if(typeof refreshTickerBanner === 'function') refreshTickerBanner(); buildRows(); }, 300);
-  }
-  const toggle = () => setMode(!isStealth());
-  window.LCARSStealth = {toggle, set:setMode, isOn:isStealth};
-  if(isStealth()){ const fav = $('favicon'); if(fav) fav.setAttribute('href', FAV_STEALTH); }
+  window.LCARSStealth = {toggle: ()=>LCARSModes.toggleStealth(), isOn: isStealth};
+  LCARSModes.onChange(m=>{ if(m === 'stealth'){ window.scrollTo(0, 0); paint(); buildRows(); } });
 
-  $('stealthBtn').addEventListener('click', toggle);
-  $('stBack').addEventListener('click', toggle);
-  document.addEventListener('keydown', e=>{
-    if(e.ctrlKey && e.shiftKey && (e.key === 'X' || e.key === 'x')){ e.preventDefault(); toggle(); }
-  });
+  $('stealthBtn').addEventListener('click', ()=>LCARSModes.set('stealth'));
+  $('stBack').addEventListener('click', ()=>LCARSModes.toggleStealth());
 
   /* ---------- sheet tabs = the app's tabs; ribbon buttons proxy to the real ones ---------- */
   bottom.addEventListener('click', e=>{

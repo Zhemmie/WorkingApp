@@ -19,7 +19,7 @@
   try{ muted = localStorage.getItem(KEY) === '1'; }catch(e){}
 
   function play(name, opts){
-    if(muted || !audio[name] || document.documentElement.getAttribute('data-mode') === 'stealth') return;   // stealth mode is always silent
+    if(muted || !audio[name] || document.documentElement.hasAttribute('data-mode')) return;   // Pro and Stealth modes are always silent
     try{
       const a = audio[name].cloneNode();          // clone so quick presses overlap instead of cutting off
       a.volume = Math.min(1, ((opts && opts.volume) || VOLUME[name] || .6) * MASTER);

@@ -14,14 +14,19 @@
   document.documentElement.setAttribute('data-lcars', t);
   /* the spreadsheet theme re-colours the PADD frame, so it shares that stylesheet */
   /* stealth mode (looks like an Excel workbook) leaves the LCARS stylesheet switched off until you go back */
-  var stealth=false;
-  try{ stealth = localStorage.getItem('workbench_mode')==='stealth'; }catch(e){}
-  if(stealth){ document.documentElement.setAttribute('data-mode','stealth'); document.title='Super_Mega_SpreadSheet.xlsm - Excel'; }
-  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+(t==='sheet'?'padd':t)+'.css"'+(stealth?' disabled':'')+'>');
+  var mode='lcars';
+  try{ mode = localStorage.getItem('workbench_mode')||'lcars'; }catch(e){}
+  if(mode!=='pro' && mode!=='stealth') mode='lcars';
+  var off = mode!=='lcars';
+  if(off){ document.documentElement.setAttribute('data-mode',mode); }
+  if(mode==='stealth'){ document.title='Super_Mega_SpreadSheet.xlsm - Excel'; }
+  try{ if(mode==='pro' && localStorage.getItem('workbench_pro_scheme')==='dark') document.documentElement.setAttribute('data-pro','dark'); }catch(e){}
+  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+(t==='sheet'?'padd':t)+'.css"'+(off?' disabled':'')+'>');
 })();
 </script>
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
 <link rel="stylesheet" type="text/css" href="assets/app-stealth.css">
+<link rel="stylesheet" type="text/css" href="assets/app-pro.css">
 </head>
 <body>
 <div class="wrap-all">
@@ -114,6 +119,7 @@
 			</div>
 			<div class="sidebar-nav" id="themeNav">
 				<button type="button" id="soundBtn" title="Mute or unmute all sounds" aria-pressed="false"><span>Sound<br><span id="soundState">On</span></span></button>
+				<button type="button" id="proBtn" title="Switch to Pro mode (Ctrl+Shift+M cycles modes)"><span>Pro<br>Mode</span></button>
 				<button type="button" id="stealthBtn" title="Switch to stealth mode (Ctrl+Shift+X)"><span>Stealth<br>Mode</span></button>
 				<button type="button" id="themeBtn" title="Change LCARS theme"><span>Theme<br><span id="themeName"></span></span></button>
 			</div>
@@ -882,6 +888,8 @@
 <script src="js/lcars-sound.js"></script>
 <script src="js/lcars-alerts.js"></script>
 <script src="js/lcars-features.js"></script>
+<script src="js/lcars-modes.js"></script>
 <script src="js/lcars-stealth.js"></script>
+<script src="js/lcars-pro.js"></script>
 </body>
 </html>
