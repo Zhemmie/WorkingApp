@@ -1868,7 +1868,7 @@ document.getElementById('importFile').addEventListener('change', (e)=>{
       const parsed = JSON.parse(reader.result);
       DATA = Object.assign(loadData(), parsed);
       save(); applyTheme(); refreshAll();
-      if(window.LcarsCustom) window.LcarsCustom.reload();
+      if(window.WorkbenchThemes) window.WorkbenchThemes.reload();
       toast("Backup restored");
     }catch(err){ toast("Invalid backup file"); }
   };

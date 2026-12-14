@@ -1,0 +1,235 @@
+/* ===================================================================
+   Themes you can recolour (picked from the Theme button's popup).
+
+   js/workbench-themes.js writes the current theme's eleven colours onto
+   <html> as --cx-frame, --cx-nav2, --cx-active, --cx-accent, --cx-heading,
+   --cx-label, --cx-text, --cx-button, --cx-alert, --cx-bg, --cx-panel,
+   plus a black-or-white text partner for the bright ones (--cx-on-*).
+
+   An LCARS theme gets <html data-cx> when it is drawn from those colours:
+   always for Spreadsheet and Slate, and for PADD / Lower Decks / Voyager
+   once you have changed any of their colours ("Reset to original" removes
+   it again, so their hand-made looks come back exactly).  data-vendor says
+   which frame stylesheet is underneath.  LCARS mode only: Pro and Stealth
+   set data-mode, and sci-fi looks style themselves from the same --cx-*.
+   =================================================================== */
+:root[data-cx]:not([data-mode]){
+  /* frame and nav, in the names every LCARS frame stylesheet uses */
+  --left-frame-top-color: var(--cx-frame); --left-frame-color: var(--cx-frame);
+  --corner-color-top: var(--cx-frame); --corner-color-bottom: var(--cx-frame);
+  --panel-1-color: var(--cx-frame); --panel-2-color: var(--cx-nav2); --panel-3-color: var(--cx-frame);
+  --panel-4-color: var(--cx-nav2); --panel-5-color: var(--cx-accent); --panel-6-color: var(--cx-frame);
+  --panel-7-color: var(--cx-frame); --panel-8-color: var(--cx-nav2); --panel-10-color: var(--cx-frame);
+  --panel-top-button-color: var(--cx-nav2);
+  --bar-1-color: var(--cx-frame); --bar-2-color: var(--cx-nav2); --bar-3-color: var(--cx-accent);
+  --bar-4-color: var(--cx-frame); --bar-5-color: var(--cx-nav2); --bar-6-color: var(--cx-active);
+  --bar-7-color: var(--cx-nav2); --bar-8-color: var(--cx-accent); --bar-9-color: var(--cx-frame);
+  --bar-10-color: var(--cx-nav2);
+  --bar-cut-out-top-color: var(--cx-frame); --bar-cut-out-bottom-color: var(--cx-frame);
+  --nav-1-color: var(--cx-frame); --nav-2-color: var(--cx-nav2); --nav-3-color: var(--cx-accent); --nav-4-color: var(--cx-frame);
+  --button-color: var(--cx-button); --button-color-sidebar: var(--cx-frame);
+  --lcars-bar-color: var(--cx-frame); --lcars-bar-start-color: var(--cx-nav2); --lcars-bar-end-color: var(--cx-nav2);
+  --lcars-bar-text-color: var(--cx-label);
+  --blockhead-color: var(--cx-accent); --data-cascade-color: var(--cx-label);
+  --font-color: var(--cx-text); --light-color: var(--cx-text); --title-color: var(--cx-heading);
+  --primary-color: var(--cx-frame); --secondary-color: var(--cx-nav2); --accent-color: var(--cx-accent);
+  --link-color: var(--cx-accent); --code-color: var(--cx-accent); --image-border-color: var(--cx-frame);
+  --banner-color: var(--cx-heading);
+  --h1-color: var(--cx-heading); --h2-color: var(--cx-heading); --h3-color: var(--cx-heading); --h4-color: var(--cx-heading);
+  /* the PADD frame also paints a few things straight from its palette names */
+  --alpha-blue: var(--cx-frame); --night-rain: var(--cx-frame); --beta-blue: var(--cx-nav2);
+  --radioactive: var(--cx-nav2); --arctic-ice: var(--cx-accent); --arctic-snow: var(--cx-active);
+  --night-cloud: var(--cx-panel); --starship-white: var(--cx-text); --sunset-red: var(--cx-alert);
+
+  /* the app's own colour names (assets/app-lcars.css) */
+  --ui-accent: var(--cx-accent);
+  --ui-accent2: var(--cx-heading);
+  --ui-muted: var(--cx-label);
+  --ui-label: var(--cx-label);
+  --ui-ok: var(--cx-accent);
+  --ui-text: var(--cx-text);
+  --ui-danger: var(--cx-alert);
+  --ui-on-danger: var(--cx-on-alert);
+  --ui-btn: var(--cx-button);
+  --ui-border: color-mix(in srgb, var(--cx-label) 45%, var(--cx-panel));
+  --ui-bar: color-mix(in srgb, var(--cx-panel) 80%, var(--cx-frame));
+  --ui-card: var(--cx-panel);
+  --ui-soft: color-mix(in srgb, var(--cx-panel) 85%, #fff);
+  --ui-cap1: var(--cx-frame); --ui-cap2: var(--cx-nav2);
+  --ui-nav1: var(--cx-frame); --ui-nav2: var(--cx-nav2); --ui-nav3: var(--cx-frame); --ui-navlast: var(--cx-frame);
+  --ui-active: var(--cx-active);
+}
+
+/* the frame stylesheets' animations and a few rules use their palette names directly */
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]){
+  --butter: var(--cx-text); --daybreak: var(--cx-text); --harvestgold: var(--cx-nav2); --honey: var(--cx-heading);
+  --october-sunset: var(--cx-frame); --orange: var(--cx-nav2); --pumpkin-pie: var(--cx-frame);
+}
+:root[data-cx][data-vendor="voyager"]:not([data-mode]){
+  --andorian-blue: var(--cx-accent); --autumn-leaves: var(--cx-nav2); --command-gold: var(--cx-active);
+  --flat-dark-earth: var(--cx-nav2); --frost: var(--cx-accent); --frozen-pond: var(--cx-text); --green-apple: var(--cx-accent);
+  --luna: var(--cx-label); --pewter: var(--cx-frame); --pumpkin-seed: var(--cx-nav2); --red-alert: var(--cx-alert);
+  --rust: var(--cx-alert); --salmon: var(--cx-alert); --science-blue: var(--cx-accent); --silver: var(--cx-frame);
+  --sky: var(--cx-label); --smoke: var(--cx-panel);
+}
+
+/* page background, and the black cut-outs in each frame that have to match it */
+:root[data-cx]:not([data-mode]), :root[data-cx]:not([data-mode]) body{ background-color: var(--cx-bg); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .right-frame-top::before{ background:linear-gradient(to top right, var(--corner-color-top) 50%, var(--cx-bg) 50%); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .right-frame-top::after,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-4::after,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-9::after,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .flatside-button-wrapper button::before,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .flatside-button::before,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .right-frame::after,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .floor-heading > *,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .lcars-text-bar::before,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .lcars-text-bar::after,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .imgf-block-3,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .imgf-block-5,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .headtrim,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .baseboard{ background-color:var(--cx-bg); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-1,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-2,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-3,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-4,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-6,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-7,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-8,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .bar-9,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .imgf-block-1,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .imgf-block-2{ border-right-color:var(--cx-bg); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .panel-3,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .panel-4,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .panel-5,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .panel-6,
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .panel-1{ border-bottom-color:var(--cx-bg); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .panel-7{ border-top-color:var(--cx-bg); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .right-frame::before{ background:linear-gradient(to bottom right, var(--corner-color-bottom) 50%, var(--cx-bg) 50%); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .lcars-bar::after{ border-right-color:var(--cx-bg); border-left-color:var(--cx-bg); }
+:root[data-cx][data-vendor="padd"]:not([data-mode]) .imgf-block-4{ border-left-color:var(--cx-bg); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .left-frame::before,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .right-frame-top::after,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-4::after,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-9::after,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .flatside-button-wrapper button::before,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .flatside-button::before,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .right-frame::after,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .floor-heading > *,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .lcars-text-bar::before,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .lcars-text-bar::after,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .imgf-block-3,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .imgf-block-5,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .headtrim,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .baseboard{ background-color:var(--cx-bg); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .right-frame-top::before{ background:linear-gradient(to top right, var(--corner-color-top) 50%, var(--cx-bg) 50%); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-1,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-2,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-3,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-6,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-7,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-8,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .imgf-block-1,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .imgf-block-2{ border-right-color:var(--cx-bg); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-5,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .bar-10,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .imgf-block-4{ border-left-color:var(--cx-bg); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .panel-3,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .panel-4,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .panel-5,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .panel-6,
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .panel-1{ border-bottom-color:var(--cx-bg); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .panel-7{ border-top-color:var(--cx-bg); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .right-frame::before{ background:linear-gradient(to bottom right, var(--corner-color-bottom) 50%, var(--cx-bg) 50%); }
+:root[data-cx][data-vendor="lowerdecks"]:not([data-mode]) .lcars-bar::after{ border-right-color:var(--cx-bg); border-left-color:var(--cx-bg); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .right-frame-top::before{ background:linear-gradient(to top right, var(--corner-color-top) 50%, var(--cx-bg) 50%); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .right-frame-top::after,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-4::after,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-9::after,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .flatside-button-wrapper button::before,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .flatside-button::before,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .right-frame::after,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .floor-heading > *,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .lcars-text-bar::before,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .lcars-text-bar::after,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .imgf-block-3,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .imgf-block-5,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .headtrim,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .baseboard{ background-color:var(--cx-bg); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-1,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-2,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-3,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-6,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-7,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-8,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .imgf-block-1,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .imgf-block-2{ border-right-color:var(--cx-bg); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-4,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .bar-9,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .imgf-block-4{ border-left-color:var(--cx-bg); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .panel-3,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .panel-5,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .panel-6,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .panel-7,
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .panel-8{ border-bottom-color:var(--cx-bg); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .panel-7{ border-top-color:var(--cx-bg); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .right-frame::before{ background:linear-gradient(to bottom right, var(--corner-color-bottom) 50%, var(--cx-bg) 50%); }
+:root[data-cx][data-vendor="voyager"]:not([data-mode]) .lcars-bar::after{ border-right-color:var(--cx-bg); border-left-color:var(--cx-bg); }
+
+
+/* text on the frame and nav stays readable whatever colour sits behind it */
+:root[data-cx]:not([data-mode]) .left-frame-top, :root[data-cx]:not([data-mode]) .left-frame,
+:root[data-cx]:not([data-mode]) .panel-1, :root[data-cx]:not([data-mode]) .panel-2, :root[data-cx]:not([data-mode]) .panel-3,
+:root[data-cx]:not([data-mode]) #tabNav button:nth-child(3n+1), :root[data-cx]:not([data-mode]) #tabNav button:nth-child(3n+3), :root[data-cx]:not([data-mode]) #tabNav button:last-child,
+:root[data-cx]:not([data-mode]) nav .nav-1, :root[data-cx]:not([data-mode]) nav .nav-4{ color: var(--cx-on-frame); }
+:root[data-cx]:not([data-mode]) #tabNav button:nth-child(3n+2), :root[data-cx]:not([data-mode]) #themeNav button, :root[data-cx]:not([data-mode]) nav .nav-2{ color: var(--cx-on-nav2); }
+:root[data-cx]:not([data-mode]) nav .nav-3{ color: var(--cx-on-accent); }
+:root[data-cx]:not([data-mode]) #tabNav button.active{ color: var(--cx-on-active); }
+
+/* fields, notes and chips sit on the page background */
+:root[data-cx]:not([data-mode]) input, :root[data-cx]:not([data-mode]) select, :root[data-cx]:not([data-mode]) textarea, :root[data-cx]:not([data-mode]) .hms, :root[data-cx]:not([data-mode]) .note-box,
+:root[data-cx]:not([data-mode]) .sch-item, :root[data-cx]:not([data-mode]) .icon-btn, :root[data-cx]:not([data-mode]) .chip{ background-color: var(--cx-bg); color: var(--cx-text); }
+:root[data-cx]:not([data-mode]) .note-box.pending{ color: var(--cx-label); }
+:root[data-cx]:not([data-mode]) .chip:has(input:checked){ background: var(--cx-accent); color: var(--cx-on-accent); }
+:root[data-cx]:not([data-mode]) input[type=checkbox], :root[data-cx]:not([data-mode]) input[type=radio], :root[data-cx]:not([data-mode]) input[type=color]{ background-color: transparent; }
+
+/* buttons */
+:root[data-cx]:not([data-mode]) .btn:not(.ghost):not(.primary):not(.danger):not(.clear-all){ color: var(--cx-on-button); }
+:root[data-cx]:not([data-mode]) .btn.ghost:hover{ color: var(--cx-on-label); }
+:root[data-cx]:not([data-mode]) .btn.primary, :root[data-cx]:not([data-mode]) .wrap-btn{ color: var(--cx-on-accent); }
+:root[data-cx]:not([data-mode]) .btn.danger{ color: var(--cx-on-alert); }
+:root[data-cx]:not([data-mode]) .note-head .btn.small{ background: var(--cx-button); color: var(--cx-on-button); }
+:root[data-cx]:not([data-mode]) .subtabs button.active{ color: var(--cx-on-accent); }
+:root[data-cx]:not([data-mode]) .tag.ok{ color: var(--cx-on-accent); }
+
+/* ---- the Theme popup: pick a theme, or change its colours ---- */
+.th-card{ max-width:640px; }
+.th-intro{ font-size:.85rem; margin:4px 0 12px; }
+.th-group{ margin:12px 0 6px; font-size:.8rem; letter-spacing:.12em; color:var(--ui-muted); text-transform:uppercase; }
+.th-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.th-item{ display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:2px solid var(--ui-border); border-radius:12px; background:var(--ui-soft); }
+.th-item.th-on{ border-color:var(--ui-accent); }
+.th-sw{ display:flex; height:24px; border-radius:6px; overflow:hidden; }
+.th-sw span{ flex:1 1 0; }
+.th-top{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.th-name{ font-size:1rem; color:var(--ui-text); text-transform:uppercase; }
+.th-badge{ font-size:.65rem; letter-spacing:.06em; color:var(--ui-accent); text-transform:uppercase; }
+.th-btns{ display:flex; gap:8px; }
+.th-btns .btn{ flex:1 1 0; min-height:40px; padding:6px 10px; font-size:.8rem; }
+.th-head-edit{ display:flex; align-items:center; gap:10px; }
+.th-head-edit h2{ flex:1 1 auto; }
+.cx-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 16px; }
+.cx-slot{ display:flex; align-items:center; gap:10px; margin:0; cursor:pointer; text-transform:none; letter-spacing:0; }
+.cx-slot input[type=color]{
+  flex:0 0 auto; width:44px; height:44px; padding:0; border:2px solid var(--ui-border); border-radius:10px;
+  background:transparent; cursor:pointer;
+}
+.cx-slot input[type=color]::-webkit-color-swatch-wrapper{ padding:0; }
+.cx-slot input[type=color]::-webkit-color-swatch{ border:0; border-radius:7px; }
+.cx-slot input[type=color]::-moz-color-swatch{ border:0; border-radius:7px; }
+.cx-name{ display:flex; flex-direction:column; line-height:1.2; font-size:.85rem; color:var(--ui-text); }
+.cx-name small{ font-size:.7rem; color:var(--ui-muted); font-family:var(--read-font, inherit); }
+.th-actions{ display:flex; gap:10px; margin-top:16px; }
+.th-actions .btn{ flex:1 1 0; min-height:44px; }
+.th-foot{ font-size:.75rem; margin:12px 0 0; }
+@media (max-width:480px){ .th-grid, .cx-grid{ grid-template-columns:minmax(0, 1fr); } }

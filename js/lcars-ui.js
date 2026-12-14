@@ -77,47 +77,5 @@
     copyText(parts.join('\t'));
   });
 
-  /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager -> Custom ---- */
-  const THEMES = [
-    {id:'padd',       name:'Lower Decks PADD'},
-    {id:'lowerdecks', name:'Lower Decks'},
-    {id:'voyager',    name:'Voyager'},
-    {id:'custom',     name:'Custom'}
-  ];
-  /* theme id -> vendor stylesheet (the custom theme re-colours the PADD frame) */
-  const cssFor = id => 'assets/lcars-' + (id==='custom' ? 'padd' : id) + '.css';
-  const KEY = 'workbench_lcars_theme';
-  const root = document.documentElement;
-  const link = document.getElementById('lcarsTheme');
-  const nameEl = document.getElementById('themeName');
-  const btn = document.getElementById('themeBtn');
-  const bodyWrap = document.querySelectorAll('.wrap-all > .wrap')[1];
-
-  function current(){
-    const t = root.getAttribute('data-lcars');
-    return THEMES.some(x=>x.id===t) ? t : 'padd';
-  }
-  function apply(id){
-    root.setAttribute('data-lcars', id);
-    if(link && link.getAttribute('href') !== cssFor(id)) link.setAttribute('href', cssFor(id));
-    if(nameEl) nameEl.textContent = THEMES.find(x=>x.id===id).name;
-    /* the Lower Decks demo spaces its two frames with #gap instead of a divider row */
-    if(bodyWrap){ if(id==='lowerdecks') bodyWrap.id = 'gap'; else bodyWrap.removeAttribute('id'); }
-    try{ localStorage.setItem(KEY, id); }catch(e){}
-    /* the today-bar ticker measures its width -- re-measure after the new CSS lands */
-    setTimeout(()=>{
-      if(typeof lastTickerSignature !== 'undefined'){ lastTickerSignature = null; }
-      if(typeof refreshTickerBanner === 'function') refreshTickerBanner();
-    }, 250);
-  }
-  if(btn){
-    btn.addEventListener('click', ()=>{
-      const i = THEMES.findIndex(x=>x.id===current());
-      const next = THEMES[(i+1)%THEMES.length].id;
-      apply(next);
-      /* landing on Custom opens its colour panel */
-      if(next==='custom' && window.LcarsCustom) window.LcarsCustom.open();
-    });
-  }
-  apply(current());
+  /* ---- the Theme button opens the theme popup: see js/workbench-themes.js ---- */
 })();
