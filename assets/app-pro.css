@@ -220,3 +220,66 @@ html[data-mode="pro"][data-lcars] .ip-grid .ip-calc{ grid-row:auto; }
 html[data-mode="pro"][data-lcars] .ip-grid > .card{ height:100%; }
 /* Case builder: centre the ✕ in its circle */
 html[data-mode="pro"][data-lcars] .cb-x{ display:inline-grid; place-items:center; line-height:1; }
+
+/* =================== Starship (Dec 14) ===================
+   Pro mode's own look, from the "Clean white starship" sci-fi idea. It shares the sci-fi layout (labelled sidebar,
+   brand block, shift readout under the top bar: assets/app-scifi.css) and keeps Pro's light/dark switch.
+   Soft white panels, rounded cards with a blue status dot, pill nav and buttons, calm blue accent.
+   Only plain Pro: the sci-fi looks (data-scifi) keep their own styling. */
+html[data-mode="pro"][data-lcars]:not([data-scifi]){
+  --sf-font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+  --p-bg:#eef1f5; --p-surface:#ffffff; --p-surface2:#f7f9fc; --p-soft:#eef3f9; --p-line:#dde3eb;
+  --p-text:#1d2633; --p-muted:#66768a; --p-accent:#2f7fd6; --p-accent-soft:#e6f0fb; --p-on-accent:#fff;
+  --sh-head:#1f3550; --sh-nav:#4a5a6e; --sh-field:#f7f9fc; --sh-field-line:#d9e0e9; --sh-glow:rgba(47,127,214,.18);
+  --sh-brand:linear-gradient(135deg,#f4f8fd,#e7eef8); --sh-brand-line:#dbe4ef; --sh-bg-top:#f7f9fc;
+  --p-shadow:0 1px 2px rgba(20,40,70,.06), 0 6px 18px rgba(20,40,70,.06);
+  & body{ background:linear-gradient(180deg, var(--sh-bg-top), var(--p-bg));
+    /* the shared sci-fi layout reads --cx-* colours; inside the page they follow Pro's palette, not the last LCARS theme
+       (the theme picker writes --cx-* on <html>, so they're set again here on <body>) */
+    --cx-frame:var(--p-line); --cx-nav2:var(--sh-nav); --cx-active:var(--p-accent); --cx-on-active:var(--p-on-accent);
+    --cx-accent:var(--p-accent); --cx-heading:var(--sh-head); --cx-label:var(--p-muted); --cx-text:var(--p-text);
+    --cx-button:var(--p-accent); --cx-on-button:var(--p-on-accent); --cx-alert:var(--p-danger); --cx-bg:var(--p-bg); --cx-panel:var(--p-surface); }
+  & #proSide, & #proTop{ background:var(--p-surface); }
+  & #sfStats{ background:var(--p-surface2); border-bottom:1px solid var(--p-line); }
+  & .sf-brand{ width:100%; padding:10px 12px; border-radius:14px; background:var(--sh-brand); color:var(--sh-head); font-weight:600; font-size:13px; box-shadow:inset 0 0 0 1px var(--sh-brand-line); }
+  & .sf-brand b:first-child{ font-weight:400; letter-spacing:.14em !important; text-transform:uppercase !important; font-size:10.5px; color:var(--p-accent); }
+  & .sf-brand small{ color:var(--p-muted); }
+  & .pro-link{ border-radius:999px !important; color:var(--sh-nav); font-weight:500; font-size:13px; }
+  & .pro-link:hover{ background:var(--p-soft); color:var(--p-text); }
+  & .pro-link.on{ background:var(--p-accent-soft); color:var(--p-accent); box-shadow:inset 3px 0 0 var(--p-accent); font-weight:600; }
+  & .sf-extra{ border-top:1px solid var(--p-line); }
+  & #proTop h1{ color:var(--sh-head); font-weight:600; }
+  & .pro-chip{ background:var(--p-accent-soft); color:var(--sh-head); }
+  & .pro-clock{ color:var(--sh-head); font-weight:300; }
+  & .pro-icon{ border-radius:50%; }
+  & .sf-k{ color:var(--p-muted); font-size:11px; text-transform:uppercase !important; letter-spacing:.08em !important; }
+  & .sf-v{ color:var(--sh-head); }
+  & .card, & .sub-panel.card.active{ border-radius:18px; border-color:var(--p-line); box-shadow:var(--p-shadow); }
+  & .card h2{ color:var(--sh-head); font-weight:600; }
+  & .card h2::before{ content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--p-accent); margin-right:9px; vertical-align:middle; box-shadow:0 0 0 3px var(--sh-glow); }
+  & .card-head .icon-btn{ border-color:var(--p-accent); color:var(--p-accent); border-radius:50%; }
+  & .card-head .icon-btn:hover{ background:var(--p-accent); color:var(--p-on-accent); }
+  & .card h2 code{ color:var(--p-accent); }
+  & label, & .note-head b{ font-weight:600; }
+  & input[type=text], & input[type=number], & input[type=time], & input[type=date], & input[type=month], & input[type=datetime-local], & select, & textarea, & .hms{ background:var(--sh-field); border-color:var(--sh-field-line); border-radius:10px; }
+  & .note-box, & .note-box.pending{ background:var(--sh-field); border-radius:12px; }
+  & .btn, & .btn.small{ border-radius:999px; }
+  & .note-head .btn.small, & [data-copy].btn.small{ background:var(--p-accent); color:var(--p-on-accent); }
+  & .clear-all{ border-radius:999px; border-color:color-mix(in srgb, var(--p-danger) 40%, var(--p-line)); }
+  & .today-bar{ border-radius:14px; }
+  & .stat{ background:var(--sh-field); border:1px solid var(--p-line); border-radius:14px; }
+  & .stat .num{ color:var(--sh-head); }
+  & .meter > div{ background:var(--p-accent); }
+  & .subtabs button.active{ background:var(--p-accent); color:var(--p-on-accent); border-color:var(--p-accent); }
+  & .modal-card{ border-radius:20px; }
+  & .table-wrap{ border-radius:14px; }
+  & .clear-all{ color:var(--p-danger); }
+  --ui-ok:var(--p-ok);
+}
+html[data-mode="pro"][data-lcars][data-pro="dark"]:not([data-scifi]){
+  --p-bg:#0e141c; --p-surface:#161e29; --p-surface2:#121922; --p-soft:#1c2633; --p-line:#263241;
+  --p-text:#e3eaf3; --p-muted:#8d9bad; --p-accent:#5aa2ff; --p-accent-soft:#16283f; --p-on-accent:#06121f;
+  --sh-head:#dbe7f5; --sh-nav:#a9b6c6; --sh-field:#0f161f; --sh-field-line:#2a3646; --sh-glow:rgba(90,162,255,.22);
+  --sh-brand:linear-gradient(135deg,#1b2635,#141c27); --sh-brand-line:#2a3646; --sh-bg-top:#111822;
+  --p-shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 22px rgba(0,0,0,.25);
+}

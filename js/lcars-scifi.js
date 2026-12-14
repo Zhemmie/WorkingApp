@@ -1,6 +1,6 @@
-/* Sci-fi looks: Phosphor terminal, 1970s Mission control, Neon.
+/* Sci-fi looks: Phosphor terminal, 1970s Mission control, Neon, Rainy neon noir, Synthwave grid.
    Each look is a skin over Pro mode's shell (Pro already hides the LCARS frame and restyles every tab),
-   switched on with <html data-scifi="phosphor|mission|neon"> while data-mode="pro".
+   switched on with <html data-scifi="phosphor|mission|neon|noir|synthwave"> while data-mode="pro".
    The theme picker (js/lcars-custom.js, WorkbenchThemes) owns which look is chosen and writes the colors
    as --cx-<slot> vars on <html>; assets/app-scifi.css reads them. This file registers the looks, flips Pro
    on and off with them, and adds the shift readout + a few sidebar buttons the looks show. */
@@ -16,7 +16,13 @@
       defaults:{ frame:'#2b2a26', nav2:'#e9e2cd', active:'#f0a63a', accent:'#2f7d66', heading:'#d8fff0', label:'#6fbf9f', text:'#d8fff0', button:'#7fc3a8', alert:'#d0432a', bg:'#b3ac98', panel:'#0e1a16' } },
     { id:'neon', name:'Neon',
       swatch:['#ff2bd6','#00eaff','#f3ff3a','#1a0b2c','#0a0414'],
-      defaults:{ frame:'#ff2bd6', nav2:'#00eaff', active:'#f3ff3a', accent:'#ff2bd6', heading:'#ffffff', label:'#00eaff', text:'#f2e9ff', button:'#f3ff3a', alert:'#ff3b5c', bg:'#0a0414', panel:'#160a26' } }
+      defaults:{ frame:'#ff2bd6', nav2:'#00eaff', active:'#f3ff3a', accent:'#ff2bd6', heading:'#ffffff', label:'#00eaff', text:'#f2e9ff', button:'#f3ff3a', alert:'#ff3b5c', bg:'#0a0414', panel:'#160a26' } },
+    { id:'noir', name:'Rainy neon noir',
+      swatch:['#ffb347','#3de0c8','#ff5a72','#0d1428','#060914'],
+      defaults:{ frame:'#ffb347', nav2:'#3de0c8', active:'#ffb347', accent:'#3de0c8', heading:'#ffc56b', label:'#7fa6c9', text:'#dce6f5', button:'#3de0c8', alert:'#ff5a72', bg:'#060914', panel:'#0d1428' } },
+    { id:'synthwave', name:'Synthwave grid',
+      swatch:['#ff4fd8','#ffb000','#39e6ff','#1e0836','#12021f'],
+      defaults:{ frame:'#ff4fd8', nav2:'#39e6ff', active:'#ffb000', accent:'#ff4fd8', heading:'#ffe1fb', label:'#c58bff', text:'#f6e8ff', button:'#39e6ff', alert:'#ff5a5a', bg:'#12021f', panel:'#1e0836' } }
   ];
   const IDS = LOOKS.map(l=>l.id);
   const isLook = () => IDS.indexOf(root.getAttribute('data-scifi')) >= 0;
@@ -60,7 +66,7 @@
       const b = e.target.closest('[data-sf]'); if(!b) return;
       if(b.dataset.sf === 'theme'){ if(window.WorkbenchThemes && WorkbenchThemes.open) WorkbenchThemes.open(); }
       else if(b.dataset.sf === 'stealth') LCARSModes.set('stealth');
-      else if(window.WorkbenchThemes && WorkbenchThemes.use) WorkbenchThemes.use(WorkbenchThemes.lastLcars ? WorkbenchThemes.lastLcars() : 'padd');
+      else if(isLook() && window.WorkbenchThemes && WorkbenchThemes.use) WorkbenchThemes.use(WorkbenchThemes.lastLcars ? WorkbenchThemes.lastLcars() : 'padd');
       else LCARSModes.set('lcars');
     });
 
@@ -71,7 +77,7 @@
     stats.innerHTML = CELLS.map(c=>'<div class="sf-cell"><span class="sf-k">' + c[1] + '</span><span class="sf-v" data-src="' + c[0] + '">—</span></div>').join('');
     document.body.insertBefore(stats, side.nextSibling);
     function paint(){
-      if(!isLook()) return;
+      if(root.getAttribute('data-mode') !== 'pro') return;   /* plain Pro (Starship) shows the readout too */
       stats.querySelectorAll('[data-src]').forEach(v=>{ const s = $(v.dataset.src); const t = s ? s.textContent.trim() || '—' : '—'; if(v.textContent !== t) v.textContent = t; });
     }
     setInterval(paint, 1000); paint();
