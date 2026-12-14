@@ -189,3 +189,24 @@ html[data-mode="stealth"][data-lcars] details.card > summary{ display:block; mar
 html[data-mode="stealth"][data-lcars] details.card > summary h2{ display:block; margin:0; }
 html[data-mode="stealth"][data-lcars] details:not(.card) > summary{ cursor:pointer; color:#333; }
 html[data-mode="stealth"][data-lcars] details.card > summary h2{ display:block !important; }
+
+/* ---- Layout audit pass (Dec 14), checked at 760x1000 and 1280 ---- */
+/* .btn's display:inline-flex was beating the browser's [hidden] rule, so hidden buttons still showed */
+html[data-mode="stealth"][data-lcars] [hidden]{ display:none !important; }
+/* Case type row: same height as the dropdown; "Edit note wording" joins the row, and only for built-in types */
+html[data-mode="stealth"][data-lcars] #view-notes{ position:relative; }
+html[data-mode="stealth"][data-lcars] .case-pick-row label{ margin:0; }
+html[data-mode="stealth"][data-lcars] .case-pick-row .btn, html[data-mode="stealth"][data-lcars] #view-notes > .edit-wording{ height:var(--ctl-h, 24px); padding-top:0; padding-bottom:0; }
+html[data-mode="stealth"][data-lcars] #view-notes > .edit-wording{ position:absolute; top:0; right:0; margin:0; }
+html[data-mode="stealth"][data-lcars] #view-notes:has(#customCasePanels .sub-panel.active) > .edit-wording{ display:none; }
+/* Wrap-up sits with the other shortcuts instead of alone at the far right */
+html[data-mode="stealth"][data-lcars] .jump-strip .wrap-btn{ position:relative; margin-left:13px; }
+html[data-mode="stealth"][data-lcars] .jump-strip .wrap-btn::before{ content:""; position:absolute; left:-10px; top:2px; bottom:2px; width:1px; background:#bfbfbf; }
+/* Quick note "Remind me" label matches the other labels */
+html[data-mode="stealth"][data-lcars] .remind-lbl{ font-size:12px; font-weight:400; color:#444; }
+/* PDD: room between the Year row and the "New entry" label */
+html[data-mode="stealth"][data-lcars] #view-pdd .row-inline + .field{ margin-top:8px; }
+/* IP Notes: the calculator spanned two rows for the (now hidden) calls Quick-Copy card, so the two cards didn't line up */
+html[data-mode="stealth"][data-lcars] .ip-grid .ip-calc{ grid-row:auto; }
+html[data-mode="stealth"][data-lcars] .ip-grid > .card{ height:100%; }
+html[data-mode="stealth"][data-lcars] .cb-x{ display:inline-grid; place-items:center; line-height:1; }
