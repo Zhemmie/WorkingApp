@@ -275,6 +275,7 @@ function refreshTickerBanner(){
   void track.offsetWidth; // force layout before measuring
   const singleWidth = track.scrollWidth / 2;
   const viewportWidth = viewport.clientWidth;
+  track.style.animation = ''; // drop the inline reset, or it would keep overriding the .scrolling animation
   if(singleWidth <= viewportWidth){
     track.innerHTML = itemHtml; // fits fully -- no need to scroll
   } else {
@@ -283,6 +284,15 @@ function refreshTickerBanner(){
     track.classList.add('scrolling');
   }
 }
+// The fit check above measures text width, so redo it once the web fonts have
+// loaded and whenever the window is resized; otherwise a strip measured with the
+// fallback font can end up clipped instead of scrolling.
+(function(){
+  const remeasure = ()=>{ lastTickerSignature = null; refreshTickerBanner(); };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  let t = 0;
+  window.addEventListener('resize', ()=>{ clearTimeout(t); t = setTimeout(remeasure, 150); });
+})();
 
 /* ================= TIME CLOCK TAB ================= */
 const tsFields = ['clockIn','lunchOut','lunchIn','break1','break2','clockOut'];
