@@ -38,13 +38,13 @@
     setTimeout(()=>{ if(JSON.stringify(DATA) !== before) offerUndo(before, DEL_LABEL[key] || 'Entry'); }, 0);
   }, true);
 
-  /* ================= PDD JOURNAL: log + nudge ================= */
+  /* ================= PDD JOURNAL: log ================= */
   function logToPdd(text){
     const y = String(new Date().getFullYear());
     DATA.pdd[y] = DATA.pdd[y] || [];
     DATA.pdd[y].push(text);
     DATA.pddLast = todayStr();
-    save(); renderPdd(); paintNudge();
+    save(); renderPdd();
   }
   document.addEventListener('click', e=>{
     const b = e.target.closest('[data-note-pdd]');
@@ -52,31 +52,6 @@
     const n = DATA.notes.find(x=>x.ts === b.dataset.notePdd);
     if(n){ logToPdd(n.text); toast('Logged to the PDD journal'); }
   });
-
-  const NUDGE_DAYS = 21;
-  if(!DATA.pddLast){ DATA.pddLast = todayStr(); save(); }            // start the clock the first time the nudge exists
-  function paintNudge(){
-    const quiet = DATA.pddSnooze && DATA.pddSnooze > todayStr();
-    const days = daysSince(DATA.pddLast || todayStr());
-    ['pddNudgeDash', 'pddNudgePdd'].forEach(id=>{
-      const el = $(id); if(!el) return;
-      const show = !quiet && days >= NUDGE_DAYS;
-      el.hidden = !show;
-      if(show && el.dataset.days !== String(days)){
-        el.dataset.days = String(days);
-        el.innerHTML = '<span class="pn-cap">📓</span><span class="pn-msg">No journal entry in <b>' + days + ' days</b> — anything worth logging?</span>' +
-          '<button class="btn small" data-nudge="add">Add entry</button><button class="btn small ghost" data-nudge="snooze">Snooze 7 days</button>';
-      }
-    });
-  }
-  document.addEventListener('click', e=>{
-    const b = e.target.closest('[data-nudge]');
-    if(!b) return;
-    if(b.dataset.nudge === 'snooze'){ DATA.pddSnooze = addDays(todayStr(), 7); save(); paintNudge(); toast('Reminder snoozed for a week'); return; }
-    const tab = document.querySelector('#tabNav button[data-tab="pdd"]'); if(tab) tab.click();
-    setTimeout(()=>{ const t = $('pdd_entryText'); if(t) t.focus(); }, 60);
-  });
-  setInterval(paintNudge, 5000); paintNudge();
 
   /* ================= REMINDERS ON NOTES ================= */
   document.addEventListener('click', e=>{
@@ -119,8 +94,7 @@
     const prev = previousWorkday();
     const checks = [
       [!!(entry && entry.clockOut), 'Time entry saved'],
-      [!!(prev && DATA.weekly.some(r=>r.date === prev && (r.core != null || r.prod != null || r.note))), 'Stats for ' + (prev ? fmtDate(prev).slice(0, 5) : 'yesterday') + ' entered'],
-      [DATA.pddLast === todayStr(), 'Journal entry added today']
+      [!!(prev && DATA.weekly.some(r=>r.date === prev && (r.core != null || r.prod != null || r.note))), 'Stats for ' + (prev ? fmtDate(prev).slice(0, 5) : 'yesterday') + ' entered']
     ];
     $('wrapChecklist').innerHTML = checks.map(c=>'<li class="' + (c[0] ? 'ok' : 'todo') + '">' + (c[0] ? '✔' : '○') + ' ' + c[1] + '</li>').join('');
     open('wrapPopup');
@@ -129,7 +103,7 @@
     const j = $('wrap_pdd').value.trim();
     if(j){ const y = String(new Date().getFullYear()); DATA.pdd[y] = DATA.pdd[y] || []; DATA.pdd[y].push(j); DATA.pddLast = todayStr(); }
     save(); refreshAll();
-    close('wrapPopup'); paintNudge(); toast('Wrap-up saved');
+    close('wrapPopup'); toast('Wrap-up saved');
   }
   $('openWrapUp').addEventListener('click', openWrapUp);
   $('dash_clockOut').addEventListener('click', ()=> setTimeout(openWrapUp, 120));
