@@ -58,7 +58,7 @@
     const foot = side.querySelector('.pro-foot'); side.insertBefore(extra, foot || null);
     extra.addEventListener('click', e=>{
       const b = e.target.closest('[data-sf]'); if(!b) return;
-      if(b.dataset.sf === 'theme'){ const t = $('themeBtn'); if(t) t.click(); }
+      if(b.dataset.sf === 'theme'){ if(window.WorkbenchThemes && WorkbenchThemes.open) WorkbenchThemes.open(); }
       else if(b.dataset.sf === 'stealth') LCARSModes.set('stealth');
       else if(window.WorkbenchThemes && WorkbenchThemes.use) WorkbenchThemes.use(WorkbenchThemes.lastLcars ? WorkbenchThemes.lastLcars() : 'padd');
       else LCARSModes.set('lcars');
