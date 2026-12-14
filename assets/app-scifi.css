@@ -428,3 +428,9 @@ html[data-mode="pro"][data-lcars][data-scifi="synthwave"]{
   html[data-mode="pro"][data-lcars][data-scifi="noir"] .pro-link, html[data-mode="pro"][data-lcars][data-scifi="synthwave"] .pro-link{ letter-spacing:.03em !important; font-size:11px; }
 }
 html[data-mode="pro"][data-lcars][data-scifi="noir"] .timeline-row.tl-done .tl-time{ color:var(--cx-nav2); }
+/* Sidebar title (Dec 14): the brand text sizes itself to the sidebar so wide fonts (Arial Black in Synthwave,
+   Bahnschrift in Noir) never clip "Collections" / "Workbench"; italic letters get room for their slant */
+html[data-mode="pro"][data-lcars]:is([data-scifi],[data-mode]) .sf-brand{ container-type:inline-size; min-width:0; }
+html[data-mode="pro"][data-lcars][data-scifi="synthwave"] .sf-brand b{ font-size:min(15px, 10cqi); padding-right:.14em; }
+html[data-mode="pro"][data-lcars][data-scifi="noir"] .sf-brand{ letter-spacing:.08em !important; }
+html[data-mode="pro"][data-lcars][data-scifi="noir"] .sf-brand b{ font-size:min(13px, 10.5cqi); }
