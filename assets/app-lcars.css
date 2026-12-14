@@ -488,77 +488,6 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 .next-bubble .nb-value{ white-space:normal; margin:0; text-align:right; }
 .timeline-row.tl-next{ margin:0 -8px; padding:7px 8px; }
 
-/* ===================================================================
-   Spreadsheet theme -- the colours of the original Excel workbook
-   (hot-pink section bars, mint note cells, pale-yellow input cells,
-   grey-blue labels on a slate ground) laid over the PADD frame.
-   =================================================================== */
-:root[data-lcars="sheet"]{
-  /* vendor palette names re-pointed at the workbook's colours */
-  --alpha-blue:#ff7fa8;      /* section-title pink   */
-  --radioactive:#ffb6cf;     /* light pink           */
-  --beta-blue:#ffe08b;       /* input-cell yellow    */
-  --arctic-ice:#6df0c0;      /* note-cell mint       */
-  --arctic-snow:#b8f7dd;     /* pale mint            */
-  --night-rain:#6a6f8c;      /* slate panel          */
-  --night-cloud:#3d4259;     /* dark slate           */
-  --starship-white:#f0f0f4;
-  --sunset-red:#ff4d6d;
-  --panel-1-color:#9b9eb9;   /* grey-blue label cells */
-  --panel-4-color:#ffe08b;
-  --panel-5-color:#6df0c0;
-  --panel-7-color:#9b9eb9;
-  --lcars-bar-color:#6a6f8c;
-  --font-color:#ffe08b;
-  --h1-color:#ff8fb3; --h2-color:#ff8fb3; --h3-color:#ff8fb3; --h4-color:#ff8fb3;
-  --banner-color:#f0f0f4;
-
-  --ui-accent:#ff8fb3;
-  --ui-accent2:#ffd0e0;
-  --ui-muted:#b9bcd6;
-  --ui-ok:#6df0c0;
-  --ui-text:#f2f2f7;
-  --ui-danger:#ff4d6d;
-  --ui-btn:#f0f0f4;
-  --ui-border:#6a6f8c;
-  --ui-bar:#3d4259;
-  --ui-card:#2f3348;
-  --ui-soft:#464b66;
-  --ui-cap1:#ffe08b; --ui-cap2:#ff7fa8;
-  --ui-nav1:#ff7fa8; --ui-nav2:#ffe08b; --ui-nav3:#6df0c0; --ui-navlast:#9b9eb9;
-  --ui-active:#fff1c0;
-  --ui-on-danger:#000;
-}
-/* input cells: pale yellow with dark type, like the sheet's entry boxes */
-:root[data-lcars="sheet"] input[type=text], :root[data-lcars="sheet"] input[type=number],
-:root[data-lcars="sheet"] input[type=time], :root[data-lcars="sheet"] input[type=date],
-:root[data-lcars="sheet"] select, :root[data-lcars="sheet"] textarea{
-  background:#fff0bd; color:#1b1d2a; border-color:#d8b44a;
-}
-:root[data-lcars="sheet"] input::placeholder, :root[data-lcars="sheet"] textarea::placeholder{ color:#7b7358; }
-:root[data-lcars="sheet"] input[type=time]::-webkit-calendar-picker-indicator,
-:root[data-lcars="sheet"] input[type=date]::-webkit-calendar-picker-indicator{ filter:none; }
-:root[data-lcars="sheet"] #view-export textarea[readonly]{ background:#b8f7dd; border-color:#6df0c0; }
-/* generated notes: mint cells with dark type */
-:root[data-lcars="sheet"] .note-box{ background:#6df0c0; color:#10211b; border:1px solid #3fb98f; }
-:root[data-lcars="sheet"] .note-box.pending{ background:#b8f7dd; color:#32503f; }
-/* headers: grey-blue label cells with dark type */
-:root[data-lcars="sheet"] th{ background:#9b9eb9; color:#161828; }
-:root[data-lcars="sheet"] .table-wrap{ background:#2f3348; }
-:root[data-lcars="sheet"] .stat{ background:#9b9eb9; }
-:root[data-lcars="sheet"] .stat .num{ color:#161828; }
-:root[data-lcars="sheet"] .stat .lbl{ color:#2c3050; }
-:root[data-lcars="sheet"] .meter{ background:#464b66; }
-:root[data-lcars="sheet"] .subtabs button{ background:#2f3348; }
-:root[data-lcars="sheet"] .subtabs button.active{ background:#ff7fa8; border-color:#ff7fa8; }
-:root[data-lcars="sheet"] .btn.ghost{ color:#f0f0f4; border-color:#9b9eb9; }
-:root[data-lcars="sheet"] .btn.ghost:hover{ background:#9b9eb9; color:#161828; }
-:root[data-lcars="sheet"] .icon-btn{ background:#161828; }
-:root[data-lcars="sheet"] .help{ background:#464b66; border-left-color:#ffe08b; }
-:root[data-lcars="sheet"] .tb-remaining b{ color:#6df0c0; }
-:root[data-lcars="sheet"] #readout .dc-labels{ color:#ffb6cf; }
-.calls-grid #callsToday{ font-size:4rem !important; line-height:1; }
-:root[data-lcars="sheet"] input, :root[data-lcars="sheet"] select, :root[data-lcars="sheet"] textarea{ color-scheme:light; }
 
 /* header readout: the vendor colours every cascade row differently per theme -- use one label/value colour */
 #readout .data-column > div{ color:inherit; }
@@ -673,7 +602,6 @@ body.flash-alert.flash-on .hdr-next{ color:var(--ui-danger); }
 .remind-row input[type=datetime-local]{ flex:1 1 180px; padding:5px 8px; font-size:.78rem; }
 .remind-lbl{ flex:0 0 auto; font-size:.68rem; font-weight:800; text-transform:uppercase; color:var(--ui-muted); letter-spacing:.04em; }
 input[type=datetime-local]{ width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000; color:var(--ui-text); font-size:.85rem; font-family:inherit; }
-:root[data-lcars="sheet"] input[type=datetime-local]{ background:#fff0bd; color:#1b1d2a; border-color:#d8b44a; color-scheme:light; }
 .note-bell{ font-weight:800; padding:1px 9px; border-radius:100vmax; font-size:.68rem; text-transform:uppercase; }
 .note-bell.due{ background:var(--ui-accent); color:#000; }
 .note-bell.done{ background:var(--ui-soft); color:var(--ui-muted); }
@@ -710,7 +638,6 @@ input[type=datetime-local]{ width:100%; padding:8px 10px; border:2px solid var(-
 .modal-card h3{ margin:14px 0 6px; font-size:.8rem; font-weight:700; color:var(--ui-muted); text-transform:uppercase; letter-spacing:.06em; }
 .modal-card .tpl-group{ font-size:.9rem; }
 input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:0 10px 0 10px; background:#000; color:var(--ui-text); font-size:.85rem; font-family:inherit; }
-:root[data-lcars="sheet"] input[type=month]{ background:#fff0bd; color:#1b1d2a; border-color:#d8b44a; color-scheme:light; }
 
 /* Idle time: HH : MM : SS -- one field that looks exactly like the other inputs, with three segments inside */
 .hms{
@@ -725,10 +652,6 @@ input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border);
 }
 .hms input[data-hms]::placeholder{ color:var(--ui-muted); opacity:.7; }
 .hms span{ color:var(--ui-muted); font-weight:700; }
-:root[data-lcars="sheet"] .hms{ background:#fff0bd; border-color:#d8b44a; }
-:root[data-lcars="sheet"] .hms input[data-hms]{ color:#1b1d2a; }
-:root[data-lcars="sheet"] .hms input[data-hms]::placeholder{ color:#7b7358; }
-:root[data-lcars="sheet"] .hms span{ color:#7b7358; }
 
 /* "Note instead": which stats does it replace? */
 .excl-box{ margin:-2px 0 12px; padding:10px 12px; border:2px solid var(--border); border-radius:0 12px 0 12px; background:var(--ui-soft); }
@@ -744,7 +667,6 @@ input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border);
 .excl-presets{ display:flex; flex-wrap:wrap; gap:6px; }
 .excl-presets .btn.small{ padding:3px 12px; font-size:.64rem; }
 #weeklyTable td.excl{ text-decoration:line-through; opacity:.5; }
-:root[data-lcars="sheet"] .chip{ background:#2f3348; }
 
 /* ===== Readability pass (LCARS mode only; Pro/Stealth set data-mode and are untouched) =====
    Copyable data -- generated notes and the values typed into them -- uses a wide, plain font with

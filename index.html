@@ -6,13 +6,14 @@
 <title>Collections Workbench</title>
 <link id="favicon" rel="icon" href="app_icon.ico">
 <script>
-/* pick the LCARS theme before first paint: padd | lowerdecks | voyager | sheet */
+/* pick the LCARS theme before first paint: padd | lowerdecks | voyager | custom */
 (function(){
   var t='padd';
   try{ t=localStorage.getItem('workbench_lcars_theme')||'padd'; }catch(e){}
-  if(['padd','lowerdecks','voyager','sheet'].indexOf(t)<0) t='padd';
+  if(t==='sheet') t='custom';   /* the old Spreadsheet theme became Custom (its colours are the default preset) */
+  if(['padd','lowerdecks','voyager','custom'].indexOf(t)<0) t='padd';
   document.documentElement.setAttribute('data-lcars', t);
-  /* the spreadsheet theme re-colours the PADD frame, so it shares that stylesheet */
+  /* the custom theme re-colours the PADD frame, so it shares that stylesheet */
   /* stealth mode (looks like an Excel workbook) leaves the LCARS stylesheet switched off until you go back */
   var mode='lcars';
   try{ mode = localStorage.getItem('workbench_mode')||'lcars'; }catch(e){}
@@ -21,10 +22,12 @@
   if(off){ document.documentElement.setAttribute('data-mode',mode); }
   if(mode==='stealth'){ document.title='Super_Mega_SpreadSheet.xlsm - Excel'; }
   try{ if(mode==='pro' && localStorage.getItem('workbench_pro_scheme')==='dark') document.documentElement.setAttribute('data-pro','dark'); }catch(e){}
-  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+(t==='sheet'?'padd':t)+'.css"'+(off?' disabled':'')+'>');
+  document.write('<link id="lcarsTheme" rel="stylesheet" type="text/css" href="assets/lcars-'+(t==='custom'?'padd':t)+'.css"'+(off?' disabled':'')+'>');
 })();
 </script>
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
+<link rel="stylesheet" type="text/css" href="assets/app-lcars-custom.css">
+<script src="js/lcars-custom.js"></script>
 <link rel="stylesheet" type="text/css" href="assets/app-stealth.css">
 <link rel="stylesheet" type="text/css" href="assets/app-pro.css">
 <!-- Call tracking is retired (the team no longer makes daily calls). Its UI stays in the page so the
@@ -125,6 +128,7 @@
 				<button type="button" id="proBtn" title="Switch to Pro mode (Ctrl+Shift+M cycles modes)"><span>Pro<br>Mode</span></button>
 				<button type="button" id="stealthBtn" title="Switch to stealth mode (Ctrl+Shift+X)"><span>Stealth<br>Mode</span></button>
 				<button type="button" id="themeBtn" title="Change LCARS theme"><span>Theme<br><span id="themeName"></span></span></button>
+				<button type="button" id="colorsBtn" title="Pick the Custom theme's colors"><span>Theme<br>Colors</span></button>
 			</div>
 		</div>
 		<div class="right-frame">

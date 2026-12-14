@@ -1,0 +1,137 @@
+/* ===================================================================
+   Custom LCARS theme -- colours you pick yourself (Theme button ->
+   "Custom", then "Colors").  Replaces the old Spreadsheet theme.
+
+   js/lcars-custom.js writes eleven --cx-* colours (plus a readable
+   text colour for each bright one) onto <html>; this file maps them
+   onto the PADD frame's palette names and the app's --ui-* names.
+   The defaults below are the Spreadsheet preset, used until the JS runs.
+   Only applies in LCARS mode (Pro/Stealth set data-mode).
+   =================================================================== */
+:root{
+  --cx-frame:#9b9eb9; --cx-nav2:#ff7fa8; --cx-active:#ffe08b; --cx-accent:#ff7fa8;
+  --cx-heading:#ff8fb3; --cx-label:#b9bcd6; --cx-text:#f2f2f7; --cx-button:#ffe08b;
+  --cx-alert:#ff4d6d; --cx-bg:#000000; --cx-panel:#2f3348;
+  --cx-on-frame:#000; --cx-on-nav2:#000; --cx-on-active:#000; --cx-on-accent:#000;
+  --cx-on-button:#000; --cx-on-alert:#000; --cx-on-label:#000;
+}
+:root[data-lcars="custom"]:not([data-mode]){
+  /* PADD frame palette */
+  --alpha-blue: var(--cx-frame);
+  --night-rain: var(--cx-frame);
+  --beta-blue: var(--cx-nav2);
+  --radioactive: var(--cx-nav2);
+  --arctic-ice: var(--cx-accent);
+  --arctic-snow: var(--cx-active);
+  --night-cloud: var(--cx-panel);
+  --starship-white: var(--cx-text);
+  --sunset-red: var(--cx-alert);
+  --panel-1-color: var(--cx-frame);
+  --panel-4-color: var(--cx-nav2);
+  --panel-5-color: var(--cx-accent);
+  --panel-7-color: var(--cx-frame);
+  --lcars-bar-color: var(--cx-frame);
+  --font-color: var(--cx-text);
+  --h1-color: var(--cx-heading); --h2-color: var(--cx-heading);
+  --h3-color: var(--cx-heading); --h4-color: var(--cx-heading);
+  --banner-color: var(--cx-heading);
+  --panel-border: .25rem solid var(--cx-bg);
+  --bar-border: .25rem solid var(--cx-bg);
+
+  /* app colours */
+  --ui-accent: var(--cx-accent);
+  --ui-accent2: var(--cx-heading);
+  --ui-muted: var(--cx-label);
+  --ui-label: var(--cx-label);
+  --ui-ok: var(--cx-accent);
+  --ui-text: var(--cx-text);
+  --ui-danger: var(--cx-alert);
+  --ui-on-danger: var(--cx-on-alert);
+  --ui-btn: var(--cx-button);
+  --ui-border: color-mix(in srgb, var(--cx-label) 45%, var(--cx-panel));
+  --ui-bar: color-mix(in srgb, var(--cx-panel) 80%, var(--cx-frame));
+  --ui-card: var(--cx-panel);
+  --ui-soft: color-mix(in srgb, var(--cx-panel) 85%, #fff);
+  --ui-cap1: var(--cx-frame); --ui-cap2: var(--cx-nav2);
+  --ui-nav1: var(--cx-frame); --ui-nav2: var(--cx-nav2); --ui-nav3: var(--cx-frame); --ui-navlast: var(--cx-frame);
+  --ui-active: var(--cx-active);
+}
+
+/* page background, and the black cut-outs in the frame that have to match it */
+:root[data-lcars="custom"]:not([data-mode]),
+:root[data-lcars="custom"]:not([data-mode]) body,
+:root[data-lcars="custom"]:not([data-mode]) .right-frame-top::after,
+:root[data-lcars="custom"]:not([data-mode]) .right-frame::after,
+:root[data-lcars="custom"]:not([data-mode]) .headtrim,
+:root[data-lcars="custom"]:not([data-mode]) .baseboard,
+:root[data-lcars="custom"]:not([data-mode]) .bar-4::after,
+:root[data-lcars="custom"]:not([data-mode]) .bar-9::after{ background-color: var(--cx-bg); }
+:root[data-lcars="custom"]:not([data-mode]) .right-frame-top::before{ background: linear-gradient(to top right, var(--corner-color-top) 50%, var(--cx-bg) 50%); }
+:root[data-lcars="custom"]:not([data-mode]) .right-frame::before{ background: linear-gradient(to bottom right, var(--corner-color-bottom) 50%, var(--cx-bg) 50%); }
+
+/* text on the frame and nav stays readable whatever colour sits behind it */
+:root[data-lcars="custom"]:not([data-mode]) .left-frame-top,
+:root[data-lcars="custom"]:not([data-mode]) .left-frame,
+:root[data-lcars="custom"]:not([data-mode]) .panel-1,
+:root[data-lcars="custom"]:not([data-mode]) .panel-2,
+:root[data-lcars="custom"]:not([data-mode]) #tabNav button:nth-child(3n+1),
+:root[data-lcars="custom"]:not([data-mode]) #tabNav button:nth-child(3n+3),
+:root[data-lcars="custom"]:not([data-mode]) #tabNav button:last-child,
+:root[data-lcars="custom"]:not([data-mode]) nav .nav-1,
+:root[data-lcars="custom"]:not([data-mode]) nav .nav-4{ color: var(--cx-on-frame); }
+:root[data-lcars="custom"]:not([data-mode]) nav .nav-2{ color: var(--cx-on-nav2); }
+:root[data-lcars="custom"]:not([data-mode]) nav .nav-3{ color: var(--cx-on-accent); }
+:root[data-lcars="custom"]:not([data-mode]) #tabNav button:nth-child(3n+2),
+:root[data-lcars="custom"]:not([data-mode]) #themeNav button{ color: var(--cx-on-nav2); }
+:root[data-lcars="custom"]:not([data-mode]) #tabNav button.active{ color: var(--cx-on-active); }
+
+/* fields, notes and chips sit on the page background */
+:root[data-lcars="custom"]:not([data-mode]) input,
+:root[data-lcars="custom"]:not([data-mode]) select,
+:root[data-lcars="custom"]:not([data-mode]) textarea,
+:root[data-lcars="custom"]:not([data-mode]) .hms,
+:root[data-lcars="custom"]:not([data-mode]) .note-box,
+:root[data-lcars="custom"]:not([data-mode]) .sch-item,
+:root[data-lcars="custom"]:not([data-mode]) .icon-btn,
+:root[data-lcars="custom"]:not([data-mode]) .chip{ background-color: var(--cx-bg); color: var(--cx-text); }
+:root[data-lcars="custom"]:not([data-mode]) .note-box.pending{ color: var(--cx-label); }
+:root[data-lcars="custom"]:not([data-mode]) .chip:has(input:checked){ background: var(--cx-accent); color: var(--cx-on-accent); }
+:root[data-lcars="custom"]:not([data-mode]) input[type=checkbox],
+:root[data-lcars="custom"]:not([data-mode]) input[type=radio],
+:root[data-lcars="custom"]:not([data-mode]) input[type=color]{ background-color: transparent; }
+
+/* buttons */
+:root[data-lcars="custom"]:not([data-mode]) .btn:not(.ghost):not(.primary):not(.danger):not(.clear-all){ color: var(--cx-on-button); }
+:root[data-lcars="custom"]:not([data-mode]) .btn.ghost:hover{ color: var(--cx-on-label); }
+:root[data-lcars="custom"]:not([data-mode]) .btn.primary,
+:root[data-lcars="custom"]:not([data-mode]) .wrap-btn{ color: var(--cx-on-accent); }
+:root[data-lcars="custom"]:not([data-mode]) .btn.danger{ color: var(--cx-on-alert); }
+:root[data-lcars="custom"]:not([data-mode]) .note-head .btn.small{ background: var(--cx-button); color: var(--cx-on-button); }
+:root[data-lcars="custom"]:not([data-mode]) .subtabs button.active{ color: var(--cx-on-accent); }
+:root[data-lcars="custom"]:not([data-mode]) .tag.ok{ color: var(--cx-on-accent); }
+
+/* ---- the Colors button only shows on the Custom theme ---- */
+#colorsBtn{ display:none; }
+:root[data-lcars="custom"]:not([data-mode]) #colorsBtn{ display:block; }
+
+/* ---- the Custom theme colours panel (uses the modal look) ---- */
+.cx-card{ max-width:560px; }
+.cx-intro{ font-size:.85rem; margin:4px 0 12px; }
+.cx-presets{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.cx-presets .btn{ padding:6px 16px; font-size:.75rem; }
+.cx-presets .btn.cx-on{ outline:2px solid var(--ui-text); outline-offset:2px; }
+.cx-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 16px; }
+.cx-slot{ display:flex; align-items:center; gap:10px; margin:0; cursor:pointer; text-transform:none; letter-spacing:0; }
+.cx-slot input[type=color]{
+  flex:0 0 auto; width:44px; height:44px; padding:0; border:2px solid var(--ui-border); border-radius:10px;
+  background:transparent; cursor:pointer;
+}
+.cx-slot input[type=color]::-webkit-color-swatch-wrapper{ padding:0; }
+.cx-slot input[type=color]::-webkit-color-swatch{ border:0; border-radius:7px; }
+.cx-slot input[type=color]::-moz-color-swatch{ border:0; border-radius:7px; }
+.cx-name{ display:flex; flex-direction:column; line-height:1.2; font-size:.85rem; color:var(--ui-text); }
+.cx-name small{ font-size:.7rem; color:var(--ui-muted); font-family:var(--read-font, inherit); }
+.cx-actions{ display:flex; gap:10px; margin-top:16px; }
+.cx-actions .btn{ flex:1 1 0; min-height:44px; }
+.cx-foot{ font-size:.75rem; margin:12px 0 0; }
+@media (max-width:480px){ .cx-grid{ grid-template-columns:minmax(0, 1fr); } }

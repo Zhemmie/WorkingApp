@@ -77,15 +77,15 @@
     copyText(parts.join('\t'));
   });
 
-  /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager -> Spreadsheet ---- */
+  /* ---- theme switcher: Lower Decks PADD -> Lower Decks -> Voyager -> Custom ---- */
   const THEMES = [
     {id:'padd',       name:'Lower Decks PADD'},
     {id:'lowerdecks', name:'Lower Decks'},
     {id:'voyager',    name:'Voyager'},
-    {id:'sheet',      name:'Spreadsheet'}
+    {id:'custom',     name:'Custom'}
   ];
-  /* theme id -> vendor stylesheet (the spreadsheet theme re-colours the PADD frame) */
-  const cssFor = id => 'assets/lcars-' + (id==='sheet' ? 'padd' : id) + '.css';
+  /* theme id -> vendor stylesheet (the custom theme re-colours the PADD frame) */
+  const cssFor = id => 'assets/lcars-' + (id==='custom' ? 'padd' : id) + '.css';
   const KEY = 'workbench_lcars_theme';
   const root = document.documentElement;
   const link = document.getElementById('lcarsTheme');
@@ -113,7 +113,10 @@
   if(btn){
     btn.addEventListener('click', ()=>{
       const i = THEMES.findIndex(x=>x.id===current());
-      apply(THEMES[(i+1)%THEMES.length].id);
+      const next = THEMES[(i+1)%THEMES.length].id;
+      apply(next);
+      /* landing on Custom opens its colour panel */
+      if(next==='custom' && window.LcarsCustom) window.LcarsCustom.open();
     });
   }
   apply(current());
