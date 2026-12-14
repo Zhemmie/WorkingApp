@@ -64,3 +64,6 @@ html[data-mode="stealth"] .cb-sec{ color:#217346; font-size:12.5px; }
 /* the opened list is drawn by the browser; keep its rows readable instead of inheriting the pill colors */
 :root:not([data-mode]) .case-pick select option, :root:not([data-mode]) .case-pick select optgroup{ background:#000; color:#fff; text-transform:none; }
 html[data-mode="pro"] .case-pick select option, html[data-mode="pro"] .case-pick select optgroup{ background:var(--p-surface); color:var(--p-text); }
+/* .btn is display:inline-flex, which beat the hidden attribute: "Edit this case type" showed for the
+   built-in types and "Delete case type" showed on a brand-new one */
+.btn[hidden]{ display:none !important; }
