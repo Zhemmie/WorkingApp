@@ -745,3 +745,46 @@ input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border);
 .excl-presets .btn.small{ padding:3px 12px; font-size:.64rem; }
 #weeklyTable td.excl{ text-decoration:line-through; opacity:.5; }
 :root[data-lcars="sheet"] .chip{ background:#2f3348; }
+
+/* ===== Readability pass (LCARS mode only; Pro/Stealth set data-mode and are untouched) =====
+   Copyable data -- generated notes and the values typed into them -- uses a wide, plain font with
+   even-width digits, so CA numbers like 1234566789 / 1234567877 are easy to tell apart. Headings, nav
+   and the frame keep the condensed LCARS face. Label colors are mixed from each theme's own palette. */
+:root:not([data-mode]){
+  --ui-label: color-mix(in srgb, var(--ui-muted) 55%, #fff);
+  --read-font: 'Segoe UI', 'Inter', Arial, sans-serif;
+}
+:root:not([data-mode]) .note-box,
+:root:not([data-mode]) input[type=text], :root:not([data-mode]) input[type=number],
+:root:not([data-mode]) input[type=time], :root:not([data-mode]) input[type=date],
+:root:not([data-mode]) input[type=datetime-local], :root:not([data-mode]) textarea{
+  font-family: var(--read-font); font-variant-numeric: tabular-nums; letter-spacing:.01em;
+}
+:root:not([data-mode]) input[type=text], :root:not([data-mode]) input[type=number]{ font-size:1rem; }
+:root:not([data-mode]) .note-box{
+  font-size:.95rem; line-height:1.55; padding:10px 14px;
+  border:1px solid var(--ui-border); border-left:4px solid var(--ui-muted);
+}
+:root:not([data-mode]) .note-box:not(.pending):hover{ border-color: var(--ui-border); border-left-color: var(--ui-accent); }
+:root:not([data-mode]):not([data-lcars="sheet"]) .note-box{ background:#05080f; color:#fff; }
+
+/* bigger, brighter labels */
+:root:not([data-mode]) label,
+:root:not([data-mode]) .note-head b{ font-size:.82rem; letter-spacing:.05em; }
+:root:not([data-mode]) .stat .lbl{ font-size:.75rem; }
+:root:not([data-mode]):not([data-lcars="sheet"]) label,
+:root:not([data-mode]):not([data-lcars="sheet"]) .note-head b,
+:root:not([data-mode]):not([data-lcars="sheet"]) .stat .lbl{ color: var(--ui-label); }
+
+/* Copy buttons you can find at a glance */
+:root:not([data-mode]) .note-head .btn.small{ background: var(--ui-accent); color:#000; font-size:.8rem; padding:4px 18px; font-weight:800; }
+
+/* case-type tabs: larger and filled */
+:root:not([data-mode]) .subtabs button{ font-size:.82rem; padding:6px 14px; }
+:root:not([data-mode]):not([data-lcars="sheet"]) .subtabs button:not(.active){ background: var(--ui-soft); color: var(--ui-text); border-color: var(--ui-border); }
+
+/* the destructive button stops being the loudest thing on screen */
+:root:not([data-mode]) .clear-all{ background:transparent; color: var(--ui-danger); border:2px solid var(--ui-danger); }
+:root:not([data-mode]) .clear-all:hover{ background: var(--ui-danger); color: var(--ui-on-danger); filter:none; }
+
+:root:not([data-mode]) footer.appfoot{ font-size:.8rem; }
