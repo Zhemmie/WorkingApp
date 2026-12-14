@@ -22,7 +22,10 @@
   --panel-7-color: var(--cx-frame); --panel-8-color: var(--cx-nav2); --panel-10-color: var(--cx-frame);
   --panel-top-button-color: var(--cx-nav2);
   --bar-1-color: var(--cx-frame); --bar-2-color: var(--cx-nav2); --bar-3-color: var(--cx-accent);
-  --bar-4-color: var(--cx-frame); --bar-5-color: var(--cx-nav2); --bar-6-color: var(--cx-active);
+  --bar-4-color: var(--cx-frame); --bar-5-color: var(--cx-nav2);
+  /* bar-6 continues the Dashboard tab's elbow: it wears the tab's colour (frame), and app-lcars.css
+     switches it to the selected colour only while Dashboard is the open tab */
+  --bar-6-color: var(--cx-frame);
   --bar-7-color: var(--cx-nav2); --bar-8-color: var(--cx-accent); --bar-9-color: var(--cx-frame);
   --bar-10-color: var(--cx-nav2);
   --bar-cut-out-top-color: var(--cx-frame); --bar-cut-out-bottom-color: var(--cx-frame);

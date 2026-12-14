@@ -1,12 +1,12 @@
 /* LCARS chrome glue: today's date in the top-left ribbon, and the theme switcher. */
 (function(){
-  /* ---- date in panel-2, in the theme's "02-262000" style (MM-DDYYYY) ---- */
+  /* ---- date in panel-2, as MM-DD-YYYY (the year part hides on very narrow windows) ---- */
   const dateEl = document.getElementById('panelDate');
   function paintDate(){
     if(!dateEl) return;
     const d = new Date();
     dateEl.innerHTML = String(d.getMonth()+1).padStart(2,'0') +
-      '<span class="hop">-' + String(d.getDate()).padStart(2,'0') + d.getFullYear() + '</span>';
+      '<span class="hop">-' + String(d.getDate()).padStart(2,'0') + '-' + d.getFullYear() + '</span>';
   }
   paintDate();
   setInterval(paintDate, 60000);

@@ -761,3 +761,29 @@ html[data-lcars] .row-inline > .btn{ height:var(--ctl-h); }
 
 /* ticker (all modes): no dangling separator after the last item unless the strip is scrolling */
 .tb-ticker-track:not(.scrolling) .tb-ticker-sep:last-child{ display:none; }
+
+/* ===== LCARS theme audit pass (Dec 14): found by checking every tab in every LCARS theme at 760px and 1280px ===== */
+/* Dashboard: Wrap-up sits in the jump strip next to the other buttons instead of drifting to the far edge */
+:root:not([data-mode]) .jump-strip .wrap-btn{ margin-left:8px; }
+/* header readout: a little air between a label and its value ("REMAINING 6h 32m") */
+:root:not([data-mode]) #readout .dc-pair{ column-gap:1rem; }
+/* IP Notes: the hidden Quick-Copy card (call tracking retired) left an empty second row, so the
+   calculator was taller than the Options reference beside it. Both cards now share one row and height. */
+:root:not([data-mode]) .ip-grid .ip-calc{ grid-row:auto; }
+:root:not([data-mode]) .ip-grid > .card{ height:100%; }
+/* case type builder: the round remove buttons centre their x instead of letting the tall LCARS line clip it */
+:root:not([data-mode]) .cb-x{
+  display:inline-grid; place-items:center; flex:0 0 auto; line-height:1;
+  font-family:"Segoe UI", Arial, sans-serif; font-size:14px; font-weight:700;
+}
+/* buttons the scripts hide with the hidden attribute stay hidden (.btn's display:inline-flex was
+   beating it, so "Edit this case type" showed beside built-in types and "Delete case type" in a new one) */
+:root:not([data-mode]) [hidden]{ display:none !important; }
+/* Case Notes: "Edit note wording" moves up into the Case type row (right end) instead of floating alone
+   under the card, and hides for your own case types, whose wording lives in "Edit this case type" */
+:root:not([data-mode]) #view-notes{ position:relative; }
+:root:not([data-mode]) #view-notes .edit-wording{
+  position:absolute; right:0; top:calc(var(--ctl-h) / 2); transform:translateY(-50%); margin:0;
+}
+:root:not([data-mode]) #view-notes:has(#customCasePanels .sub-panel.active) .edit-wording{ display:none; }
+:root:not([data-mode]) #view-notes:not(:has(#customCasePanels .sub-panel.active)) .case-pick-row{ padding-right:10.5rem; }
