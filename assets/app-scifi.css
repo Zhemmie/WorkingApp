@@ -319,3 +319,5 @@ html[data-mode="pro"][data-lcars][data-scifi="mission"] .case-pick-row label{ co
   html[data-mode="pro"][data-lcars][data-scifi] #view-clock div:has(> #viewWeekBtn){ display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 html[data-mode="pro"][data-lcars][data-scifi="mission"] .cb-prev-text{ background:#050a08; color:var(--cx-text); border:1px solid color-mix(in srgb, var(--cx-label) 30%, transparent); font-family:var(--sf-mono); }
+/* Pro puts "Edit note wording" at the right end of the Case type row (absolutely placed); keep the list clear of it */
+html[data-mode="pro"][data-lcars][data-scifi] #view-notes:not(:has(#customCasePanels .sub-panel.active)) .case-pick-row{ padding-right:200px; }
