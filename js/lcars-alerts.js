@@ -1,5 +1,5 @@
 /* Alert system, rebuilt for the LCARS look.
-   Two stages per event (break, clock-out, meeting, "start calls"):
+   Two stages per event (break, clock-out, meeting):
      SOON  -- a heads-up bar with a live countdown, `alertLeadMin` minutes ahead (two short tones)
      NOW   -- when the event arrives: the bar turns red and says NOW, the frame bars flash, and the
               long tone repeats every 30 s (up to 6 times) until you press ACK
@@ -114,8 +114,6 @@
     const lead = Number(DATA.settings.alertLeadMin) || 0;
     if(lead <= 0) return;
     const {break1Remaining, break2Remaining, remaining, b1, b2, outM} = readTodayState();
-    const callsStartAt = outM !== null ? outM - 2 - 180 : null;
-    const callsStartRemaining = remaining !== null ? remaining - 2 - 180 : null;
     const nowMin = new Date().getHours()*60 + new Date().getMinutes();
     const scheduleChecks = DATA.schedule.filter(s=>s.date === today).map(s=>{
       const m = parseHM(s.time);
@@ -125,7 +123,6 @@
       {key:'break1', remain:break1Remaining, label:'Break 1', at:b1},
       {key:'break2', remain:break2Remaining, label:'Break 2', at:b2},
       {key:'clockOut', remain:remaining, label:'Clock Out', at:outM},
-      {key:'callsStart', remain:callsStartRemaining, label:'Time to start calls', at:callsStartAt},
       ...scheduleChecks
     ];
     const fired = shiftAlertsFired.fired;

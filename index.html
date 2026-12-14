@@ -27,6 +27,9 @@
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
 <link rel="stylesheet" type="text/css" href="assets/app-stealth.css">
 <link rel="stylesheet" type="text/css" href="assets/app-pro.css">
+<!-- Call tracking is retired (the team no longer makes daily calls). Its UI stays in the page so the
+     scripts keep working, but it is never shown. Past call history still feeds Weekly / Monthly. -->
+<style>.calls-off{ display:none !important; }</style>
 </head>
 <body>
 <div class="wrap-all">
@@ -58,16 +61,16 @@
 					</div>
 					<div class="dc-pair">
 						<div class="data-column dc-labels">
-							<div class="dc-row-1">Calls</div>
-							<div class="dc-row-2">Per hour</div>
-							<div class="dc-row-3">vs quota</div>
-							<div class="dc-row-4">Week hrs</div>
+							<div class="dc-row-1">Week hrs</div>
+							<div class="dc-row-2">Of target</div>
+							<div class="dc-row-3">Break 1</div>
+							<div class="dc-row-4">Break 2</div>
 						</div>
 						<div class="data-column dc-values">
-							<div class="dc-row-1" id="ro_calls">—</div>
-							<div class="dc-row-2" id="ro_cph">—</div>
-							<div class="dc-row-3" id="ro_quota">—</div>
-							<div class="dc-row-4" id="ro_week">—</div>
+							<div class="dc-row-1" id="ro_week">—</div>
+							<div class="dc-row-2" id="ro_weekPct">—</div>
+							<div class="dc-row-3" id="ro_b1">—</div>
+							<div class="dc-row-4" id="ro_b2">—</div>
 						</div>
 					</div>
 				</div>
@@ -109,7 +112,7 @@
 			<div class="sidebar-nav" id="tabNav">
 				<button data-tab="dashboard" class="active">Dashboard</button>
 				<button data-tab="clock">Time Clock</button>
-				<button data-tab="calls">Calls</button>
+				<button data-tab="calls" class="calls-off">Calls</button>
 				<button data-tab="notes">Case Notes</button>
 				<button data-tab="ip">IP Notes</button>
 				<button data-tab="stats">Weekly / Monthly</button>
@@ -186,7 +189,7 @@
       <button class="icon-btn" id="wrapClose" title="Close">✕</button>
     </div>
     <p class="muted wrap-sub">Here's how today went. Fill in what's missing, then save.</p>
-    <div class="grid cols-4" id="wrapStats"></div>
+    <div class="grid cols-2" id="wrapStats"></div>
     <h3>Journal</h3>
     <textarea id="wrap_pdd" placeholder="Anything worth logging in the PDD journal today? (optional)" style="min-height:54px;"></textarea>
     <ul class="wrap-check" id="wrapChecklist"></ul>
@@ -260,27 +263,26 @@
           <button class="btn ghost" id="dash_startBreak2">☕ Start Break 2</button>
         </div>
       </div>
-      <div class="grid cols-2 dash-pair">
+      <div class="grid dash-pair">
         <div class="card">
           <h2>This Week</h2>
-          <div class="grid cols-2">
+          <div class="grid">
             <div class="stat"><div class="num" id="dash_weekHours">—</div><div class="lbl">Hours worked</div></div>
-            <div class="stat"><div class="num" id="dash_weekCalls">—</div><div class="lbl">Calls made</div></div>
+            <div class="stat calls-off"><div class="num" id="dash_weekCalls">—</div><div class="lbl">Calls made</div></div>
           </div>
           <div class="meter"><div id="dash_weekBar"></div></div>
           <p class="muted meter-label" id="dash_weekBarLabel"></p>
         </div>
-        <div class="card">
-          <h2>Monthly Quota</h2>
+        <div class="card calls-off">
+          <h2>Monthly Calls</h2>
           <div class="stat"><div class="num" id="dash_monthlyCalls">0</div><div class="lbl">Calls this month</div></div>
-          <div class="meter"><div id="dash_quotaBar"></div></div>
-          <p class="muted meter-label" id="dash_quotaLabel"></p>
+          <p class="muted meter-label" id="dash_monthlyLabel"></p>
         </div>
       </div>
     </div>
 
     <div class="dash-col">
-      <div class="card">
+      <div class="card calls-off">
         <h2>Quick Calls</h2>
         <div class="counter">
           <button class="btn primary" id="dash_callMinus">−</button>
@@ -292,7 +294,7 @@
         </div>
         <div class="grid cols-2" style="margin-top:10px;">
           <div class="stat"><div class="num" id="dash_callsPerHr">—</div><div class="lbl">Calls / hr today</div></div>
-          <div class="stat"><div class="num" id="dash_callsQuotaDelta">—</div><div class="lbl">Calls +/- quota</div></div>
+          <div class="stat"><div class="num" id="dash_callDaysMonth">—</div><div class="lbl">Call days this month</div></div>
         </div>
       </div>
       <div class="card grow">
@@ -307,7 +309,7 @@
 
   <div class="jump-strip">
     <span>Jump to</span>
-    <button class="btn small" data-jump="calls">Calls</button>
+    <button class="btn small calls-off" data-jump="calls">Calls</button>
     <button class="btn small" data-jump="notes">Case Notes</button>
     <button class="btn small" data-jump="ip">IP Notes</button>
     <button class="btn small" data-jump="notepad">Notes</button>
@@ -382,11 +384,11 @@
 
     <div class="card">
       <h2>Live Status</h2>
-      <div class="grid cols-4">
+      <div class="grid cols-3">
         <div class="stat"><div class="num" id="statRemaining">—</div><div class="lbl">Remaining in shift</div></div>
         <div class="stat"><div class="num" id="statWorked">—</div><div class="lbl">Worked so far</div></div>
         <div class="stat"><div class="num" id="weekHours">—</div><div class="lbl">Week hours</div></div>
-        <div class="stat"><div class="num" id="weekCalls">—</div><div class="lbl">Week calls</div></div>
+        <div class="stat calls-off"><div class="num" id="weekCalls">—</div><div class="lbl">Week calls</div></div>
       </div>
       <div class="status-row">
         <div id="shiftStatusTag" class="tag ok">—</div>
@@ -423,7 +425,7 @@
 </section>
 
 <!-- ===================== CALLS ===================== -->
-<section class="view" id="view-calls">
+<section class="view calls-off" id="view-calls">
   <div class="grid cols-2 calls-grid">
     <div class="card">
       <h2>Today's Calls</h2>
@@ -439,29 +441,21 @@
     </div>
 
     <div class="card">
-      <h2>Call Shift Timer</h2>
+      <h2>Call Timer</h2>
       <div class="field"><label>Call Block Start Time</label>
         <div class="row-inline"><input type="time" id="callStart"><button class="btn small" data-now="callStart">Now</button><button class="btn small ghost" id="callStartClear">Clear</button></div>
       </div>
-      <div class="grid cols-2" style="margin-top:8px;">
-        <div class="stat"><div class="num" id="callsPerHrToday">—</div><div class="lbl">Calls / hour today</div></div>
-        <div class="stat"><div class="num" id="callStopTime">—</div><div class="lbl">Stop time</div></div>
-      </div>
-      <div class="stat" style="margin-top:8px;"><div class="num" id="callStartRecommended">—</div><div class="lbl">Start calls by</div></div>
-      <p class="muted" style="font-size:11.5px;margin-top:6px;">Stop = Clock Out minus 2 min. Start-by = 3 hours before stop; you'll get a reminder as it approaches.</p>
+      <div class="stat" style="margin-top:8px;"><div class="num" id="callsPerHrToday">—</div><div class="lbl">Calls / hour today</div></div>
+      <p class="muted" style="font-size:11.5px;margin-top:6px;">Only needed on days you make calls. Set it when you start calling to see your pace.</p>
     </div>
 
     <div class="card">
-      <h2>Monthly Quota</h2>
+      <h2>This Month</h2>
       <div class="grid cols-2">
-        <div class="field"><label>Calls/Day Quota</label><input type="number" id="quotaPerDay" value="27"></div>
-        <div class="field"><label>Call Days elapsed</label><input type="number" id="quotaDays" value="13"></div>
-      </div>
-      <div class="grid cols-2" style="margin-top:6px;">
         <div class="stat"><div class="num" id="monthlyCalls">0</div><div class="lbl">Monthly calls</div></div>
-        <div class="stat"><div class="num" id="callsPlusMinus">0</div><div class="lbl">Calls +/− quota</div></div>
+        <div class="stat"><div class="num" id="monthlyCallDays">0</div><div class="lbl">Call days</div></div>
       </div>
-      <div class="stat" style="margin-top:8px;"><div class="num" id="monthlyCallsPerHr">0</div><div class="lbl">Calls / hour (monthly)</div></div>
+      <div class="stat" style="margin-top:8px;"><div class="num" id="monthlyAvgPerCallDay">—</div><div class="lbl">Avg calls per call day</div></div>
     </div>
 
     <div class="card">
@@ -681,7 +675,7 @@
       </div>
       <button class="btn small ghost" id="ip_showMore" style="margin-top:8px;">Show more</button>
     </div>
-    <div class="card">
+    <div class="card calls-off">
       <h2>Quick Calls</h2>
       <div style="display:flex;align-items:center;gap:12px;">
         <button class="btn primary" id="ip_callMinus" style="flex:0 0 auto;width:40px;font-size:18px;">−</button>

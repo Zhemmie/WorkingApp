@@ -27,10 +27,11 @@
     set('ro_out',    to12(val('t_clockOut')));
     set('ro_rem',    txt('dash_remaining'));
     set('ro_worked', txt('dash_worked'));
-    set('ro_calls',  txt('dash_callsToday'));
-    set('ro_cph',    txt('dash_callsPerHr'));
-    set('ro_quota',  txt('dash_callsQuotaDelta'));
     set('ro_week',   txt('dash_weekHours'));
+    const wb = $('dash_weekBar');
+    set('ro_weekPct', wb && wb.style.width ? wb.style.width : '—');
+    set('ro_b1',     to12(val('t_break1')));
+    set('ro_b2',     to12(val('t_break2')));
     const st = $('hdrStatus'), src = $('dash_statusTag');
     if(st && src){ st.className = src.className + ' hdr-status'; if(st.textContent !== src.textContent) st.textContent = src.textContent; }
     /* big "Next" readout beside the clock (the ticker no longer carries it) */

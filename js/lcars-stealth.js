@@ -10,7 +10,7 @@
   const STEALTH_TITLE = 'Super_Mega_SpreadSheet.xlsm - Excel';
   const FAV_STEALTH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="3" fill="#217346"/><path d="M9 9l14 14M23 9L9 23" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>');
   const FAV_LCARS = 'app_icon.ico';
-  const SHEETS = [['dashboard','SUMMARY'],['clock','TIMESHEET'],['calls','CALLS'],['notes','CASE NOTES'],['ip','IP NOTES'],['stats','WEEKLY'],['pdd','PDD'],['notepad','NOTES'],['export','EXPORT']];
+  const SHEETS = [['dashboard','SUMMARY'],['clock','TIMESHEET'],['notes','CASE NOTES'],['ip','IP NOTES'],['stats','WEEKLY'],['pdd','PDD'],['notepad','NOTES'],['export','EXPORT']];
   const ROW_H = 20, COL_W = 64, GUTTER = 40, COLS_H = 20;
 
   /* ---------- build the Excel shell (hidden until stealth) ---------- */

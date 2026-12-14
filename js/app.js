@@ -9,7 +9,7 @@ function emptyData(){
   return {
     timesheet: [],       // {date, clockIn, lunchOut, lunchIn, break1, break2, clockOut, shiftHr, shiftMin}
     calls: [],            // {date, count}
-    callSettings: {quotaPerDay:27, quotaDays:0, callStart:""},
+    callSettings: {callStart:""},
     weekly: [],            // {date, core, nonCore, prod, idle, calls}
     pdd: {},                // {year: [entries]}
     notes: [],             // {ts: ISO datetime, text}
@@ -520,9 +520,6 @@ function checkShiftAlerts(){
   const lead = Number(DATA.settings.alertLeadMin)||0;
   if(lead<=0) return;
   const {break1Remaining, break2Remaining, remaining, b1, b2, outM} = readTodayState();
-  // "Start calls by" = stop time (Clock Out - 2min) minus 3 hours [Calls tab, Call Shift Timer]
-  const callsStartAt = outM!==null ? outM-2-180 : null;
-  const callsStartRemaining = remaining!==null ? remaining-2-180 : null;
   const nowMin = new Date().getHours()*60+new Date().getMinutes();
   // every schedule item (meeting, coaching, etc) gets its own lead-time
   // alert too, same as a break or Clock Out -- not just the fixed shift
@@ -535,7 +532,6 @@ function checkShiftAlerts(){
     {key:'break1', remain:break1Remaining, label:'Break 1', at:b1},
     {key:'break2', remain:break2Remaining, label:'Break 2', at:b2},
     {key:'clockOut', remain:remaining, label:'Clock Out', at:outM},
-    {key:'callsStart', remain:callsStartRemaining, label:'Time to start calls', at:callsStartAt},
     ...scheduleChecks
   ];
   checks.forEach(c=>{
@@ -810,7 +806,7 @@ function refreshDashboard(){
 
   document.getElementById('dash_callsToday').textContent = getTodayCalls();
   document.getElementById('dash_callsPerHr').textContent = document.getElementById('callsPerHrToday').textContent;
-  document.getElementById('dash_callsQuotaDelta').textContent = document.getElementById('callsPlusMinus').textContent;
+  document.getElementById('dash_callDaysMonth').textContent = document.getElementById('monthlyCallDays').textContent;
   document.getElementById('dash_weekHours').textContent = document.getElementById('weekHours').textContent;
   document.getElementById('dash_weekCalls').textContent = document.getElementById('weekCalls').textContent;
 
@@ -820,15 +816,11 @@ function refreshDashboard(){
   document.getElementById('dash_weekBar').style.width = weekPct + "%";
   document.getElementById('dash_weekBarLabel').textContent = `${weekHrsDecimal.toFixed(1)}h of ${WEEKLY_HOURS_TARGET}h target (${weekPct}%)`;
 
-  const mk = monthKey(todayISO());
-  const monthly = DATA.calls.filter(r=>monthKey(r.date)===mk).reduce((s,r)=>s+(r.count||0),0);
+  const {total: monthly, days: callDays, avg} = monthCallStats(monthKey(todayISO()));
   document.getElementById('dash_monthlyCalls').textContent = monthly;
-  const target = (DATA.callSettings.quotaPerDay||0) * (DATA.callSettings.quotaDays||0);
-  const pct = target>0 ? Math.min(100, Math.round((monthly/target)*100)) : 0;
-  document.getElementById('dash_quotaBar').style.width = pct + "%";
-  document.getElementById('dash_quotaLabel').textContent = target>0
-    ? `${monthly} of ${target} target (${pct}%)`
-    : "Set your quota on the Calls tab to track progress.";
+  document.getElementById('dash_monthlyLabel').textContent = callDays
+    ? `Over ${callDays} call day${callDays===1?'':'s'} (avg ${avg} per call day)`
+    : "No calls logged yet this month.";
 
   refreshDashboardTimeline();
 }
@@ -1125,16 +1117,16 @@ document.getElementById('callStartClear').addEventListener('click', ()=>{
   DATA.callSettings.callStart = "";
   save(); refreshAll();
 });
-document.getElementById('quotaPerDay').addEventListener('input', ()=>{
-  DATA.callSettings.quotaPerDay = Number(document.getElementById('quotaPerDay').value)||0;
-  save(); refreshAll();
-});
-document.getElementById('quotaDays').addEventListener('input', ()=>{
-  DATA.callSettings.quotaDays = Number(document.getElementById('quotaDays').value)||0;
-  save(); refreshAll();
-});
-
 function monthKey(dateStr){ return dateStr.slice(0,7); }
+// Calls aren't made every day any more, so a month is summed from the Calls
+// log: total calls, the days that actually had calls, and the average per
+// call day. There's no per-day quota.
+function monthCallStats(mk){
+  const rows = DATA.calls.filter(r=>monthKey(r.date)===mk && (r.count||0)>0);
+  const total = rows.reduce((s,r)=>s+(r.count||0),0);
+  const days = rows.length;
+  return {total, days, avg: days ? Math.round((total/days)*10)/10 : null};
+}
 function refreshCalls(){
   updateWeekSummary();
   document.getElementById('callsToday').textContent = getTodayCalls();
@@ -1143,8 +1135,6 @@ function refreshCalls(){
   // (a time box only has a value once the whole time is typed, so it would be reset mid-edit)
   const syncField = (id, v)=>{ const el = document.getElementById(id); if(el!==document.activeElement && el.value!==String(v)) el.value = v; };
   syncField('callStart', DATA.callSettings.callStart || "");
-  syncField('quotaPerDay', DATA.callSettings.quotaPerDay);
-  syncField('quotaDays', DATA.callSettings.quotaDays);
 
   // calls/hour today
   const startM = parseHM(DATA.callSettings.callStart);
@@ -1156,21 +1146,11 @@ function refreshCalls(){
   }
   document.getElementById('callsPerHrToday').textContent = cph;
 
-  // recommended stop time = today clock out - 2 min (live value from Time Clock tab)
-  const outM = parseHM(document.getElementById('t_clockOut').value);
-  document.getElementById('callStopTime').textContent = outM!==null ? minutesLabel(outM-2) : "—";
-  document.getElementById('callStartRecommended').textContent = outM!==null ? minutesLabel(outM-2-180) : "—";
-
   // monthly
-  const mk = monthKey(todayISO());
-  const monthly = DATA.calls.filter(r=>monthKey(r.date)===mk).reduce((s,r)=>s+(r.count||0),0);
-  document.getElementById('monthlyCalls').textContent = monthly;
-  // Calls +/- = Monthly Calls - (Calls/Day Quota * Call Days)   [CALLS!H17]
-  // Calls/Hour (monthly) = Monthly Calls / (Call Days * 3)      [CALLS!H20]
-  const quota = DATA.callSettings.quotaPerDay, days = DATA.callSettings.quotaDays;
-  document.getElementById('callsPlusMinus').textContent = (monthly - quota*days);
-  const chr = days>0 ? Math.round((monthly/(days*3))*100)/100 : 0;
-  document.getElementById('monthlyCallsPerHr').textContent = isFinite(chr)?chr:0;
+  const ms = monthCallStats(monthKey(todayISO()));
+  document.getElementById('monthlyCalls').textContent = ms.total;
+  document.getElementById('monthlyCallDays').textContent = ms.days;
+  document.getElementById('monthlyAvgPerCallDay').textContent = ms.avg!=null ? ms.avg : "—";
 
   document.getElementById('scriptOpener').textContent = '"This is Ben with Atmos Energy, your natural gas provider. I’m calling today regarding your past due balance of $$, and to give you the opportunity to resolve that balance in order to prevent service interruption. Please give us a call at our customer service number. That’s 888-286-6700. (RG ONLY) If you can’t afford paying your natural gas bill, please visit our website, atmosenergy.com/assistance, to find energy assistance agencies and resources. Thank you"';
 

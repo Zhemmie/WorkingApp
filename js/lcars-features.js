@@ -113,15 +113,12 @@
     const {worked} = readTodayState();
     $('wrapStats').innerHTML =
       tile(worked != null ? minutesToHM(worked) : '—', 'Worked today') +
-      tile(String(getTodayCalls()), 'Calls made') +
-      tile($('callsPerHrToday').textContent.trim() || '—', 'Calls / hr') +
-      tile($('callsPlusMinus').textContent.trim() || '—', 'vs quota');
+      tile($('weekHours').textContent.trim() || '—', 'Week hours');
     $('wrap_pdd').value = '';
     const entry = findTodayEntry();
     const prev = previousWorkday();
     const checks = [
       [!!(entry && entry.clockOut), 'Time entry saved'],
-      [getTodayCalls() > 0, 'Calls logged'],
       [!!(prev && DATA.weekly.some(r=>r.date === prev && (r.core != null || r.prod != null || r.note))), 'Stats for ' + (prev ? fmtDate(prev).slice(0, 5) : 'yesterday') + ' entered'],
       [DATA.pddLast === todayStr(), 'Journal entry added today']
     ];
@@ -199,10 +196,8 @@
     });
     const hrs = mins / 60;
     // calls
-    const calls = DATA.calls.filter(r=>inMonth(r.date));
+    const calls = DATA.calls.filter(r=>inMonth(r.date) && (r.count || 0) > 0);
     const callTotal = calls.reduce((a,r)=>a + (r.count || 0), 0), callDays = calls.length;
-    const perDay = Number(DATA.callSettings.quotaPerDay) || 0;
-    const quotaTotal = perDay * callDays, delta = callTotal - quotaTotal;
     // stats
     const wk = DATA.weekly.filter(r=>inMonth(r.date));
     const stat = wk.filter(r=>statVal(r,'core') != null || statVal(r,'prod') != null);
@@ -215,16 +210,15 @@
       '',
       'TIME: ' + r1(hrs) + ' hrs worked over ' + days + ' day' + (days === 1 ? '' : 's') + (days ? ' (' + r1(hrs / days) + ' hrs/day)' : ''),
       ...(leave.pto + leave.upto + leave.holiday ? ['  Paid leave: ' + [['PTO', leave.pto], ['UPTO', leave.upto], ['Holiday', leave.holiday]].filter(x=>x[1]).map(x=>x[0] + ' ' + x[1] + 'h').join(', ')] : []),
-      'CALLS: ' + callTotal + ' over ' + callDays + ' call day' + (callDays === 1 ? '' : 's') + (callDays ? ' (' + r1(callTotal / callDays) + '/day)' : '') +
-        (perDay ? ' — quota ' + perDay + '/day = ' + quotaTotal + ', ' + (delta >= 0 ? '+' : '') + delta + ' vs quota' : ''),
+      ...(callDays ? ['CALLS: ' + callTotal + ' over ' + callDays + ' call day' + (callDays === 1 ? '' : 's') + ' (avg ' + r1(callTotal / callDays) + ' per call day)'] : []),
       'STATS (' + stat.length + ' day' + (stat.length === 1 ? '' : 's') + ' logged): core util ' + pct(core) + ', non-core ' + pct(non) + ', productivity ' + pct(prod) + ', idle ' + (idle == null ? '—' : r1(idle) + ' min/day'),
       ...(noted.length ? ['NOTED DAYS: ' + noted.map(r=>fmtDate(r.date) + ' ' + r.note).join('; ')] : []),
       'JOURNAL: ' + pddN + ' PDD entr' + (pddN === 1 ? 'y' : 'ies') + ' for ' + y + (DATA.pddLast ? ' (last added ' + fmtDate(DATA.pddLast) + ')' : '')
     ];
     $('snap_out').value = lines.join('\n');
     $('snap_tiles').innerHTML =
-      tile(r1(hrs) + 'h', 'Hours worked') + tile(String(callTotal), 'Calls') +
-      tile(pct(prod), 'Avg productivity') + tile(perDay && callDays ? Math.round(callTotal / quotaTotal * 100) + '%' : '—', 'Of quota');
+      tile(r1(hrs) + 'h', 'Hours worked') + tile(String(days), 'Days worked') +
+      tile(pct(prod), 'Avg productivity') + tile(pct(core), 'Avg core util');
   }
   $('snap_month').value = todayStr().slice(0, 7);
   $('snap_go').addEventListener('click', buildSnapshot);

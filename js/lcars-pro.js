@@ -24,7 +24,7 @@
     more:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>'
   };
   const svg = n => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
-  const NAV = [['dashboard','Dashboard'],['clock','Time Clock'],['calls','Calls'],['notes','Case Notes'],['ip','IP Notes'],['stats','Weekly / Monthly'],['pdd','PDD Journal'],['notepad','Notes'],['export','Export']];
+  const NAV = [['dashboard','Dashboard'],['clock','Time Clock'],['notes','Case Notes'],['ip','IP Notes'],['stats','Weekly / Monthly'],['pdd','PDD Journal'],['notepad','Notes'],['export','Export']];
 
   const side = document.createElement('aside');
   side.id = 'proSide';
