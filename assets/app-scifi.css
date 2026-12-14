@@ -207,3 +207,115 @@ html[data-mode="pro"][data-lcars][data-scifi="neon"]{
   & .meter > div{ background:linear-gradient(90deg, var(--cx-nav2), var(--cx-frame)); }
   & .toast{ border-radius:0; background:var(--cx-active); color:#120018; }
 }
+
+/* =================== Every-tab audit fixes (Dec 14) ===================
+   Checked with Playwright on every tab, case type, popup and the case-type builder, in all three looks,
+   at Ben's docked window (760x1000) and at 1280 wide. Shared layout first, then per-look fixes. */
+html[data-mode="pro"][data-lcars][data-scifi]{
+  --ui-ok:var(--cx-button);
+
+  /* top bar: a long page title shrinks before the icons get pushed off the edge */
+  & #proTop h1{ min-width:0; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; }
+  & .pro-clock, & .pro-actions{ flex:0 0 auto; }
+
+  /* shift readout: each label sits next to its value, and values are never cut off */
+  & #sfStats{ grid-template-columns:repeat(4, auto); justify-content:space-between; }
+  & .sf-cell{ justify-content:flex-start; gap:10px; }
+  & .sf-v{ overflow:visible; text-overflow:clip; }
+
+  /* the ticker: the readout above already shows Remaining, so the ticker gets the whole width */
+  & .tb-remaining, & .tb-divider{ display:none; }
+
+  /* Dashboard: Today card buttons always stay inside the card */
+  & .btn-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  & .btn-grid .btn{ min-width:0; white-space:normal; line-height:1.2; letter-spacing:.03em !important; padding:9px 8px; }
+  /* status pill + its sentence: the sentence drops under the pill when there's no room beside it */
+  & .status-line{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+  & .status-line p{ flex:1 1 220px; margin:0; }
+  /* timeline heading stays on one line with a proper + button */
+  & .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  & .card-head h2{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  & .card-head .icon-btn{ flex:0 0 auto; width:28px; height:28px; font-size:16px; line-height:1; border:1px solid var(--cx-button); background:transparent; color:var(--cx-button); }
+  & .card-head .icon-btn:hover{ background:var(--cx-button); color:var(--cx-on-button, #000); }
+  /* Jump-to row: Wrap-up sits in the row with the others instead of dangling on its own line */
+  & .jump-strip{ gap:6px; }
+  & .jump-strip .wrap-btn{ margin-left:0; }
+  & .jump-strip .btn.small{ letter-spacing:.03em !important; padding:5px 10px; }
+  & .remind-lbl{ color:var(--cx-label); font-size:11.5px; font-weight:600; }
+
+  /* Case Notes: the case type list takes the room it needs; the Edit button never gets clipped */
+  & .case-pick-row{ flex-wrap:wrap; }
+  & .case-pick{ flex:1 1 220px; }
+  & #editCaseType{ flex:0 0 auto; }
+  & .case-pick select{ padding-right:34px !important; text-overflow:ellipsis; }
+  /* the time grid's Now buttons don't squeeze the time out of the box */
+  & .time-grid .row-inline > .btn{ min-width:0; padding-left:10px; padding-right:10px; }
+  /* tables: tighter headers so more columns fit before scrolling */
+  & th{ letter-spacing:.02em !important; font-size:10.5px; white-space:normal; vertical-align:bottom; }
+  & td, & th{ padding-left:7px; padding-right:7px; }
+  /* Export: pasted rows stay one per line (scroll sideways), and the sheet name in the heading is readable */
+  & #view-export textarea{ white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+  & .card h2 code{ color:var(--cx-button); background:none; }
+  /* IP: the three down-payment buttons share one row */
+  & #view-ip .chip-row{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  & #view-ip .chip-row .btn{ min-width:0; padding-left:2px; padding-right:2px; white-space:nowrap; letter-spacing:0 !important; }
+}
+/* Ben's docked window (and anything under 900px wide) */
+@media (max-width:900px){
+  html[data-mode="pro"][data-lcars][data-scifi]{
+    & #proTop{ gap:10px; }
+    & .pro-clock{ font-size:22px !important; }
+    & .pro-icon{ width:30px; }
+    & #sfStats{ column-gap:12px; }
+    & .sf-cell{ gap:6px; }
+    & .sf-k{ font-size:10px !important; }
+    & .sf-v{ font-size:12.5px; }
+    & .pro-link{ letter-spacing:.02em !important; }
+    /* Dashboard goes to one column: Today, then the timeline, then This Week */
+    & .dash-grid{ display:flex; flex-direction:column; }
+    & .dash-col{ display:contents; }
+    & .dash-col > .card:not(.grow){ order:1; }
+    & .dash-col > .card.grow{ order:2; flex:0 0 auto; }
+    & .dash-col > .dash-pair{ order:3; }
+    /* Jump-to: label dropped (the sidebar says where you are), buttons share the row evenly */
+    & .jump-strip > span{ display:none; }
+    & .jump-strip .btn.small{ flex:1 1 auto; }
+    /* forms: four narrow columns become two so dates and labels fit */
+    & .grid.cols-4{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    & .time-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    /* Notes "Remind me": the date box gets its own line, the quick buttons share the next one */
+    & .remind-field .row-inline{ flex-wrap:wrap; }
+    & .remind-field .row-inline > input[type=datetime-local]{ flex:1 1 100%; }
+    & .remind-field .row-inline > .btn{ flex:1 1 0; }
+  }
+}
+
+/* Phosphor: readable red button, visible status pill, square theme cards to match the rest */
+html[data-mode="pro"][data-lcars][data-scifi="phosphor"]{
+  & .btn.danger{ background:var(--cx-alert); color:#000; text-shadow:none; font-weight:700; }
+  & .tag{ border:1px solid currentColor; color:var(--cx-accent); background:transparent; text-shadow:none; }
+  & .th-item, & .th-sw, & .modal-card{ border-radius:0; }
+}
+@media (max-width:900px){
+  html[data-mode="pro"][data-lcars][data-scifi="neon"] .pro-link{ font-size:11.5px; letter-spacing:.01em !important; }
+  html[data-mode="pro"][data-lcars][data-scifi="phosphor"] .pro-link{ padding-left:18px !important; }
+  html[data-mode="pro"][data-lcars][data-scifi="phosphor"] .pro-link.on{ padding-left:8px !important; }
+}
+/* Mission control: the bezel is a real border now, so it's part of the card's size and can't run into
+   the card beside or below it */
+html[data-mode="pro"][data-lcars][data-scifi="mission"]{
+  & .card, & .sub-panel.card.active{ margin:0; border:9px solid var(--cx-frame); border-radius:20px; outline:1px solid #000; outline-offset:0;
+    box-shadow:0 6px 0 rgba(0,0,0,.18), inset 0 0 30px rgba(0,0,0,.8); }
+  & .help{ background:#e9e2cd; color:#2b2a26; border-left:4px solid var(--cx-accent); border-radius:3px; }
+  & .jump-strip .btn.small{ letter-spacing:.04em !important; }
+}
+/* Neon: dark text on the red button */
+html[data-mode="pro"][data-lcars][data-scifi="neon"]{
+  & .btn.danger{ color:#14001a; }
+}
+html[data-mode="pro"][data-lcars][data-scifi="mission"] .case-pick-row label{ color:#3d3a32; font-weight:700; }
+@media (max-width:900px){
+  /* Time Clock action buttons: two even rows instead of three plus a lone View Week */
+  html[data-mode="pro"][data-lcars][data-scifi] #view-clock div:has(> #viewWeekBtn){ display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+html[data-mode="pro"][data-lcars][data-scifi="mission"] .cb-prev-text{ background:#050a08; color:var(--cx-text); border:1px solid color-mix(in srgb, var(--cx-label) 30%, transparent); font-family:var(--sf-mono); }

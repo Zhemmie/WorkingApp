@@ -279,7 +279,8 @@ function refreshTickerBanner(){
   const viewportWidth = viewport.clientWidth;
   track.style.animation = ''; // drop the inline reset, or it would keep overriding the .scrolling animation
   if(singleWidth <= viewportWidth){
-    track.innerHTML = itemHtml; // fits fully -- no need to scroll
+    // fits fully -- no need to scroll, and no trailing "•" after the last item
+    track.innerHTML = itemHtml.replace(/<span class="tb-ticker-sep">•<\/span>$/, '');
   } else {
     const pxPerSecond = 40;
     track.style.animationDuration = (singleWidth / pxPerSecond) + 's';
