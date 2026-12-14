@@ -186,3 +186,37 @@ html[data-mode="pro"][data-lcars] .alert-chip.is-undo .icon-btn.alert-ack{ backg
 html[data-mode="pro"][data-lcars] .jump-strip .btn.small{ background:var(--p-surface); color:var(--p-text); border:1px solid var(--p-line); font-weight:550; }
 html[data-mode="pro"][data-lcars] .jump-strip .btn.small:hover{ background:var(--p-soft); filter:none; }
 html[data-mode="pro"][data-lcars] .jump-strip .wrap-btn{ background:var(--p-ok-soft); color:var(--p-ok); border-color:transparent; }
+
+/* ---- Layout audit pass (Dec 14), checked at 760x1000 and 1280 in light + dark.
+   Layout fixes apply under the sci-fi skins too (they sit on Pro); colour fixes are plain Pro only. ---- */
+/* .btn's display:inline-flex was beating the browser's [hidden] rule, so hidden buttons still showed
+   ("Edit this case type" beside built-in types, "Delete case type" on a brand-new type) */
+html[data-mode="pro"][data-lcars] [hidden]{ display:none !important; }
+/* Case type row: every control the same height; "Edit note wording" moves up into the row (right end)
+   instead of floating alone under the panel, and goes away for your own case types (it only edits the built-in notes) */
+html[data-mode="pro"][data-lcars] #view-notes{ position:relative; }
+html[data-mode="pro"][data-lcars] .case-pick-row label{ margin:0; }
+html[data-mode="pro"][data-lcars] .case-pick-row .btn, html[data-mode="pro"][data-lcars] #view-notes > .edit-wording{ height:var(--ctl-h, 36px); padding-top:0; padding-bottom:0; }
+html[data-mode="pro"][data-lcars] #view-notes > .edit-wording{ position:absolute; top:0; right:0; margin:0; }
+html[data-mode="pro"][data-lcars] #view-notes:has(#customCasePanels .sub-panel.active) > .edit-wording{ display:none; }
+/* Wrap-up sits with the other dashboard shortcuts (after a divider) instead of drifting to the far right */
+html[data-mode="pro"][data-lcars]:not([data-scifi]) .jump-strip .wrap-btn{ position:relative; margin-left:13px; }
+html[data-mode="pro"][data-lcars]:not([data-scifi]) .jump-strip .btn.small.wrap-btn{ background:var(--p-ok-soft); color:var(--p-ok); border-color:transparent; }
+html[data-mode="pro"][data-lcars]:not([data-scifi]) .jump-strip .wrap-btn::before{ content:""; position:absolute; left:-10px; top:3px; bottom:3px; width:1px; background:var(--p-line); }
+/* Quick note "Remind me" label matches every other label */
+html[data-mode="pro"][data-lcars]:not([data-scifi]) .remind-lbl{ font-size:12.5px; font-weight:550; color:var(--p-muted); }
+/* PDD: room between the Year row and the "New entry" label */
+html[data-mode="pro"][data-lcars] #view-pdd .row-inline + .field{ margin-top:12px; }
+/* Dark: white on the light coral Clock Out button was hard to read */
+html[data-mode="pro"][data-lcars][data-pro="dark"]:not([data-scifi]) .btn.danger{ color:#1d0a08; }
+/* Narrow window: the Weekly Log and Monthly Averages tables lost their last columns off the right edge */
+@media (max-width:900px){
+  html[data-mode="pro"][data-lcars] #view-stats th, html[data-mode="pro"][data-lcars] #view-stats td{ padding:6px 6px; }
+  html[data-mode="pro"][data-lcars] #view-stats table{ font-size:12.5px; }
+  html[data-mode="pro"][data-lcars] #view-stats th{ white-space:normal; font-size:11.5px; line-height:1.2; vertical-align:bottom; }
+}
+/* IP Notes: the calculator spanned two rows for the (now hidden) calls Quick-Copy card, so the two cards didn't line up */
+html[data-mode="pro"][data-lcars] .ip-grid .ip-calc{ grid-row:auto; }
+html[data-mode="pro"][data-lcars] .ip-grid > .card{ height:100%; }
+/* Case builder: centre the ✕ in its circle */
+html[data-mode="pro"][data-lcars] .cb-x{ display:inline-grid; place-items:center; line-height:1; }
