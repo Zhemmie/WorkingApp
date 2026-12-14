@@ -1,0 +1,66 @@
+/* Case Notes: the Case type dropdown (replaces the old row of case-type bubbles) and the
+   "your own case types" builder popup (js/case-types.js). Loaded in every mode, so each rule is scoped
+   to LCARS (:root:not([data-mode])), Pro or Stealth where the look differs. */
+.case-pick-row{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.case-pick-row label{ margin:0; white-space:nowrap; }
+.case-pick{ position:relative; display:inline-block; flex:0 1 340px; min-width:0; }
+.case-pick select{ appearance:none; -webkit-appearance:none; width:100%; height:var(--ctl-h,36px); padding:0 34px 0 14px; cursor:pointer; }
+.case-pick::after{ content:""; position:absolute; right:13px; top:50%; width:7px; height:7px; margin-top:-6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); pointer-events:none; }
+/* LCARS */
+:root:not([data-mode]) .case-pick-row label{ font-size:.82rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ui-accent); }
+:root:not([data-mode]) .case-pick{ color:#000; }
+:root:not([data-mode]) .case-pick select{ background:var(--ui-accent); color:#000; border:2px solid var(--ui-accent); border-radius:100vmax; font:800 .9rem/1 inherit; font-family:inherit; text-transform:uppercase; letter-spacing:.04em; padding-left:18px; }
+/* Pro */
+html[data-mode="pro"] .case-pick-row label{ font-size:13px; font-weight:600; color:var(--p-muted); }
+html[data-mode="pro"] .case-pick{ color:var(--p-muted); }
+html[data-mode="pro"] .case-pick select{ background:var(--p-surface); color:var(--p-text); border:1px solid var(--p-line); border-radius:8px; font-size:14px; font-weight:600; font-family:inherit; }
+html[data-mode="pro"] .case-pick select:focus{ outline:none; border-color:var(--p-accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--p-accent) 25%, transparent); }
+/* Stealth */
+html[data-mode="stealth"] .case-pick-row label{ font-size:12.5px; color:#333; }
+html[data-mode="stealth"] .case-pick{ color:#444; flex-basis:260px; }
+html[data-mode="stealth"] .case-pick::after{ width:5px; height:5px; right:9px; margin-top:-5px; border-width:1.5px; }
+html[data-mode="stealth"] .case-pick select{ background:#fff; color:#222; border:1px solid #bfbfbf; border-radius:0; font-size:12.5px; padding:0 26px 0 6px; font-family:inherit; }
+.cb-sec{ margin:14px 0 6px; font-weight:700; }
+.cb-fields{ display:flex; flex-direction:column; gap:6px; }
+.cb-frow{ display:grid; grid-template-columns: 1.4fr 1.2fr 1fr 30px; gap:8px; align-items:center; }
+.cb-frow.head{ font-size:.75em; opacity:.75; text-transform:uppercase; letter-spacing:.05em; }
+.cb-frow input, .cb-frow select, .cb-card .grid input{ width:100%; height:var(--ctl-h,34px); box-sizing:border-box; }
+.cb-key{ font-family:Consolas, monospace; font-size:.85em; padding:3px 8px; border-radius:6px; justify-self:start; }
+.cb-x{ width:28px; height:28px; padding:0; border-radius:50%; cursor:pointer; }
+.cb-note{ border-radius:10px; padding:10px 12px; margin-top:8px; }
+.cb-note .top{ display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+.cb-note .top input{ flex:1; height:var(--ctl-h,34px); }
+.cb-note textarea{ width:100%; min-height:54px; box-sizing:border-box; font-family:Consolas, monospace; font-size:13px; padding:8px; resize:vertical; }
+.cb-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; align-items:center; font-size:.8em; }
+.cb-chips button{ font-family:Consolas, monospace; font-size:12px; padding:3px 9px; border-radius:99px; cursor:pointer; }
+.cb-prev{ font-size:.8em; margin-top:4px; }
+.cb-prev b{ display:block; margin-bottom:3px; }
+.cb-prev div{ padding:6px 8px; border-radius:6px; font-size:13px; }
+.cb-add{ margin-top:8px; }
+/* mode colors */
+:root:not([data-mode]) .cb-key{ background:#1d2b4a; color:var(--ui-accent); }
+:root:not([data-mode]) .cb-x{ background:#000; color:var(--ui-accent); border:2px solid var(--ui-accent); }
+:root:not([data-mode]) .cb-note{ border:2px solid var(--ui-border,#345); }
+:root:not([data-mode]) .cb-chips button{ background:#000; color:var(--ui-accent); border:2px solid var(--ui-accent); }
+:root:not([data-mode]) .cb-prev div{ background:#000; color:#fff; border:1px solid var(--ui-border,#345); font-family:"Segoe UI",sans-serif; }
+:root:not([data-mode]) .cb-sec{ color:var(--ui-accent); text-transform:uppercase; letter-spacing:.06em; font-size:.85rem; }
+html[data-mode="pro"] .cb-key{ background:color-mix(in srgb, var(--p-accent) 12%, transparent); color:var(--p-accent); }
+html[data-mode="pro"] .cb-x{ background:var(--p-surface); color:var(--p-muted); border:1px solid var(--p-line); }
+html[data-mode="pro"] .cb-note{ border:1px solid var(--p-line); }
+html[data-mode="pro"] .cb-chips button{ background:var(--p-surface); color:var(--p-accent); border:1px solid var(--p-accent); }
+html[data-mode="pro"] .cb-prev div{ background:var(--p-bg, #f4f5f8); color:var(--p-text); border:1px solid var(--p-line); }
+html[data-mode="pro"] .cb-sec{ color:var(--p-text); font-size:14px; }
+html[data-mode="stealth"] .cb-key{ background:#e5f1ea; color:#217346; border-radius:0; }
+html[data-mode="stealth"] .cb-x{ background:#f3f3f3; color:#444; border:1px solid #bfbfbf; border-radius:0; width:22px; height:22px; }
+html[data-mode="stealth"] .cb-note{ border:1px solid #d0d0d0; border-radius:0; }
+html[data-mode="stealth"] .cb-chips button{ background:#fff; color:#217346; border:1px solid #217346; border-radius:0; }
+html[data-mode="stealth"] .cb-prev div{ background:#fff; color:#222; border:1px solid #d0d0d0; border-radius:0; }
+html[data-mode="stealth"] .cb-sec{ color:#217346; font-size:12.5px; }
+.case-pick-row #editCaseType{ white-space:nowrap; }
+.cb-card{ max-width:700px; }
+.cb-frow.cb-choices input{ grid-column:1 / 3; }
+.cb-card .wrap-actions .cb-del{ margin-right:auto; }
+.cb-note textarea{ text-transform:none; }
+/* the opened list is drawn by the browser; keep its rows readable instead of inheriting the pill colors */
+:root:not([data-mode]) .case-pick select option, :root:not([data-mode]) .case-pick select optgroup{ background:#000; color:#fff; text-transform:none; }
+html[data-mode="pro"] .case-pick select option, html[data-mode="pro"] .case-pick select optgroup{ background:var(--p-surface); color:var(--p-text); }

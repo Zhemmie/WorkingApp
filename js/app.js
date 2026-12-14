@@ -15,6 +15,7 @@ function emptyData(){
     notes: [],             // {ts: ISO datetime, text}
     schedule: [],          // {id, date, time, label} -- meetings/coaching/etc for a given day
     templates: {},         // key -> customised note wording (see TEMPLATE_DEFAULTS)
+    caseTypes: [],         // your own case types: {id, code, name, minutes, fields:[{key,label,kind,choices}], notes:[{title,text}]} (js/case-types.js)
     pddLast: null,         // ISO date of the last journal entry added (drives the nudge)
     pddSnooze: null,       // ISO date the nudge is snoozed until
     scheduleAskedDate: null, // last date the clock-in schedule prompt was shown
@@ -194,13 +195,14 @@ document.getElementById('tabNav').addEventListener('click', e=>{
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+b.dataset.tab).classList.add('active');
 });
-document.getElementById('notesSubtabs').addEventListener('click', e=>{
-  const b = e.target.closest('button[data-sub]');
-  if(!b) return;
-  document.querySelectorAll('#notesSubtabs button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  document.querySelectorAll('.sub-panel').forEach(v=>v.classList.remove('active'));
-  document.getElementById('sub-'+b.dataset.sub).classList.add('active');
+/* Case Notes: the Case type dropdown shows one case panel at a time. Built-in panels are sub-<value>;
+   your own case types (js/case-types.js) use the same pattern. */
+function showCasePanel(id){
+  document.querySelectorAll('#view-notes .sub-panel').forEach(v=>v.classList.toggle('active', v.id === 'sub-'+id));
+}
+document.getElementById('caseType').addEventListener('change', e=>{
+  if(e.target.value.startsWith('__')) return;   // "+ Add a case type…" is handled in js/case-types.js
+  showCasePanel(e.target.value);
 });
 
 /* ---------------- live clock ---------------- */
@@ -1264,9 +1266,8 @@ function setNote(id, text){
 
 // clears every input/select in whichever BPEM sub-panel is currently active
 document.getElementById('clearNotesPanel').addEventListener('click', ()=>{
-  const activeTab = document.querySelector('#notesSubtabs button.active');
-  if(!activeTab) return;
-  const panel = document.getElementById('sub-'+activeTab.dataset.sub);
+  const panel = document.getElementById('sub-'+document.getElementById('caseType').value);
+  if(!panel) return;
   panel.querySelectorAll('input, select, textarea').forEach(el=>{
     if(el.type==='checkbox' || el.type==='radio') el.checked = false;
     else el.value = '';
