@@ -475,7 +475,7 @@ body:has(#tabNav button:first-child:hover) .right-frame::before{ filter:brightne
 .subtabs button.active::after{ content:none; }
 #view-export .row-inline{ max-width:none !important; margin-bottom:8px; }
 #view-export .row-inline > .field{ flex:1 1 0; }
-#view-export .row-inline > .btn{ height:38px; }
+#view-export .row-inline > .btn{ height:var(--ctl-h); }
 
 /* status line: tag + description on one row, "next up" bubble full-width underneath */
 .status-row{ flex-direction:column; align-items:stretch; gap:8px; }
@@ -705,7 +705,7 @@ input[type=datetime-local]{ width:100%; padding:8px 10px; border:2px solid var(-
 /* monthly snapshot */
 .snapshot-card{ margin-top:14px; }
 .snapshot-card .row-inline{ margin-bottom:10px; }
-.snapshot-card .row-inline .btn{ height:38px; }
+.snapshot-card .row-inline .btn{ height:var(--ctl-h); }
 .snapshot-card textarea{ margin-top:10px; min-height:190px; font-family:var(--mono); font-size:.78rem; }
 .modal-card h3{ margin:14px 0 6px; font-size:.8rem; font-weight:700; color:var(--ui-muted); text-transform:uppercase; letter-spacing:.06em; }
 .modal-card .tpl-group{ font-size:.9rem; }
@@ -788,3 +788,31 @@ input[type=month]{ width:100%; padding:8px 10px; border:2px solid var(--border);
 :root:not([data-mode]) .clear-all:hover{ background: var(--ui-danger); color: var(--ui-on-danger); filter:none; }
 
 :root:not([data-mode]) footer.appfoot{ font-size:.8rem; }
+
+/* ===== Alignment pass (all three modes) =====
+   One height for every single-line control and for the buttons that sit beside them, so a row of
+   inputs, or an input with its Now / Go / Generate / Copy button, lines up top and bottom. */
+:root{ --ctl-h:38px; }
+:root[data-mode="pro"]{ --ctl-h:36px; }
+:root[data-mode="stealth"]{ --ctl-h:24px; }
+html[data-lcars] :is(input[type=text], input[type=number], input[type=time], input[type=date],
+  input[type=month], input[type=datetime-local], select):not([data-hms]),
+html[data-lcars] .hms{ height:var(--ctl-h); }
+html[data-lcars] .hms input[data-hms]{ height:100%; padding-top:0 !important; padding-bottom:0 !important; }
+html[data-lcars] .row-inline > .btn{ height:var(--ctl-h); }
+
+/* A label that wraps to two lines (e.g. "Future installments (optional)") no longer pushes its input
+   below its neighbours': fields in a grid row share a height and each control sits at the bottom. */
+.grid > .field{ display:flex; flex-direction:column; }
+.grid > .field > label + *{ margin-top:auto; }
+
+/* LCARS: every typed value uses the same plain readable face and size, selects and month pickers too */
+:root:not([data-mode]) :is(input[type=time], input[type=date], input[type=month],
+  input[type=datetime-local], select){ font-family:var(--read-font); font-size:1rem; }
+:root:not([data-mode]) .hms{ font-family:var(--read-font); font-size:1rem; }
+/* a labelled field inside an inline row (Export dates, PDD year, snapshot month) drops its bottom
+   margin, so the buttons beside it line up with the input instead of hanging 8px lower */
+.row-inline > .field{ margin-bottom:0; }
+/* Copy buttons never wrap to two lines ("COPY / ALL"); the label beside them wraps instead */
+.note-head > b{ flex:1 1 auto; min-width:0; }
+.note-head .btn, .note-head .btn-pair{ flex:0 0 auto; white-space:nowrap; }
