@@ -27,6 +27,7 @@
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
 <link rel="stylesheet" type="text/css" href="assets/app-stealth.css">
 <link rel="stylesheet" type="text/css" href="assets/app-pro.css">
+<link rel="stylesheet" type="text/css" href="assets/app-casetypes.css">
 <!-- Call tracking is retired (the team no longer makes daily calls). Its UI stays in the page so the
      scripts keep working, but it is never shown. Past call history still feeds Weekly / Monthly. -->
 <style>.calls-off{ display:none !important; }</style>
@@ -488,17 +489,22 @@
 
 <!-- ===================== CASE NOTES ===================== -->
 <section class="view" id="view-notes">
-  <div class="subtabs" id="notesSubtabs">
-      <button data-sub="zc63" class="active">ZC63 Debit Transfer</button>
-      <button data-sub="zd23">ZD23 Write-Off</button>
-      <button data-sub="zd22">ZD22 Manual Write-Off</button>
-      <button data-sub="zd26">ZD26 Reversal Issue</button>
-      <button data-sub="zp08">ZP08/ZP10 Refund</button>
-      <button data-sub="fbcc">FBC&C</button>
-      <button data-sub="legacy">Legacy Acct Converter</button>
-      <button data-sub="dunning">Dunning Service Order</button>
-      <button data-sub="zb20">ZB20 Address Missing</button>
-    </div>
+  <div class="case-pick-row" id="casePickRow">
+    <label for="caseType">Case type</label>
+    <span class="case-pick"><select id="caseType">
+      <option value="zc63" selected>ZC63 Debit Transfer</option>
+      <option value="zd23">ZD23 Write-Off</option>
+      <option value="zd22">ZD22 Manual Write-Off</option>
+      <option value="zd26">ZD26 Reversal Issue</option>
+      <option value="zp08">ZP08/ZP10 Refund</option>
+      <option value="fbcc">FBC&amp;C</option>
+      <option value="legacy">Legacy Acct Converter</option>
+      <option value="dunning">Dunning Service Order</option>
+      <option value="zb20">ZB20 Address Missing</option>
+      <!-- js/case-types.js adds "Your case types" and "+ Add a case type…" here -->
+    </select></span>
+    <button type="button" class="btn small ghost" id="editCaseType" hidden>✎ Edit this case type</button>
+  </div>
 
   <!-- ZC63 -->
   <div class="sub-panel active card" id="sub-zc63">
@@ -640,6 +646,7 @@
     <div class="note-head"><b>Note</b><button class="btn small" data-copy="zb20_note1">Copy</button></div>
     <div class="note-box" id="zb20_note1">NO EMAIL ON FILE, CHANGED TO PAPER BILL. CLOSED CASE</div>
   </div>
+  <div id="customCasePanels"></div>
   <button class="btn small ghost edit-wording" data-open-templates="zc63" title="Edit the wording of the generated notes">✎ Edit note wording</button>
   <button class="clear-all" id="clearNotesPanel" title="Empty every field on this panel">✕ Clear all inputs</button>
 </section>
@@ -880,6 +887,7 @@
 <script src="js/lcars-sound.js"></script>
 <script src="js/lcars-alerts.js"></script>
 <script src="js/lcars-features.js"></script>
+<script src="js/case-types.js"></script>
 <script src="js/lcars-modes.js"></script>
 <script src="js/lcars-stealth.js"></script>
 <script src="js/lcars-pro.js"></script>

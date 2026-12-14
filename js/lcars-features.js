@@ -136,7 +136,7 @@
     if(o){
       // the Case Notes button opens at whichever panel is showing
       let key = o.dataset.openTemplates;
-      if(key === 'zc63'){ const a = document.querySelector('#notesSubtabs button.active'); const m = {zc63:'zc63_note1', zd23:'zd23_note1', zd22:'zd22_note1', zd26:'zd26_note1', zp08:'zp08_note1', fbcc:'fbcc_note1', dunning:'dun_note1', zb20:'zb20_note1'}; key = (a && m[a.dataset.sub]) || key; }
+      if(key === 'zc63'){ const cur = document.getElementById('caseType').value; if(cur.startsWith('c_') && window.CaseTypes){ CaseTypes.edit(cur); return; } const a = {dataset:{sub:cur}}; const m = {zc63:'zc63_note1', zd23:'zd23_note1', zd22:'zd22_note1', zd26:'zd26_note1', zp08:'zp08_note1', fbcc:'fbcc_note1', dunning:'dun_note1', zb20:'zb20_note1'}; key = (a && m[a.dataset.sub]) || key; }
       openTemplates(key); return;
     }
     const r = e.target.closest('[data-tpl-reset]');
