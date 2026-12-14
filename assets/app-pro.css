@@ -149,7 +149,7 @@ html[data-mode="pro"][data-lcars] .wrap-btn{ background:var(--p-ok-soft); color:
 html[data-mode="pro"][data-lcars] .today-bar{ height:auto; margin:0 0 14px; padding:8px 14px; border:1px solid var(--p-line); border-radius:12px; background:var(--p-surface); box-shadow:var(--p-shadow); color:var(--p-text); font-size:13px; font-weight:500; }
 html[data-mode="pro"][data-lcars] .tb-remaining, html[data-mode="pro"][data-lcars] .tb-remaining b, html[data-mode="pro"][data-lcars] .tb-ticker-item, html[data-mode="pro"][data-lcars] .tb-next{ color:var(--p-text); font-weight:550; }
 html[data-mode="pro"][data-lcars] .tb-remaining b{ color:var(--p-accent); }
-html[data-mode="pro"][data-lcars] .tb-divider{ background:var(--p-line); border-radius:2px; } html[data-mode="pro"][data-lcars] .tb-ticker-sep{ color:var(--p-muted); }
+html[data-mode="pro"][data-lcars] .tb-divider{ background:var(--p-line); border-radius:0; width:1px; margin:3px 14px; } html[data-mode="pro"][data-lcars] .tb-ticker-sep{ color:var(--p-muted); }
 html[data-mode="pro"][data-lcars] table{ font-size:13.5px; }
 html[data-mode="pro"][data-lcars] th{ background:var(--p-surface2); color:var(--p-muted); font-weight:600; font-size:12px; border-bottom:1px solid var(--p-line); }
 html[data-mode="pro"][data-lcars] td{ color:var(--p-text); border-bottom:1px solid var(--p-line); }

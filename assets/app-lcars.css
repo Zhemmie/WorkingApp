@@ -738,3 +738,26 @@ html[data-lcars] .row-inline > .btn{ height:var(--ctl-h); }
 /* Copy buttons never wrap to two lines ("COPY / ALL"); the label beside them wraps instead */
 .note-head > b{ flex:1 1 auto; min-width:0; }
 .note-head .btn, .note-head .btn-pair{ flex:0 0 auto; white-space:nowrap; }
+
+/* ===== Frame alignment pass: header, 01-04 pills, sidebar, ticker (LCARS mode) ===== */
+/* 01-04 pills: label centred in the pill instead of pinned low in the bottom-right corner */
+:root:not([data-mode]) .data-cascade-button-group nav button{
+  justify-content:center; align-items:center; text-align:center; padding-block:0; line-height:1.1;
+}
+/* clock-in readout: both column pairs sit side by side (they used to fly apart on wide windows),
+   left-aligned in every theme, and centred on the pill block instead of hugging its bottom */
+:root:not([data-mode]) .data-cascade-button-group{ align-items:center; }
+:root:not([data-mode]) #readout{
+  height:auto; align-self:center; align-items:center; justify-content:flex-start;
+  column-gap:2.5rem; padding-top:0;
+}
+:root:not([data-mode]) #readout .data-column{ text-align:left; }
+:root:not([data-mode]) #readout .data-column > div{ justify-content:flex-start; }
+/* the "Next" readout starts on the same left edge as the clock-in readout below it */
+:root:not([data-mode]) .banner{ padding-left:0; }
+:root:not([data-mode]) .hdr-next{ padding-left:clamp(20px, 3vw, 50px); }
+/* sidebar: the empty stretch above SOUND is its own blank panel, not part of the Sound tab */
+:root:not([data-mode]) #themeNav{ border-top:var(--panel-border); }
+
+/* ticker (all modes): no dangling separator after the last item unless the strip is scrolling */
+.tb-ticker-track:not(.scrolling) .tb-ticker-sep:last-child{ display:none; }
