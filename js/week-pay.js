@@ -34,7 +34,11 @@
   function render(){
     const r = rate();
     const wh = $('weekHours');
-    const mins = (Number(wh && wh.dataset.mins) || 0) + liveSeconds();
+    // UPTO is unpaid, so it counts toward hours but not toward pay.
+    const {startISO, endISO} = getWeekRange(new Date());
+    const unpaid = DATA.timesheet.filter(x=>x.type==='upto' && x.date>=startISO && x.date<=endISO)
+      .reduce((s,x)=>s + (workedMinutes(x)||0), 0);
+    const mins = Math.max(0, (Number(wh && wh.dataset.mins) || 0) - unpaid) + liveSeconds();
     tile.classList.toggle('pay-hidden', hidden());
     rateBtn.textContent = r ? `${money(r)}/hr` : 'Set rate';
     if(!r){
