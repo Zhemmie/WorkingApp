@@ -1,0 +1,24 @@
+/* This Week card: "Earned this week" tile (js/week-pay.js). Shared by every
+   mode/look; it borrows the colours of the Hours worked tile next to it. */
+.week-stats{ align-items:stretch; }
+.pay-stat{ display:flex; flex-direction:column; min-width:0; }
+.pay-stat .pay-reveal{
+  all:unset; box-sizing:border-box; display:flex; align-items:center; gap:8px;
+  cursor:pointer; min-width:0; max-width:100%;
+}
+.pay-stat .pay-reveal:disabled{ cursor:default; }
+.pay-stat .pay-reveal:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+.pay-stat .pay-reveal .num{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pay-stat .pay-eye{ font-size:.85rem; opacity:.55; line-height:1; }
+.pay-stat .pay-reveal:hover .pay-eye{ opacity:1; }
+.pay-stat.pay-hidden .num{ opacity:.6; letter-spacing:.08em; }
+.pay-stat .lbl{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.pay-stat .pay-rate{
+  all:unset; cursor:pointer; text-transform:none; letter-spacing:0;
+  font-weight:600; text-decoration:underline dotted; text-underline-offset:2px; opacity:.85;
+}
+.pay-stat .pay-rate:hover{ opacity:1; }
+.pay-stat .pay-rate:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+.pay-stat .lbl > #dash_payLbl{ text-transform:inherit!important; letter-spacing:inherit!important; font:inherit; }
+.pay-stat .lbl > .pay-rate-input{ width:6.5em!important; height:22px!important; min-height:0!important; padding:0 6px!important; font-size:12px!important; line-height:20px!important; margin:0!important; text-transform:none; letter-spacing:0; }
+[hidden]{ display:none!important; }
