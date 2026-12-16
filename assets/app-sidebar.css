@@ -1,0 +1,39 @@
+/* Collapsible left sidebar (js/sidebar-toggle.js). html[data-side="collapsed"] folds it into a slim rail. */
+
+/* ---------- LCARS ---------- */
+#themeNav .side-toggle{ background-color:var(--ui-nav3); }
+:root:not([data-mode])[data-side="collapsed"]{ --lfw:62px; }
+:root:not([data-mode])[data-side="collapsed"] .left-frame-top .panel-1,
+:root:not([data-mode])[data-side="collapsed"] .left-frame-top .panel-2{ font-size:0; }
+:root:not([data-mode])[data-side="collapsed"] .left-frame-top .panel-1 *,
+:root:not([data-mode])[data-side="collapsed"] .left-frame-top .panel-2 *{ font-size:0; }
+:root:not([data-mode])[data-side="collapsed"] .sidebar-nav button{ font-size:0 !important; justify-content:flex-end; }
+:root:not([data-mode])[data-side="collapsed"] .sidebar-nav button > *{ display:none; }
+:root:not([data-mode])[data-side="collapsed"] .sidebar-nav button::before{
+  content:attr(data-short); display:block; font-size:1rem; line-height:1.2;
+}
+:root:not([data-mode])[data-side="collapsed"] #sideToggle::before{ font-size:1.6rem; line-height:1; }
+
+/* ---------- Pro and the sci-fi looks ---------- */
+html[data-mode="pro"][data-lcars] #proSide .side-toggle-wrap{ flex:0 0 auto; margin-top:auto; padding:8px 10px 10px; border-top:1px solid var(--p-line); }
+html[data-mode="pro"][data-lcars] #proSide .sf-extra{ margin-bottom:0; }
+html[data-mode="pro"][data-lcars] #proSide .side-toggle .sb-ico{ display:inline-flex; flex:0 0 auto; }
+html[data-mode="pro"][data-lcars] #proSide .side-toggle .sb-ico svg{ display:block !important; }
+html[data-mode="pro"][data-lcars] #proSide .side-toggle{ gap:8px; }
+/* the sci-fi looks draw text-only links; their added icons only show on the folded rail */
+html[data-mode="pro"][data-lcars] #proSide .sf-extra svg{ display:none; }
+
+html[data-mode="pro"][data-lcars][data-side="collapsed"]{ --pro-side:60px !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .sf-brand,
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-name{ display:none !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-brand{ justify-content:center !important; padding:0 !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-logo{ display:grid !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-nav,
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .sf-extra,
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .side-toggle-wrap{ padding-left:8px; padding-right:8px; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-link{ justify-content:center !important; padding:0 !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-link > span:not(.sb-ico){ display:none !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-link svg{ display:block !important; }
+/* sci-fi looks: no Pro logo on the rail, and the active link's "> " marker gives way to the icon */
+html[data-mode="pro"][data-lcars][data-scifi][data-side="collapsed"] #proSide .pro-logo{ display:none !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"] #proSide .pro-link.on::before{ content:none; }
