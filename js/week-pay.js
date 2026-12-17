@@ -31,14 +31,26 @@
     return now.getSeconds()/60;
   }
 
-  function render(){
-    const r = rate();
+  // Paid minutes this week. UPTO is unpaid, so it counts toward hours but not toward pay.
+  function paidMinutes(){
     const wh = $('weekHours');
-    // UPTO is unpaid, so it counts toward hours but not toward pay.
     const {startISO, endISO} = getWeekRange(new Date());
     const unpaid = DATA.timesheet.filter(x=>x.type==='upto' && x.date>=startISO && x.date<=endISO)
       .reduce((s,x)=>s + (workedMinutes(x)||0), 0);
-    const mins = Math.max(0, (Number(wh && wh.dataset.mins) || 0) - unpaid) + liveSeconds();
+    return Math.max(0, (Number(wh && wh.dataset.mins) || 0) - unpaid) + liveSeconds();
+  }
+
+  // The same figure for the end of the top "upcoming" ticker (js/app.js).
+  // null when no hourly rate is set, so the ticker leaves it out.
+  window.weekPayTickerText = function(){
+    const r = rate();
+    if(!r) return null;
+    return hidden() ? '$ • • • •' : money(r * paidMinutes() / 60);
+  };
+
+  function render(){
+    const r = rate();
+    const mins = paidMinutes();
     tile.classList.toggle('pay-hidden', hidden());
     rateBtn.textContent = r ? `${money(r)}/hr` : 'Set rate';
     if(!r){
@@ -58,6 +70,7 @@
   toggle.addEventListener('click', ()=>{
     if(!rate()) return;
     DATA.settings.hidePay = !hidden(); save(); render();
+    if(typeof refreshTickerBanner==='function') refreshTickerBanner();
   });
 
   function openRate(){
@@ -74,6 +87,7 @@
       save();
     }
     rateIn.hidden = true; rateBtn.hidden = false; render();
+    if(typeof refreshTickerBanner==='function') refreshTickerBanner();
   }
   rateBtn.addEventListener('click', openRate);
   rateIn.addEventListener('keydown', e=>{

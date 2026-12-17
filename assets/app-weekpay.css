@@ -22,3 +22,6 @@
 .pay-stat .lbl > #dash_payLbl{ text-transform:inherit!important; letter-spacing:inherit!important; font:inherit; }
 .pay-stat .lbl > .pay-rate-input{ width:6.5em!important; height:22px!important; min-height:0!important; padding:0 6px!important; font-size:12px!important; line-height:20px!important; margin:0!important; text-transform:none; letter-spacing:0; }
 [hidden]{ display:none!important; }
+
+/* the earned figure at the end of the top ticker: fixed-width digits so the strip does not wobble as it counts up */
+.tb-pay-amt{ font-variant-numeric: tabular-nums; }

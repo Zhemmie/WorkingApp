@@ -258,21 +258,33 @@ function refreshTickerBanner(){
     nextEl.textContent = items.length ? `⏱ Next: ${items[0].label} in ${minutesToHM(items[0].remain)}` : "";
   }
 
-  const signature = items.map(i=>i.label+':'+i.atMin).join('|');
-  if(signature===lastTickerSignature) return;
+  // "Earned this week" (same figure as the Dashboard tile, js/week-pay.js) rides
+  // at the end of the ticker. It ticks every second, so its text is updated in
+  // place; only showing/hiding it changes the signature and rebuilds the strip.
+  const payText = typeof weekPayTickerText==='function' ? weekPayTickerText() : null;
+  const payHidden = !!(DATA.settings && DATA.settings.hidePay);
+  const signature = items.map(i=>i.label+':'+i.atMin).join('|') + (payText===null ? '' : '|pay:'+payHidden);
+  if(signature===lastTickerSignature){
+    if(payText!==null) track.querySelectorAll('.tb-pay-amt').forEach(el=>{ if(el.textContent!==payText) el.textContent = payText; });
+    return;
+  }
   lastTickerSignature = signature;
 
   track.style.animation = 'none';
   track.classList.remove('scrolling');
 
+  const payHtml = payText===null ? '' :
+    `<span class="tb-ticker-item tb-ticker-pay">💵 Earned this week <b class="tb-pay-amt">${escapeHtml(payText)}</b></span><span class="tb-ticker-sep">•</span>`;
+
   if(!items.length){
-    track.innerHTML = `<span class="tb-ticker-item muted">Nothing else scheduled</span>`;
+    track.innerHTML = `<span class="tb-ticker-item muted">Nothing else scheduled</span>` +
+      (payHtml ? `<span class="tb-ticker-sep">•</span>` + payHtml : '');
     return;
   }
 
   const itemHtml = items.map(i=>
     `<span class="tb-ticker-item">${i.icon} ${escapeHtml(i.label)} <b>${minutesLabel(i.atMin)}</b></span><span class="tb-ticker-sep">•</span>`
-  ).join('');
+  ).join('') + payHtml;
   track.innerHTML = itemHtml + itemHtml; // duplicated for a seamless loop
   void track.offsetWidth; // force layout before measuring
   const singleWidth = track.scrollWidth / 2;
