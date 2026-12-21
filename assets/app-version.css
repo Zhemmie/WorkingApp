@@ -1,0 +1,8 @@
+/* App version card (Export tab) and the small version tags in each mode's frame. */
+.ver-row{ align-items:center; gap:14px; flex-wrap:wrap; }
+.ver-num{ font-family:var(--mono, monospace); font-size:1.15em; font-weight:700; }
+.ver-status{ margin:10px 0 0; font-size:13px; }
+.ver-status.ok{ color:var(--ok, #2e9d5b); }
+.ver-status.warn{ color:var(--warn, #c98a00); }
+.ver-status a{ color:inherit; text-decoration:underline; }
+html[data-mode="stealth"] .st-ver{ margin-right:14px; color:#555; font-size:11px; }

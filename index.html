@@ -25,6 +25,7 @@
 </script>
 <link rel="stylesheet" type="text/css" href="assets/app-lcars.css">
 <link rel="stylesheet" type="text/css" href="assets/app-themes.css">
+<script src="js/version.js"></script>
 <script src="js/workbench-themes.js"></script>
 <script src="js/lcars-scifi.js"></script>
 <link rel="stylesheet" type="text/css" href="assets/app-stealth.css">
@@ -33,6 +34,7 @@
 <link rel="stylesheet" type="text/css" href="assets/app-scifi.css">
 <link rel="stylesheet" type="text/css" href="assets/app-weekpay.css">
 <link rel="stylesheet" type="text/css" href="assets/app-sidebar.css">
+<link rel="stylesheet" type="text/css" href="assets/app-version.css">
 <!-- Call tracking is retired (the team no longer makes daily calls). Its UI stays in the page so the
      scripts keep working, but it is never shown. Past call history still feeds Weekly / Monthly. -->
 <style>.calls-off{ display:none !important; }</style>
@@ -852,6 +854,16 @@
     </div>
     <textarea id="exp_pdd_out" readonly style="min-height:160px;font-family:var(--mono);font-size:12px;"></textarea>
   </div>
+
+  <div class="card ver-card" style="margin-top:14px;">
+    <h2>App version</h2>
+    <div class="row-inline ver-row">
+      <span class="ver-num" data-app-version></span>
+      <span class="muted">updated <span data-app-version-date></span></span>
+      <button class="btn small" id="verCheck">Check for updates</button>
+    </div>
+    <p class="ver-status muted" id="verStatus">Compares this copy with the newest version on GitHub.</p>
+  </div>
 </section>
 
 <!-- ===================== NOTES (freeform) ===================== -->
@@ -882,7 +894,7 @@
 
 </main>
 
-<footer class="appfoot">Data is stored locally in this browser only (localStorage). Use Backup / Restore to move it between machines.</footer>
+<footer class="appfoot">Collections Workbench <span data-app-version></span> · Data is stored locally in this browser only (localStorage). Use Backup / Restore to move it between machines.</footer>
 <div class="toast" id="toast"></div>
 <div id="alertChips"></div>
 

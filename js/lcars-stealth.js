@@ -42,7 +42,7 @@
     '<div class="st-tabs"><span class="st-nav">◀ ▶</span>' +
       SHEETS.map(s=>'<button type="button" class="st-tab" data-sheet="' + s[0] + '">' + s[1] + '</button>').join('') +
       '<span class="st-plus">+</span></div>' +
-    '<div class="st-status"><span class="st-ready">Ready</span><span class="st-spacer"></span>' +
+    '<div class="st-status"><span class="st-ready">Ready</span><span class="st-spacer"></span><span class="st-ver" data-app-version></span>' +
       '<span class="st-views"><i>▦</i><i>▤</i><button type="button" id="stBack" title="Page Break Preview">▥</button></span><span class="st-zoom">− <span class="st-slider"></span> + &nbsp;100%</span></div>';
 
   document.body.insertBefore(top, document.body.firstChild);

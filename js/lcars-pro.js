@@ -31,7 +31,7 @@
   side.innerHTML =
     '<div class="pro-brand"><span class="pro-logo">W</span><span class="pro-name">Workbench</span></div>' +
     '<nav class="pro-nav">' + NAV.map(n=>'<button type="button" class="pro-link" data-nav="' + n[0] + '" title="' + n[1] + '">' + svg(n[0]) + '<span>' + n[1] + '</span></button>').join('') + '</nav>' +
-    '<div class="pro-foot"><span>Stored on this device</span></div>';
+    '<div class="pro-foot"><span>Stored on this device · <span data-app-version></span></span></div>';
 
   const top = document.createElement('header');
   top.id = 'proTop';
