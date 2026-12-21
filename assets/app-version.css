@@ -6,3 +6,13 @@
 .ver-status.warn{ color:var(--warn, #c98a00); }
 .ver-status a{ color:inherit; text-decoration:underline; }
 html[data-mode="stealth"] .st-ver{ margin-right:14px; color:#555; font-size:11px; }
+
+/* Version under the app name at the top of the sidebar, in every look. */
+:root:not([data-mode]) .panel-1 .side-ver{ display:block; margin-top:4px; font-size:.72em; opacity:.85; letter-spacing:.04em; }
+/* Pro and the sci-fi looks show it in the name block (.sf-brand); the separate .pro-ver is only for
+   Pro's collapsed icon rail, where it sits under the W logo. */
+.pro-brand .pro-ver{ display:none; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"]:not([data-scifi]) #proSide .pro-brand{ flex-direction:column; gap:3px; height:auto; min-height:56px; padding:8px 0 !important; }
+html[data-mode="pro"][data-lcars][data-side="collapsed"]:not([data-scifi]) #proSide .pro-ver{ display:block; font-size:9px; letter-spacing:-.02em; color:var(--p-muted); white-space:nowrap; }
+html[data-mode="pro"][data-lcars] .sf-brand .side-ver{ margin-top:2px; font-size:10px; opacity:.85; }
+html[data-mode="pro"][data-scifi][data-side="collapsed"] .sf-brand .side-ver{ display:none; }

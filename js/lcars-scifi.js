@@ -49,7 +49,7 @@
     const brand = side.querySelector('.pro-brand');
     if(brand){
       const d = document.createElement('span'); d.className = 'sf-brand';
-      d.innerHTML = '<b>Collections</b><b>Workbench</b><small id="sfDate"></small>';
+      d.innerHTML = '<b>Collections</b><b>Workbench</b><small id="sfDate"></small><small class="side-ver" data-app-version></small>';
       brand.appendChild(d);
       const paintDate = () => { const n = new Date(); $('sfDate').textContent = String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0') + '-' + n.getFullYear(); };
       paintDate(); setInterval(paintDate, 60000);
